@@ -26,7 +26,7 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 | `format_version` | `1` |
 | `name`, `author`, `version`, `description` | Free text |
 | `match` | `roms` (exact name or prefix: `"afm"` matches `afm_113b`), `tables` (table file names without extension), `vps_ids` (Virtual Pinball Spreadsheet ids) |
-| `palette` | Named colors: `"primary": "#20ff40"`. A slot set to `"auto"` will be filled by automatic color matching (later version). Standard slots: `primary`, `secondary`, `accent`, `dominant`, `background`, `highlight` |
+| `palette` | Named colors: `"primary": "#20ff40"`. A slot set to `"auto"` takes the color picked from the table art (see [Automatic colors](#automatic-colors)). Standard slots: `primary`, `secondary`, `accent`, `dominant`, `background`, `highlight` |
 | `legacy` | Layer 0, the table's DOF config effects: `enabled` (default true), `mix` 0-1, `smoothing_ms` |
 | `fallback` | Layer 1, generic effects: `enabled: true` runs them under this pack too (by default they only run for tables without a pack, see the "Generic effects" setting) |
 | `effects` | List of effects (layer 2), painted in order |
@@ -58,7 +58,7 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 | `type` | required | Effect type, see below |
 | `trigger` | required | See triggers |
 | `zones` | `"all"` | Zone ids or tags (string or list). Zones the cabinet does not have are skipped |
-| `color`, `color2` | white, black | `"#rrggbb"`, `"#rgb"`, `"rgb(r,g,b)"`, a color name (`red`, `orange`, `warm_white`, ...) or `"$palette.<slot>"` |
+| `color`, `color2` | white, black | `"#rrggbb"`, `"#rgb"`, `"rgb(r,g,b)"`, a color name (`red`, `orange`, `warm_white`, ...), `"$palette.<slot>"`, or `"$event"`: the color of the light or flasher where the event happened (a red flasher dome gives red), else `$palette.primary` (`"$event.<slot>"` falls back to another slot) |
 | `blend` | `add` | `add`, `normal` (alpha over), `max`, `multiply`, `screen` |
 | `opacity` | 1 | Strength (can exceed 1 with `add`) |
 | `duration_ms` | 500, or 0 for `while`/`follow`/`always` | 0 = runs until the trigger releases |
@@ -153,3 +153,22 @@ script conventions:
 
 `teensyfx-cli table-map <table.vpx>` shows what it found. Event effects (`burst`) then start where
 the event happens; the VPX log lists how many events were placed for the table.
+
+## Automatic colors
+
+When a table starts, TeensyFX picks colors from its art: the backglass image of the `.directb2s` next to
+the table and the playfield image inside the `.vpx` (png, jpg and, on Windows, webp). Vivid colors count
+most, as dark and grey parts of the art look like nothing on LEDs; the colors are set to full brightness.
+
+| Slot | Picked |
+|---|---|
+| `primary`, `dominant` | the strongest color of the art |
+| `secondary` | the next color at least 45° of hue away (a neighbour hue when the art has a single color) |
+| `accent` | a third distinct color, else a light version of `secondary` |
+| `highlight` | `primary` mixed with white |
+| `background` | a dim `primary` |
+
+Layering: default colors < automatic colors < the generic effects pack < the table pack, except the slots
+a pack sets to `"auto"`. The "Colors from the table art" setting turns it off. Art with too little color
+(black and white, no image) keeps the default colors. `teensyfx-cli palette <tables.vpx...> --html swatches.html`
+shows what each table gets.

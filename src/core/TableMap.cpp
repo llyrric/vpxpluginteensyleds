@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "teensyfx/TableMap.h"
 #include "teensyfx/Util.h"
+#include "teensyfx/AutoPalette.h"
 
 #include <algorithm>
 #include <cctype>
@@ -181,6 +182,17 @@ void TableMap::Add(char type, int number, const VpxTable& table, const VpxItem& 
    a.sy += y;
    a.n++;
    a.elements.push_back(item.name);
+   if (item.hasColor)
+   {
+      float h, s, v;
+      item.color.ToHSV(h, s, v);
+      const bool warmWhite = h >= 0.04f && h <= 0.13f && s < 0.65f; // incandescent bulb tints (2700-4000 K)
+      if (s >= 0.4f && v > 0.05f && !warmWhite) // white, warm white and black lights say nothing
+      {
+         a.color = a.color + item.color * (1.f / v);
+         a.colors++;
+      }
+   }
 }
 
 void TableMap::Build(const VpxTable& table)
@@ -474,6 +486,11 @@ void TableMap::Build(const VpxTable& table)
       p.x = a.sx / a.n;
       p.y = a.sy / a.n;
       p.elements = a.elements;
+      if (a.colors > 0)
+      {
+         p.hasColor = true;
+         p.color = LedColor(a.color * (1.f / static_cast<float>(a.colors)), 0.f);
+      }
       m_points.emplace(key, std::move(p));
    }
 }

@@ -49,7 +49,7 @@
       "pattern": "^(#?[0-9a-fA-F]{3}|#?[0-9a-fA-F]{6}|#?[0-9a-fA-F]{8}|rgb\\(.*\\)|[A-Za-z_]+)$"
     },
     "color": {
-      "anyOf": [{ "$ref": "#/$defs/literalColor" }, { "type": "string", "pattern": "^\\$palette\\.[A-Za-z0-9_]+$" }]
+      "anyOf": [{ "$ref": "#/$defs/literalColor" }, { "type": "string", "pattern": "^\\$palette\\.[A-Za-z0-9_]+$" }, { "type": "string", "pattern": "^\\$event(\\.[A-Za-z0-9_]+)?$" }]
     },
     "eventList": {
       "type": "string",

@@ -74,6 +74,8 @@ private:
       float spotX = 0.5f, spotY = 0.5f;
       bool placed = false;       // spot is the event's table position
       float acrossMin = 0.f;     // distance from the spot to the nearest LED line of the effect
+      bool hasEventColor = false; // color of the event's element ("$event" colors)
+      Color eventColor;
    };
    void Start(size_t effectIndex, double now, float intensity, bool held, EventKey key = 0);
    void UpdateHeld(size_t effectIndex, bool on, double now);

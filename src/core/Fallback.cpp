@@ -36,7 +36,7 @@ const char* DefaultFallbackJson()
       "type": "burst",
       "trigger": "S*|E*",
       "zones": ["rails"],
-      "color": "$palette.primary",
+      "color": "$event",
       "color2": "$palette.highlight",
       "duration_ms": 400,
       "fade_out_ms": 350,

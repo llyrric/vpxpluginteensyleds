@@ -77,6 +77,14 @@ std::optional<Color> NamedColor(std::string_view name)
 bool ColorRef::Parse(std::string_view text, ColorRef& out)
 {
    const std::string t = Trim(text);
+   if (t == "$event" || (t.rfind("$event.", 0) == 0 && t.size() > 7))
+   {
+      out = ColorRef();
+      out.m_isToken = true;
+      out.m_isEvent = true;
+      out.m_slot = t.size() > 7 ? ToLower(t.substr(7)) : "primary";
+      return true;
+   }
    if (t.rfind("$palette.", 0) == 0 && t.size() > 9)
    {
       out.m_isToken = true;

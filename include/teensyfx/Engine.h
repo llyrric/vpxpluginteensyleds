@@ -8,6 +8,7 @@
 #include "teensyfx/Layout.h"
 #include "teensyfx/LedFx.h"
 #include "teensyfx/TeensyDriver.h"
+#include "teensyfx/TableMap.h"
 
 #include <atomic>
 #include <functional>
@@ -26,6 +27,7 @@ struct EngineSettings
    std::atomic<float> legacyMix { 1.f };
    std::atomic<float> fallbackMix { 1.f };
    std::atomic<int> fallbackMode { 1 };    // FallbackMode: when layer 1 runs
+   std::atomic<bool> autoColors { true };  // palette from the table art (SetAutoPalette)
    std::atomic<float> effectsMix { 1.f };
    std::atomic<int> fps { 60 };
    std::atomic<int> testPattern { 0 };     // TestPatternLayer::Pattern
@@ -62,6 +64,8 @@ public:
    void SetLegacy(std::shared_ptr<dof::Runtime> runtime);
    // Where table events happen on the playfield (nullptr = unknown): event effects start there
    void SetTableMap(std::shared_ptr<const TableMap> map);
+   // Colors picked from the table art (nullptr = none): under the packs' own colors, used while autoColors is on
+   void SetAutoPalette(std::shared_ptr<const Palette> palette);
    EventBus& Events() { return m_events; }
    EngineSettings& Settings() { return m_settings; }
    [[nodiscard]] EngineStatus Status() const;
@@ -102,6 +106,8 @@ private:
    bool m_legacyChanged = false;
    std::shared_ptr<const TableMap> m_pendingTableMap;
    bool m_tableMapChanged = false;
+   std::shared_ptr<const Palette> m_autoPalette;
+   bool m_appliedAutoColors = true; // render thread
 
    std::function<float()> m_audioProvider;
    std::mutex m_audioMutex;

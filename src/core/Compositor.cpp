@@ -93,6 +93,8 @@ void EffectLayer::Start(size_t effectIndex, double now, float intensity, bool he
       inst.placed = true;
       inst.spotX = point->x;
       inst.spotY = 1.f - point->y;
+      inst.hasEventColor = point->hasColor;
+      inst.eventColor = point->color;
       inst.acrossMin = 1e9f;
       for (int pi : p.pixels)
       {
@@ -265,8 +267,9 @@ void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
       f.t = static_cast<float>(elapsedMs / 1000.0) * s.speed;
       f.progress = s.durationMs > 0 ? static_cast<float>(std::clamp(elapsedMs / s.durationMs, 0.0, 1.0)) : 0.f;
       f.envelope = envelope * intensity;
-      f.color = s.color.Resolve(*ctx.palette);
-      f.color2 = s.color2.Resolve(*ctx.palette);
+      const Color* eventColor = it->hasEventColor ? &it->eventColor : nullptr;
+      f.color = s.color.Resolve(*ctx.palette, eventColor);
+      f.color2 = s.color2.Resolve(*ctx.palette, eventColor);
       f.seed = it->seed;
       f.spotX = it->spotX;
       f.spotY = it->spotY;

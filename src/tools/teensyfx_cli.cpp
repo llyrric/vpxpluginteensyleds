@@ -8,6 +8,7 @@
 #include "teensyfx/SerialPort.h"
 #include "teensyfx/TeensyDriver.h"
 #include "teensyfx/TableMap.h"
+#include "teensyfx/AutoPalette.h"
 #include "teensyfx/VpxTable.h"
 #include "teensyfx/Util.h"
 
@@ -24,6 +25,23 @@
 using namespace teensyfx;
 
 namespace {
+
+std::string HtmlEscape(const std::string& s)
+{
+   std::string o;
+   for (char c : s)
+   {
+      switch (c)
+      {
+      case '<': o += "&lt;"; break;
+      case '>': o += "&gt;"; break;
+      case '&': o += "&amp;"; break;
+      case '"': o += "&quot;"; break;
+      default: o += c;
+      }
+   }
+   return o;
+}
 
 int Usage()
 {
@@ -52,9 +70,11 @@ int Usage()
       "  fallback --export <file>                write the built-in generic effects pack, to customize it\n"
       "  table-map <table.vpx> [--script]        show where the table's switches, solenoids, lamps and DOF events are\n"
       "  table-map --summary <tables.vpx...>     placed events per table\n"
+      "  palette <tables.vpx...> [--html F]      automatic palette of each table from its art (F: swatches page)\n"
       "  play / dof / fallback options: --rom R (DOF effects of R), --fallback-file F (generic effects pack),\n"
       "    --generic 0-3 (when the generic effects run: off, no pack or DOF, no pack, always),\n"
-      "    --table T.vpx (place event effects where the events happen on that table)\n");
+      "    --table T.vpx (place event effects where the events happen on that table, colors from its art;\n"
+      "    --no-auto-colors keeps the default colors), --rgb (preview: color of the brightest LED per zone)\n");
    return 2;
 }
 
@@ -67,7 +87,7 @@ std::map<std::string, std::string> Options(int argc, char** argv, int first, std
       if (a.rfind("--", 0) == 0)
       {
          const std::string key = a.substr(2);
-         if (key == "dry" || key == "per-output" || key == "summary" || key == "script")
+         if (key == "dry" || key == "per-output" || key == "summary" || key == "script" || key == "rgb" || key == "no-auto-colors")
             opts[key] = "1";
          else if (i + 1 < argc)
             opts[key] = argv[++i];
@@ -147,7 +167,7 @@ bool ParseEvents(const std::string& text, std::vector<ScriptEvent>& out)
 }
 
 // One line per zone: brightness bar of the zone's pixels along its "auto" axis
-void PrintPreview(const CabinetLayout& layout, const std::vector<Color>& canvas, double t)
+void PrintPreview(const CabinetLayout& layout, const std::vector<Color>& canvas, double t, bool rgb = false)
 {
    static const char* ramp = " .:-=+*#%@";
    if (canvas.size() < static_cast<size_t>(layout.TotalPixels()))
@@ -184,7 +204,23 @@ void PrintPreview(const CabinetLayout& layout, const std::vector<Color>& canvas,
          const float v = n[c] ? std::clamp(acc[c] / n[c], 0.f, 1.f) : 0.f;
          line += ramp[static_cast<int>(v * 9.f + 0.5f)];
       }
-      std::printf("  %-12s |%s|\n", z.id.c_str(), line.c_str());
+      std::string brightest;
+      if (rgb)
+      {
+         // the brightest pixel's color, to check effect colors
+         Color best;
+         for (int i = 0; i < z.PixelCount(); i++)
+            if (canvas[static_cast<size_t>(z.pixelBase + i)].Max() > best.Max())
+               best = canvas[static_cast<size_t>(z.pixelBase + i)];
+         if (best.Max() > 0.02f)
+         {
+            const Color c = best * (1.f / best.Max());
+            char hex[16];
+            std::snprintf(hex, sizeof(hex), " #%02x%02x%02x", static_cast<int>(c.r * 255 + 0.5f), static_cast<int>(c.g * 255 + 0.5f), static_cast<int>(c.b * 255 + 0.5f));
+            brightest = hex;
+         }
+      }
+      std::printf("  %-12s |%s|%s\n", z.id.c_str(), line.c_str(), brightest.c_str());
    }
 }
 
@@ -414,6 +450,56 @@ int main(int argc, char** argv)
       return 0;
    }
 
+   if (cmd == "palette" && !pos.empty())
+   {
+      // automatic palette of each table; --html F writes swatches to look at
+      static const char* slots[] = { "primary", "secondary", "accent", "highlight", "background" };
+      std::string html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>TeensyFX automatic palettes</title><style>"
+                         "body{font:14px system-ui,sans-serif;background:#111;color:#ddd;margin:24px}td{padding:4px 8px}"
+                         ".sw{width:56px;height:28px;border-radius:4px}th{text-align:left;font-weight:600;color:#aaa}</style></head><body>"
+                         "<h1>Automatic palettes</h1><table><tr><th>Table</th>";
+      for (const char* s : slots)
+         html += std::string("<th>") + s + "</th>";
+      html += "<th>Source</th></tr>";
+      int found = 0, total = 0;
+      for (const std::string& file : pos)
+      {
+         total++;
+         VpxTable t;
+         std::string error;
+         const auto path = PathFromUtf8(file);
+         const std::string name = PathToUtf8(path.stem());
+         Palette p;
+         std::string summary;
+         bool ok = false;
+         if (!t.Load(path, error, true))
+            summary = error;
+         else
+            ok = TablePalette(path, t, p, summary);
+         found += ok ? 1 : 0;
+         std::printf("%-60s %s%s\n", name.substr(0, 60).c_str(), ok ? "" : "(defaults) ", summary.c_str());
+         html += "<tr><td>" + HtmlEscape(name) + "</td>";
+         for (const char* s : slots)
+         {
+            const Color c = p.Get(s);
+            char hex[8];
+            std::snprintf(hex, sizeof(hex), "#%02x%02x%02x", static_cast<int>(std::clamp(c.r, 0.f, 1.f) * 255 + 0.5f), static_cast<int>(std::clamp(c.g, 0.f, 1.f) * 255 + 0.5f),
+               static_cast<int>(std::clamp(c.b, 0.f, 1.f) * 255 + 0.5f));
+            html += std::string("<td><div class=\"sw\" style=\"background:") + hex + (ok ? "" : ";opacity:.25") + "\" title=\"" + hex + "\"></div></td>";
+         }
+         html += "<td>" + HtmlEscape(summary) + "</td></tr>";
+      }
+      html += "</table></body></html>";
+      std::printf("%d of %d tables got colors from their art\n", found, total);
+      if (opts.count("html"))
+      {
+         std::ofstream out(PathFromUtf8(opts["html"]), std::ios::binary);
+         out << html;
+         std::printf("Swatches written to %s\n", opts["html"].c_str());
+      }
+      return 0;
+   }
+
    if (cmd == "table-map" && !pos.empty())
    {
       // one table: every placed event; several: coverage summary per table
@@ -455,7 +541,10 @@ int main(int argc, char** argv)
             std::string els;
             for (const std::string& e : p->elements)
                els += (els.empty() ? "" : ", ") + e;
-            std::printf("  %-5s x %.2f  y %.2f  %s\n", EventKeyName(key).c_str(), p->x, p->y, els.c_str());
+            char col[16] = "       ";
+            if (p->hasColor)
+               std::snprintf(col, sizeof(col), "#%02x%02x%02x", static_cast<int>(p->color.r * 255 + 0.5f), static_cast<int>(p->color.g * 255 + 0.5f), static_cast<int>(p->color.b * 255 + 0.5f));
+            std::printf("  %-5s x %.2f  y %.2f  %s  %s\n", EventKeyName(key).c_str(), p->x, p->y, col, els.c_str());
          }
       }
       return 0;
@@ -567,7 +656,7 @@ int main(int argc, char** argv)
          {
             VpxTable t;
             std::string error;
-            if (!t.Load(PathFromUtf8(opts["table"]), error))
+            if (!t.Load(PathFromUtf8(opts["table"]), error, true))
             {
                std::fprintf(stderr, "%s\n", error.c_str());
                return 1;
@@ -576,6 +665,12 @@ int main(int argc, char** argv)
             map->Build(t);
             std::printf("Table: %zu events placed\n", map->Points().size());
             engine.SetTableMap(map);
+            auto palette = std::make_shared<Palette>();
+            std::string summary;
+            const bool ok = TablePalette(PathFromUtf8(opts["table"]), t, *palette, summary);
+            std::printf("Table colors: %s%s\n", ok ? "" : "none, default colors kept - ", summary.c_str());
+            if (ok && !opts.count("no-auto-colors"))
+               engine.SetAutoPalette(palette);
          }
          if (opts.count("events") && !ParseEvents(opts["events"], script))
          {
@@ -602,7 +697,7 @@ int main(int argc, char** argv)
          }
          if (dry && t >= nextPreview)
          {
-            PrintPreview(layout, engine.SnapshotCanvas(), t);
+            PrintPreview(layout, engine.SnapshotCanvas(), t, opts.count("rgb") > 0);
             nextPreview += 0.25;
          }
          std::this_thread::sleep_for(std::chrono::milliseconds(5));

@@ -37,15 +37,18 @@ Working and tested on real hardware (Teensy, firmware 1.2, 720 LEDs on 3 outputs
   switch, no switch activity = attract mode). A built-in pack, replaceable by `fallback.ledfx.json`.
   New pack features for it, usable in any pack: `S*` style wildcards, the `idle` trigger, `cooldown_ms`
   and the `burst` effect.
+* Automatic colors: the palette is picked from the backglass and playfield art when the table starts, and
+  `$event` colors an effect with the light or flasher where the event happened (`teensyfx-cli palette`).
 * Event positions: the table file is read when the table starts, the script tells which element each
   switch, solenoid, lamp and DOF event belongs to, and event effects light the LEDs nearest to where it
   happened (a left slingshot hit on the lower left rail, a top flasher at the top). `teensyfx-cli table-map`
   shows the result for a table; 462 of 465 tables tested get positions.
 * `teensyfx-cli`: probe the Teensy, test patterns, import DOF cabinets, validate packs, preview packs with
   simulated events (also without hardware), run a table's DOF effects (`dof`), check DOF configs (`dof-check`),
-  run or export the generic effects (`fallback`), show where a table's events happen (`table-map`).
+  run or export the generic effects (`fallback`), show where a table's events happen (`table-map`) and the
+  colors picked from its art (`palette`).
 
-Planned: automatic palettes from colorized DMD frames / backglass art,
+Planned: colors from colorized DMD frames,
 DMD mirroring on matrices, audio reactive effects, community pack downloads from this repository's
 [`packs/manifest.json`](packs/manifest.json).
 
@@ -65,7 +68,7 @@ DMD mirroring on matrices, audio reactive effects, community pack downloads from
 
 Settings (live, F12 > Plugin Settings > TeensyFX): brightness, gamma, strength of each layer, when the generic
 effects run (tables with neither a pack nor DOF effects by default, tables without a pack, always, never), frame rate,
-test patterns, COM port.
+colors from the table art (on by default), test patterns, COM port.
 
 ## Build
 

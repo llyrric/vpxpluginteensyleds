@@ -21,6 +21,8 @@ struct TablePoint
 {
    float x = 0.5f, y = 0.5f; // playfield, 0..1: x left to right, y back (0) to front (1)
    std::vector<std::string> elements;
+   bool hasColor = false;    // the color of its lights / flashers (LED friendly), when they have one
+   Color color;
 };
 
 class TableMap
@@ -32,7 +34,7 @@ public:
    [[nodiscard]] bool Empty() const { return m_points.empty(); }
 
 private:
-   struct Acc { float sx = 0, sy = 0; int n = 0; std::vector<std::string> elements; };
+   struct Acc { float sx = 0, sy = 0; int n = 0; std::vector<std::string> elements; Color color; int colors = 0; };
    void Add(char type, int number, const VpxTable& table, const VpxItem& item);
    std::unordered_map<EventKey, Acc> m_acc;
    std::unordered_map<EventKey, TablePoint> m_points;

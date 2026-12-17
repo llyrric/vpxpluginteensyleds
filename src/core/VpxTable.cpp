@@ -130,14 +130,24 @@ public:
       return out;
    }
 
-   bool ReadStream(uint32_t entry, std::vector<uint8_t>& out)
+   bool ReadStream(uint32_t entry, std::vector<uint8_t>& out, uint64_t limit = UINT64_MAX)
    {
       const Entry& e = m_entries[entry];
       out.clear();
       if (e.size == 0)
          return true;
       if (e.size >= m_miniCutoff)
+      {
+         const uint64_t want = std::min(e.size, limit);
+         if (want < e.size)
+         {
+            ReadChain(e.start, ((want + m_sectorSize - 1) / m_sectorSize) * m_sectorSize, out);
+            if (out.size() > want)
+               out.resize(static_cast<size_t>(want));
+            return !out.empty();
+         }
          return ReadChain(e.start, e.size, out);
+      }
       // mini stream
       const uint32_t miniSize = 1u << m_miniShift;
       out.reserve(static_cast<size_t>(e.size));
@@ -265,9 +275,19 @@ std::string WideName(const Record& r)
    return out;
 }
 
+// int32 length + 8 bit characters
+std::string NarrowString(const Record& r)
+{
+   if (r.size < 4)
+      return {};
+   const int32_t n = I32(r.data);
+   const size_t len = n < 0 ? 0 : std::min(static_cast<size_t>(n), r.size - 4);
+   return std::string(reinterpret_cast<const char*>(r.data + 4), len);
+}
+
 } // namespace
 
-bool VpxTable::Load(const std::filesystem::path& path, std::string& error)
+bool VpxTable::Load(const std::filesystem::path& path, std::string& error, bool withPlayfieldImage)
 {
    *this = VpxTable();
    CompoundFile cf;
@@ -287,6 +307,7 @@ bool VpxTable::Load(const std::filesystem::path& path, std::string& error)
       return false;
    }
    std::map<int, uint32_t> itemStreams;
+   std::vector<uint32_t> imageStreams;
    uint32_t gameData = UINT32_MAX;
    for (uint32_t c : cf.Children(gameStg))
    {
@@ -297,6 +318,8 @@ bool VpxTable::Load(const std::filesystem::path& path, std::string& error)
          gameData = c;
       else if (n.rfind("GameItem", 0) == 0)
          itemStreams[std::atoi(n.c_str() + 8)] = c;
+      else if (n.rfind("Image", 0) == 0)
+         imageStreams.push_back(c);
    }
    std::vector<uint8_t> buf;
    if (gameData != UINT32_MAX && cf.ReadStream(gameData, buf))
@@ -309,6 +332,8 @@ bool VpxTable::Load(const std::filesystem::path& path, std::string& error)
             else if (r.tag == "RGHT") right = F32(r.data);
             else if (r.tag == "BOTM") bottom = F32(r.data);
          }
+         if (r.tag == "IMAG")
+            playfieldImage = NarrowString(r);
          if (r.tag == "CODE")
             script.assign(reinterpret_cast<const char*>(r.data), r.size);
          return true;
@@ -365,6 +390,12 @@ bool VpxTable::Load(const std::filesystem::path& path, std::string& error)
             item.name = WideName(r);
          else if (r.tag == "TMIN" && r.size >= 4 && !inDragPoint)
             item.timerInterval = I32(r.data);
+         else if (r.tag == "COLR" && r.size >= 4 && !inDragPoint)
+         {
+            const uint32_t c = static_cast<uint32_t>(I32(r.data)); // 0x00BBGGRR
+            item.color = Color::FromRGB8(c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF);
+            item.hasColor = true;
+         }
          return true;
       });
       switch (static_cast<VpxItemType>(item.type))
@@ -393,10 +424,44 @@ bool VpxTable::Load(const std::filesystem::path& path, std::string& error)
          else if (dragPoints > 0) { item.x = sx / dragPoints; item.y = sy / dragPoints; item.hasPos = true; }
          break;
       }
+      if (item.type != static_cast<int>(VpxItemType::Light) && item.type != static_cast<int>(VpxItemType::Flasher))
+         item.hasColor = false;
       if (item.name.empty())
          continue;
       m_byName[ToLower(item.name)] = items.size();
       items.push_back(std::move(item));
+   }
+   if (withPlayfieldImage && !playfieldImage.empty())
+   {
+      // image streams start with their NAME record: read the start of each, then the whole matching one
+      for (uint32_t entry : imageStreams)
+      {
+         if (!cf.ReadStream(entry, buf, 4096))
+            continue;
+         std::string name;
+         ForEachRecord(buf, 0, [&](const Record& r) {
+            if (r.tag == "NAME")
+            {
+               name = NarrowString(r);
+               return false;
+            }
+            return true;
+         });
+         if (!IEquals(name, playfieldImage) || !cf.ReadStream(entry, buf))
+            continue;
+         bool inFile = false;
+         ForEachRecord(buf, 0, [&](const Record& r) {
+            if (r.tag == "JPEG")
+               inFile = true;
+            else if (inFile && r.tag == "DATA")
+            {
+               playfieldImageData.assign(r.data, r.data + r.size);
+               return false;
+            }
+            return true;
+         });
+         break;
+      }
    }
    if (items.empty())
    {

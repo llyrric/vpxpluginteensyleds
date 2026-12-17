@@ -4,7 +4,10 @@
 // "GameStg/GameItem<N>" streams of VPX BIFF records.
 #pragma once
 
+#include "teensyfx/Color.h"
+
 #include <filesystem>
+#include <cstdint>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -26,15 +29,20 @@ struct VpxItem
    bool hasPos = false;      // playfield position known (not timers, backglass items...)
    float x = 0.f, y = 0.f;   // VPX units, y grows towards the player
    int timerInterval = -1;   // lights: the lamp number in tables using vpmMapLights
+   bool hasColor = false;    // lights, flashers, bumpers: their light color
+   Color color;
 };
 
 class VpxTable
 {
 public:
-   bool Load(const std::filesystem::path& path, std::string& error);
+   // withPlayfieldImage: also reads the playfield image file data (playfieldImageData)
+   bool Load(const std::filesystem::path& path, std::string& error, bool withPlayfieldImage = false);
 
    float left = 0.f, top = 0.f, right = 952.f, bottom = 2162.f; // playfield bounds
    std::string script;
+   std::string playfieldImage;                // image name
+   std::vector<uint8_t> playfieldImageData;   // its file (png, jpg, webp...) when asked for
    std::vector<VpxItem> items;
 
    // Case insensitive name lookup (VBScript names), nullptr if none

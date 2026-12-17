@@ -37,7 +37,8 @@ private:
 // Named colors (DOF config tool color names + CSS basics), case insensitive
 std::optional<Color> NamedColor(std::string_view name);
 
-// A color reference as written in packs: literal ("#ff8000", "red") or token ("$palette.accent")
+// A color reference as written in packs: literal ("#ff8000", "red"), token ("$palette.accent") or the color of
+// the element where the event happened ("$event", falling back to $palette.primary, or "$event.<slot>")
 class ColorRef
 {
 public:
@@ -46,12 +47,20 @@ public:
    // Returns false if the text is neither a literal color nor a palette token
    static bool Parse(std::string_view text, ColorRef& out);
 
-   [[nodiscard]] Color Resolve(const Palette& palette) const { return m_isToken ? palette.Get(m_slot) : m_literal; }
+   // eventColor: the color of the element where the event happened, for "$event" references (nullptr = none)
+   [[nodiscard]] Color Resolve(const Palette& palette, const Color* eventColor = nullptr) const
+   {
+      if (m_isEvent && eventColor)
+         return *eventColor;
+      return m_isToken ? palette.Get(m_slot) : m_literal;
+   }
+   [[nodiscard]] bool IsEvent() const { return m_isEvent; }
    [[nodiscard]] bool IsToken() const { return m_isToken; }
    [[nodiscard]] const std::string& Slot() const { return m_slot; }
 
 private:
    bool m_isToken = false;
+   bool m_isEvent = false; // "$event" / "$event.<slot>": the event element color, else the palette slot
    std::string m_slot;
    Color m_literal = Color::White();
 };

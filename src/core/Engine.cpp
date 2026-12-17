@@ -104,6 +104,13 @@ void Engine::SetTableMap(std::shared_ptr<const TableMap> map)
    m_tableMapChanged = true;
 }
 
+void Engine::SetAutoPalette(std::shared_ptr<const Palette> palette)
+{
+   std::lock_guard lock(m_packMutex);
+   m_autoPalette = std::move(palette);
+   m_packChanged = true; // the palette is merged with the packs'
+}
+
 void Engine::SetAudioLevelProvider(std::function<float()> provider)
 {
    std::lock_guard lock(m_audioMutex);
@@ -148,14 +155,21 @@ bool Engine::TryConnect()
 void Engine::ApplyPack(const RenderContext& ctx)
 {
    std::shared_ptr<const LedFxPack> pack, fallback;
+   std::shared_ptr<const Palette> autoPalette;
    {
       std::lock_guard lock(m_packMutex);
       pack = m_pendingPack;
       fallback = m_fallbackPack;
+      autoPalette = m_autoPalette;
       m_packChanged = false;
    }
-   // palette: defaults < generic effects pack < table pack
+   m_appliedAutoColors = m_settings.autoColors;
+   if (!m_appliedAutoColors)
+      autoPalette.reset();
+   // palette: defaults < table art colors < generic effects pack < table pack (except the slots it wants "auto")
    m_palette = Palette();
+   if (autoPalette)
+      m_palette.Merge(*autoPalette);
    if (fallback)
       m_palette.Merge(fallback->palette);
    std::vector<std::string> warnings;
@@ -172,6 +186,10 @@ void Engine::ApplyPack(const RenderContext& ctx)
    if (pack)
    {
       m_palette.Merge(pack->palette);
+      if (autoPalette)
+         for (const std::string& slot : pack->autoSlots)
+            if (const auto c = autoPalette->Find(slot))
+               m_palette.Set(slot, *c);
       m_effectsLayer->Load(pack->effects, m_layout, warnings);
       LogInfo("Pack '" + pack->name + "' active: " + std::to_string(m_effectsLayer->EffectCount()) + " effects" + (pack->sourcePath.empty() ? "" : " (" + pack->sourcePath + ")"));
    }
@@ -216,6 +234,8 @@ void Engine::Run()
       bool packChanged;
       {
          std::lock_guard lock(m_packMutex);
+         if (m_settings.autoColors != m_appliedAutoColors)
+            m_packChanged = true; // "Colors from the table art" switched
          packChanged = m_packChanged;
          if (packChanged)
             currentPack = m_pendingPack;

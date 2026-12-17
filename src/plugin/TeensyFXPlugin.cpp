@@ -16,6 +16,7 @@
 #include "teensyfx/Engine.h"
 #include "teensyfx/Fallback.h"
 #include "teensyfx/LedFx.h"
+#include "teensyfx/PackUpdater.h"
 #include "teensyfx/Log.h"
 #include "teensyfx/TableMap.h"
 #include "teensyfx/VpxTable.h"
@@ -53,6 +54,8 @@ static std::thread legacyLoader;
 static std::atomic<int> legacyGeneration { 0 };
 static std::thread tableMapLoader;
 static std::atomic<int> tableMapGeneration { 0 };
+static std::thread packUpdater;
+static bool downloadPacks = true;
 
 LPI_USE_CPP();
 #define LOGI TeensyFX::LPI_LOGI_CPP
@@ -77,6 +80,8 @@ static int GetFallbackMode() { return Live().fallbackMode; }
 static void SetFallbackMode(int v) { Live().fallbackMode = v; }
 static int GetAutoColors() { return Live().autoColors ? 1 : 0; }
 static void SetAutoColors(int v) { Live().autoColors = v != 0; }
+static int GetDownloadPacks() { return downloadPacks ? 1 : 0; }
+static void SetDownloadPacks(int v) { downloadPacks = v != 0; }
 static float GetEffectsMix() { return Live().effectsMix; }
 static void SetEffectsMix(float v) { Live().effectsMix = v; }
 static int GetFps() { return Live().fps; }
@@ -92,13 +97,14 @@ MSGPI_FLOAT_SETTING(gammaProp, "Gamma", "Gamma", "Output gamma: 1 = linear like 
 MSGPI_FLOAT_SETTING(legacyMixProp, "LegacyMix", "Legacy DOF effects", "Strength of the table's DOF config effects (layer 0)", true, 0.f, 1.f, 0.05f, 1.f, GetLegacyMix, SetLegacyMix);
 MSGPI_ENUM_SETTING(fallbackModeProp, "GenericEffects", "Generic effects", "When the generic effects (layer 1: GI glow, solenoid bursts, attract mode) run", true, 0, 4, fallbackModeNames, 1, GetFallbackMode, SetFallbackMode);
 MSGPI_BOOL_SETTING(autoColorsProp, "AutoColors", "Colors from the table art", "Effect colors picked from the backglass and playfield art (packs can keep their own)", true, true, GetAutoColors, SetAutoColors);
+MSGPI_BOOL_SETTING(downloadPacksProp, "DownloadPacks", "Download community packs", "Once a day when VPX starts, download new and updated effect packs from the TeensyFX repository", true, true, GetDownloadPacks, SetDownloadPacks);
 MSGPI_FLOAT_SETTING(fallbackMixProp, "FallbackMix", "Generic effects strength", "Strength of the generic effects (layer 1)", true, 0.f, 1.f, 0.05f, 1.f, GetFallbackMix, SetFallbackMix);
 MSGPI_FLOAT_SETTING(effectsMixProp, "EffectsMix", "Pack effects", "Strength of the table's .ledfx pack effects (layer 2)", true, 0.f, 2.f, 0.05f, 1.f, GetEffectsMix, SetEffectsMix);
 MSGPI_INT_SETTING(fpsProp, "FPS", "Frame rate", "LED updates per second", true, 30, 120, 60, GetFps, SetFps);
 MSGPI_ENUM_SETTING(testPatternProp, "TestPattern", "Test pattern", "Hardware test patterns (replace all effects while active)", true, 0, 5, testPatternNames, 0, GetTestPattern, SetTestPattern);
 MSGPI_STRING_VAL_SETTING(portProp, "ComPort", "COM port", "Teensy serial port, empty = use cabinet_layout.json", true, "", 64);
 
-static MsgSettingDef* const allProps[] = { &brightnessProp, &gammaProp, &legacyMixProp, &fallbackModeProp, &autoColorsProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
+static MsgSettingDef* const allProps[] = { &brightnessProp, &gammaProp, &legacyMixProp, &fallbackModeProp, &autoColorsProp, &downloadPacksProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
 
 ///////////////////////////////////////////////////////////////////////////////
 // Helpers
@@ -410,11 +416,29 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginLoad(const uint32_t sessionId, const Ms
 
    msgApi->SubscribeMsg(endpointId, onGameStartId = msgApi->GetMsgID(VPXPI_NAMESPACE, VPXPI_EVT_ON_GAME_START), OnGameStart, nullptr);
    msgApi->SubscribeMsg(endpointId, onGameEndId = msgApi->GetMsgID(VPXPI_NAMESPACE, VPXPI_EVT_ON_GAME_END), OnGameEnd, nullptr);
+   // Community packs: checked in the background, used from the next table on
+   if (downloadPacks)
+      packUpdater = std::thread([]()
+         {
+            teensyfx::PackUpdateOptions o;
+            o.cacheDir = PluginFolder() / "cache";
+            const teensyfx::PackUpdateResult r = teensyfx::UpdatePacks(o);
+            if (r.skipped)
+               return;
+            for (const std::string& m : r.messages)
+               LOGI("Community packs: "s + m);
+            if (r.ok)
+               LOGI("Community packs: "s + r.Summary());
+            else
+               LOGW("Community packs: "s + r.Summary());
+         });
    LOGI("TeensyFX loaded");
 }
 
 MSGPI_EXPORT void MSGPIAPI TeensyFXPluginUnload()
 {
+   if (packUpdater.joinable())
+      packUpdater.join();
    msgApi->UnsubscribeMsg(onGameStartId, OnGameStart, nullptr);
    msgApi->UnsubscribeMsg(onGameEndId, OnGameEnd, nullptr);
    msgApi->ReleaseMsgID(onGameStartId);

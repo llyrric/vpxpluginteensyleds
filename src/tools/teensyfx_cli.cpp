@@ -9,6 +9,7 @@
 #include "teensyfx/TeensyDriver.h"
 #include "teensyfx/TableMap.h"
 #include "teensyfx/AutoPalette.h"
+#include "teensyfx/PackUpdater.h"
 #include "teensyfx/VpxTable.h"
 #include "teensyfx/Util.h"
 
@@ -17,6 +18,7 @@
 #include <chrono>
 #include <cstdio>
 #include <fstream>
+#include <ctime>
 #include <iostream>
 #include <map>
 #include <set>
@@ -71,6 +73,9 @@ int Usage()
       "  table-map <table.vpx> [--script]        show where the table's switches, solenoids, lamps and DOF events are\n"
       "  table-map --summary <tables.vpx...>     placed events per table\n"
       "  palette <tables.vpx...> [--html F]      automatic palette of each table from its art (F: swatches page)\n"
+      "  packs update [--url U] [--cache DIR]    download / update the community packs (default: TeensyFX repository,\n"
+      "                                          cache folder next to teensyfx-cli). U may be a local manifest file.\n"
+      "  packs list [--cache DIR]                show the downloaded packs\n"
       "  play / dof / fallback options: --rom R (DOF effects of R), --fallback-file F (generic effects pack),\n"
       "    --generic 0-3 (when the generic effects run: off, no pack or DOF, no pack, always),\n"
       "    --table T.vpx (place event effects where the events happen on that table, colors from its art;\n"
@@ -87,7 +92,7 @@ std::map<std::string, std::string> Options(int argc, char** argv, int first, std
       if (a.rfind("--", 0) == 0)
       {
          const std::string key = a.substr(2);
-         if (key == "dry" || key == "per-output" || key == "summary" || key == "script" || key == "rgb" || key == "no-auto-colors")
+         if (key == "dry" || key == "per-output" || key == "summary" || key == "script" || key == "rgb" || key == "no-auto-colors" || key == "force")
             opts[key] = "1";
          else if (i + 1 < argc)
             opts[key] = argv[++i];
@@ -448,6 +453,44 @@ int main(int argc, char** argv)
       for (const auto& [kind, count] : warningKinds)
          std::printf("  %5d x %-40s e.g. %s\n", count, kind.c_str(), examples[kind].c_str());
       return 0;
+   }
+
+   if (cmd == "packs" && !pos.empty())
+   {
+      // community packs cache: next to teensyfx-cli (the plugin folder) unless --cache
+      const std::filesystem::path cache = opts.count("cache") ? PathFromUtf8(opts["cache"]) : std::filesystem::absolute(PathFromUtf8(argv[0])).parent_path() / "cache";
+      if (pos[0] == "update")
+      {
+         PackUpdateOptions o;
+         o.cacheDir = cache;
+         o.force = true;
+         if (opts.count("url"))
+            o.manifestUrl = opts["url"];
+         std::printf("Pack index: %s\nCache: %s\n", o.manifestUrl.c_str(), PathToUtf8(cache).c_str());
+         const PackUpdateResult r = UpdatePacks(o);
+         for (const std::string& m : r.messages)
+            std::printf("  %s\n", m.c_str());
+         std::printf("Packs: %s\n", r.Summary().c_str());
+         return r.ok ? 0 : 1;
+      }
+      if (pos[0] == "list")
+      {
+         int64_t checked = 0;
+         const auto packs = ListCachedPacks(cache, &checked);
+         std::printf("Cache: %s, %zu pack%s", PathToUtf8(cache).c_str(), packs.size(), packs.size() == 1 ? "" : "s");
+         if (checked > 0)
+         {
+            const std::time_t t = static_cast<std::time_t>(checked);
+            char when[32];
+            std::strftime(when, sizeof(when), "%Y-%m-%d %H:%M", std::localtime(&t));
+            std::printf(", last checked %s", when);
+         }
+         std::printf("\n");
+         for (const CachedPack& p : packs)
+            std::printf("  %-20s version %-8s %s\n", p.id.c_str(), p.version.c_str(), p.file.c_str());
+         return 0;
+      }
+      return Usage();
    }
 
    if (cmd == "palette" && !pos.empty())

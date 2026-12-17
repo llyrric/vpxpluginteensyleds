@@ -48,9 +48,11 @@ Working and tested on real hardware (Teensy, firmware 1.2, 720 LEDs on 3 outputs
   run or export the generic effects (`fallback`), show where a table's events happen (`table-map`) and the
   colors picked from its art (`palette`).
 
+* Community packs: new and updated packs from this repository's [`packs/`](packs) folder are downloaded
+  once a day when VPX starts (`teensyfx-cli packs update` / `packs list`).
+
 Planned: colors from colorized DMD frames,
-DMD mirroring on matrices, audio reactive effects, community pack downloads from this repository's
-[`packs/manifest.json`](packs/manifest.json).
+DMD mirroring on matrices, audio reactive effects.
 
 ## Install (Windows)
 
@@ -68,7 +70,7 @@ DMD mirroring on matrices, audio reactive effects, community pack downloads from
 
 Settings (live, F12 > Plugin Settings > TeensyFX): brightness, gamma, strength of each layer, when the generic
 effects run (tables with neither a pack nor DOF effects by default, tables without a pack, always, never), frame rate,
-colors from the table art (on by default), test patterns, COM port.
+colors from the table art (on by default), community pack downloads (on by default), test patterns, COM port.
 
 ## Build
 

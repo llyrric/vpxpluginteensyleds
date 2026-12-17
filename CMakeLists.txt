@@ -43,6 +43,7 @@ add_library(teensyfx_core STATIC
    src/core/VpxTable.cpp
    src/core/TableMap.cpp
    src/core/AutoPalette.cpp
+   src/core/PackUpdater.cpp
 )
 if(WIN32)
    target_sources(teensyfx_core PRIVATE src/platform/SerialPortWin32.cpp)

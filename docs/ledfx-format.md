@@ -16,7 +16,8 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 
 1. `<table file name>.ledfx.json` next to the table's `.vpx` (always used for that table)
 2. `packs/` in the plugin folder, matched by `match` (best score wins)
-3. `cache/` in the plugin folder (downloaded community packs, coming in a later version)
+3. `cache/` in the plugin folder: community packs, downloaded from this repository's `packs/` folder (see
+   [Community packs](#community-packs)). Your own packs in `packs/` win over them for the same table.
 
 ## Top level
 
@@ -172,3 +173,21 @@ Layering: default colors < automatic colors < the generic effects pack < the tab
 a pack sets to `"auto"`. The "Colors from the table art" setting turns it off. Art with too little color
 (black and white, no image) keeps the default colors. `teensyfx-cli palette <tables.vpx...> --html swatches.html`
 shows what each table gets.
+
+## Community packs
+
+Once a day, when VPX starts, the plugin reads [`packs/manifest.json`](../packs/manifest.json) of this
+repository and keeps `cache/` in the plugin folder in step with it: new packs and new versions are
+downloaded, packs no longer listed are removed. A pack is saved only if it is a valid pack. The
+"Download community packs" setting turns it off; `teensyfx-cli packs update` checks right away and
+`teensyfx-cli packs list` shows what is in the cache.
+
+To share a pack: add the `.ledfx.json` file to `packs/`, add an entry to `manifest.json` and raise its
+`version` whenever the pack changes:
+
+```json
+{ "id": "afm", "name": "Attack from Mars", "file": "afm.ledfx.json", "version": "0.1", "roms": ["afm"], "tables": ["Attack from Mars"] }
+```
+
+`id` is the cache file name (letters, digits, `_`, `-`); `file` is relative to the manifest (or a https
+URL). Test a manifest before publishing it with `teensyfx-cli packs update --url path/to/manifest.json --cache test`.

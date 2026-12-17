@@ -53,18 +53,19 @@
     },
     "eventList": {
       "type": "string",
-      "description": "DOF/B2S event names, combined with |: S12, W43|W44, L56, G1, E101",
-      "pattern": "^\\s*[A-Za-z][0-9]+\\s*(\\|\\s*[A-Za-z][0-9]+\\s*)*$"
+      "description": "DOF/B2S event names, combined with |: S12, W43|W44, L56, G1, E101; a letter and * for any of a type: S*",
+      "pattern": "^\\s*[A-Za-z]([0-9]+|\\*)\\s*(\\|\\s*[A-Za-z]([0-9]+|\\*)\\s*)*$"
     },
     "trigger": {
       "anyOf": [
-        { "enum": ["always", "game_start"] },
+        { "enum": ["always", "game_start", "idle"] },
         { "$ref": "#/$defs/eventList" },
         {
           "type": "object",
           "properties": {
             "events": { "anyOf": [{ "$ref": "#/$defs/eventList" }, { "type": "array", "items": { "$ref": "#/$defs/eventList" } }] },
-            "mode": { "enum": ["rise", "on", "fall", "off", "while", "hold", "follow", "always", "game_start"] }
+            "mode": { "enum": ["rise", "on", "fall", "off", "while", "hold", "follow", "always", "game_start", "idle"] },
+            "after_ms": { "type": "integer", "minimum": 0, "description": "idle: quiet time (no change of the events, default W*) before it starts, default 20000" }
           },
           "additionalProperties": false
         }
@@ -74,7 +75,7 @@
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "type": { "enum": ["solid", "flash", "pulse", "breathe", "strobe", "gradient", "wipe", "comet", "chase", "shockwave", "sparkle", "plasma", "rainbow"] },
+        "type": { "enum": ["solid", "flash", "pulse", "breathe", "strobe", "gradient", "wipe", "comet", "chase", "shockwave", "sparkle", "plasma", "rainbow", "burst"] },
         "trigger": { "$ref": "#/$defs/trigger" },
         "zones": { "$ref": "#/$defs/stringOrList" },
         "color": { "$ref": "#/$defs/color" },
@@ -86,6 +87,7 @@
         "fade_out_ms": { "type": "integer", "minimum": 0 },
         "speed": { "type": "number", "exclusiveMinimum": 0 },
         "max_instances": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "cooldown_ms": { "type": "integer", "minimum": 0, "description": "Ignore new triggers of the same event for this long" },
         "retrigger": { "enum": ["stack", "restart", "ignore"] },
         "params": { "type": "object" }
       },

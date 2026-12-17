@@ -2,10 +2,13 @@
 // teensyfx-cli: hardware probe / test patterns / DOF import / pack validation and preview, without VPX.
 #include "teensyfx/DofLoader.h"
 #include "teensyfx/Engine.h"
+#include "teensyfx/Fallback.h"
 #include "teensyfx/LedFx.h"
 #include "teensyfx/Log.h"
 #include "teensyfx/SerialPort.h"
 #include "teensyfx/TeensyDriver.h"
+#include "teensyfx/TableMap.h"
+#include "teensyfx/VpxTable.h"
 #include "teensyfx/Util.h"
 
 #include <algorithm>
@@ -44,7 +47,14 @@ int Usage()
       "                                          run the table's DOF config effects (layer 0) with simulated events\n"
       "  dof-check <layout.json> [rom]           load every table (or one) of the DOF configs and report what\n"
       "                                          TeensyFX can't reproduce\n"
-      "  (play also takes --rom R to run the DOF effects of R under the pack)\n");
+      "  fallback <layout.json> [--events ...] [--seconds N] [--dry] [--port P]\n"
+      "                                          run the generic effects (layer 1) alone\n"
+      "  fallback --export <file>                write the built-in generic effects pack, to customize it\n"
+      "  table-map <table.vpx> [--script]        show where the table's switches, solenoids, lamps and DOF events are\n"
+      "  table-map --summary <tables.vpx...>     placed events per table\n"
+      "  play / dof / fallback options: --rom R (DOF effects of R), --fallback-file F (generic effects pack),\n"
+      "    --generic 0-3 (when the generic effects run: off, no pack or DOF, no pack, always),\n"
+      "    --table T.vpx (place event effects where the events happen on that table)\n");
    return 2;
 }
 
@@ -57,7 +67,7 @@ std::map<std::string, std::string> Options(int argc, char** argv, int first, std
       if (a.rfind("--", 0) == 0)
       {
          const std::string key = a.substr(2);
-         if (key == "dry" || key == "per-output")
+         if (key == "dry" || key == "per-output" || key == "summary" || key == "script")
             opts[key] = "1";
          else if (i + 1 < argc)
             opts[key] = argv[++i];
@@ -404,7 +414,67 @@ int main(int argc, char** argv)
       return 0;
    }
 
-   if ((cmd == "probe" || cmd == "test" || cmd == "play" || cmd == "dof") && !pos.empty())
+   if (cmd == "table-map" && !pos.empty())
+   {
+      // one table: every placed event; several: coverage summary per table
+      const bool one = pos.size() == 1 && !opts.count("summary");
+      for (const std::string& file : pos)
+      {
+         VpxTable t;
+         std::string error;
+         if (!t.Load(PathFromUtf8(file), error))
+         {
+            std::printf("%s\n", error.c_str());
+            continue;
+         }
+         if (opts.count("script"))
+         {
+            std::fwrite(t.script.data(), 1, t.script.size(), stdout);
+            continue;
+         }
+         TableMap map;
+         map.Build(t);
+         std::map<char, int> counts;
+         for (const auto& [key, p] : map.Points())
+            counts[EventKeyType(key)]++;
+         if (!one)
+         {
+            std::printf("%3d W %3d S %3d L %3d E  %s\n", counts['W'], counts['S'], counts['L'], counts['E'], PathToUtf8(PathFromUtf8(file).filename()).c_str());
+            continue;
+         }
+         std::printf("%s: %zu elements, script %zu bytes; placed %d switches, %d solenoids, %d lamps, %d DOF events\n", file.c_str(), t.items.size(), t.script.size(), counts['W'],
+            counts['S'], counts['L'], counts['E']);
+         std::vector<std::pair<EventKey, const TablePoint*>> sorted;
+         for (const auto& [key, p] : map.Points())
+            sorted.emplace_back(key, &p);
+         std::sort(sorted.begin(), sorted.end(), [](const auto& a, const auto& b) {
+            return EventKeyType(a.first) != EventKeyType(b.first) ? EventKeyType(a.first) < EventKeyType(b.first) : EventKeyIndex(a.first) < EventKeyIndex(b.first);
+         });
+         for (const auto& [key, p] : sorted)
+         {
+            std::string els;
+            for (const std::string& e : p->elements)
+               els += (els.empty() ? "" : ", ") + e;
+            std::printf("  %-5s x %.2f  y %.2f  %s\n", EventKeyName(key).c_str(), p->x, p->y, els.c_str());
+         }
+      }
+      return 0;
+   }
+
+   if (cmd == "fallback" && opts.count("export"))
+   {
+      std::ofstream out(PathFromUtf8(opts["export"]), std::ios::binary);
+      out << DefaultFallbackJson();
+      if (!out)
+      {
+         std::fprintf(stderr, "Cannot write %s\n", opts["export"].c_str());
+         return 1;
+      }
+      std::printf("Written %s: edit it and place it next to the plugin as fallback.ledfx.json\n", opts["export"].c_str());
+      return 0;
+   }
+
+   if ((cmd == "probe" || cmd == "test" || cmd == "play" || cmd == "dof" || cmd == "fallback") && !pos.empty())
    {
       CabinetLayout layout;
       if (!LoadLayout(pos[0], layout))
@@ -439,12 +509,29 @@ int main(int argc, char** argv)
       }
       else
       {
-         if (pos.size() < 2)
+         if (pos.size() < 2 && cmd != "fallback")
             return Usage();
+         // Layer 1 like the plugin: --fallback-file or the built-in generic effects, policy from --generic
+         {
+            auto fallback = std::make_shared<LedFxPack>();
+            ParseReport report;
+            if (!LoadFallbackPack(opts.count("fallback-file") ? opts["fallback-file"] : "", *fallback, report))
+            {
+               std::fprintf(stderr, "Generic effects error: %s\n", report.error.c_str());
+               return 1;
+            }
+            for (const std::string& w : report.warnings)
+               std::printf("warning: %s\n", w.c_str());
+            engine.SetFallback(fallback);
+            int mode = cmd == "fallback" ? static_cast<int>(FallbackMode::Always) : static_cast<int>(FallbackMode::NoPackNoDof);
+            if (opts.count("generic"))
+               mode = std::clamp(std::atoi(opts["generic"].c_str()), 0, 3);
+            engine.Settings().fallbackMode = mode;
+         }
          std::string rom = opts.count("rom") ? opts["rom"] : "";
          if (cmd == "dof")
             rom = pos[1];
-         else
+         else if (cmd == "play")
          {
             auto pack = std::make_shared<LedFxPack>();
             ParseReport report;
@@ -475,6 +562,20 @@ int main(int argc, char** argv)
                std::printf("DOF warning: %s\n", w.c_str());
             std::printf("DOF: %d effects, %d skipped\n", r.report.effects, r.report.skipped);
             engine.SetLegacy(r.runtime);
+         }
+         if (opts.count("table"))
+         {
+            VpxTable t;
+            std::string error;
+            if (!t.Load(PathFromUtf8(opts["table"]), error))
+            {
+               std::fprintf(stderr, "%s\n", error.c_str());
+               return 1;
+            }
+            auto map = std::make_shared<TableMap>();
+            map->Build(t);
+            std::printf("Table: %zu events placed\n", map->Points().size());
+            engine.SetTableMap(map);
          }
          if (opts.count("events") && !ParseEvents(opts["events"], script))
          {

@@ -39,6 +39,12 @@ bool Engine::Start(const CabinetLayout& layout, const std::string& portOverride,
    m_state.Reset();
    m_events.Clear();
    {
+      // effects are prepared for the layout: reload the packs on the first frame
+      std::lock_guard lock(m_packMutex);
+      m_packChanged = true;
+   }
+   m_loadedFallback.reset();
+   {
       std::lock_guard lock(m_statusMutex);
       m_status = {};
       m_status.port = m_port;
@@ -77,11 +83,25 @@ void Engine::SetPack(std::shared_ptr<const LedFxPack> pack)
    m_packChanged = true;
 }
 
+void Engine::SetFallback(std::shared_ptr<const LedFxPack> pack)
+{
+   std::lock_guard lock(m_packMutex);
+   m_fallbackPack = std::move(pack);
+   m_packChanged = true; // reloaded with the pack (they share the palette)
+}
+
 void Engine::SetLegacy(std::shared_ptr<dof::Runtime> runtime)
 {
    std::lock_guard lock(m_packMutex);
    m_pendingLegacy = std::move(runtime);
    m_legacyChanged = true;
+}
+
+void Engine::SetTableMap(std::shared_ptr<const TableMap> map)
+{
+   std::lock_guard lock(m_packMutex);
+   m_pendingTableMap = std::move(map);
+   m_tableMapChanged = true;
 }
 
 void Engine::SetAudioLevelProvider(std::function<float()> provider)
@@ -127,14 +147,28 @@ bool Engine::TryConnect()
 
 void Engine::ApplyPack(const RenderContext& ctx)
 {
-   std::shared_ptr<const LedFxPack> pack;
+   std::shared_ptr<const LedFxPack> pack, fallback;
    {
       std::lock_guard lock(m_packMutex);
       pack = m_pendingPack;
+      fallback = m_fallbackPack;
       m_packChanged = false;
    }
+   // palette: defaults < generic effects pack < table pack
    m_palette = Palette();
+   if (fallback)
+      m_palette.Merge(fallback->palette);
    std::vector<std::string> warnings;
+   if (fallback != m_loadedFallback)
+   {
+      m_loadedFallback = fallback;
+      std::vector<std::string> fw;
+      m_fallbackLayer->Load(fallback ? fallback->effects : std::vector<EffectSpec> {}, m_layout, fw);
+      for (const std::string& w : fw)
+         LogWarn("Generic effects: " + w);
+      if (fallback)
+         LogInfo("Generic effects '" + fallback->name + "': " + std::to_string(m_fallbackLayer->EffectCount()) + " effects" + (fallback->sourcePath.empty() ? " (built-in)" : " (" + fallback->sourcePath + ")"));
+   }
    if (pack)
    {
       m_palette.Merge(pack->palette);
@@ -210,6 +244,22 @@ void Engine::Run()
                newLegacy->SetElement(EventKeyType(key), EventKeyIndex(key), value, now * 1000.0);
       }
 
+      {
+         std::shared_ptr<const TableMap> map;
+         bool changed;
+         {
+            std::lock_guard lock(m_packMutex);
+            changed = m_tableMapChanged;
+            m_tableMapChanged = false;
+            map = m_pendingTableMap;
+         }
+         if (changed)
+         {
+            m_fallbackLayer->SetTableMap(map);
+            m_effectsLayer->SetTableMap(map);
+         }
+      }
+
       m_events.Drain(events);
       for (const GameEvent& e : events)
          m_state.Apply(e);
@@ -217,6 +267,17 @@ void Engine::Run()
       const float packLegacyMix = currentPack ? currentPack->legacy.mix : 1.f;
       m_legacyLayer->mix = std::clamp(m_settings.legacyMix.load(), 0.f, 1.f) * packLegacyMix;
       m_fallbackLayer->mix = std::clamp(m_settings.fallbackMix.load(), 0.f, 1.f);
+      {
+         bool on = currentPack && currentPack->fallback.enabled;
+         switch (static_cast<FallbackMode>(m_settings.fallbackMode.load()))
+         {
+         case FallbackMode::Always: on = true; break;
+         case FallbackMode::NoPack: on = on || !currentPack; break;
+         case FallbackMode::NoPackNoDof: on = on || (!currentPack && !m_legacyLayer->HasRuntime()); break;
+         case FallbackMode::Off: break;
+         }
+         m_fallbackLayer->enabled = on;
+      }
       m_effectsLayer->mix = std::clamp(m_settings.effectsMix.load(), 0.f, 4.f);
       m_testLayer->pattern = static_cast<TestPatternLayer::Pattern>(std::clamp(m_settings.testPattern.load(), 0, 4));
 

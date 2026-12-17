@@ -54,8 +54,11 @@ public:
    void Reset();
    [[nodiscard]] int Get(EventKey key) const;
    [[nodiscard]] bool IsOn(EventKey key) const { return Get(key) != 0; }
-   // Normalized 0..1 level (values above 1 are treated as 0..255 brightness)
+   // Normalized 0..1 level: 1 = on, GI strings 0..8 (VPinMAME levels), others 0..255 brightness
    [[nodiscard]] float Level(EventKey key) const;
+   // Wildcards ("S*"): any element of a type on, highest level of a type
+   [[nodiscard]] bool AnyOn(char type) const;
+   [[nodiscard]] float MaxLevel(char type) const;
    [[nodiscard]] double LastChange(EventKey key) const;
    [[nodiscard]] double LastActivity() const { return m_lastActivity; }
    // Current non-zero values (to bring a late started consumer up to date)

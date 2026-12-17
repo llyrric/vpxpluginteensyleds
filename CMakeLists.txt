@@ -39,6 +39,9 @@ add_library(teensyfx_core STATIC
    src/core/DofConfig.cpp
    src/core/DofEngine.cpp
    src/core/DofLoader.cpp
+   src/core/Fallback.cpp
+   src/core/VpxTable.cpp
+   src/core/TableMap.cpp
 )
 if(WIN32)
    target_sources(teensyfx_core PRIVATE src/platform/SerialPortWin32.cpp)

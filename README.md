@@ -9,14 +9,14 @@ TeensyFX drives the Teensy directly and paints effects in layers:
 | Layer | What | Status |
 |---|---|---|
 | 0 legacy | The table's existing DOF config effects (`directoutputconfig<N>.ini` + `DirectOutputShapes.xml`), re-implemented | **working** |
-| 1 fallback | Generic reactive effects (rail bursts, GI breathing, attract) for tables without a pack | planned |
+| 1 fallback | Generic effects for any table: GI glow, solenoid bursts, switch sparks, attract mode | **working** |
 | 2 effects | Shareable `.ledfx.json` packs: comets, shockwaves, sparkles, plasma, ... | **working** |
 
 Packs are resolution independent: they target logical zones (`rails`, `backboard`, `matrix`...) with
 normalized coordinates and `$palette.*` colors, so a pack written on one cabinet works on another.
 See [docs/ledfx-format.md](docs/ledfx-format.md).
 
-## Status: milestone 2
+## Status: milestone 3
 
 Working and tested on real hardware (Teensy, firmware 1.2, 720 LEDs on 3 outputs):
 
@@ -24,7 +24,7 @@ Working and tested on real hardware (Teensy, firmware 1.2, 720 LEDs on 3 outputs
   (one pixel command per frame spanning all outputs, each command acknowledged before the next).
 * Cabinet layout (`cabinet_layout.json`), importable from a DOF `Cabinet.xml`, including serpentine
   matrices, color order and DOF brightness caps (`Linear0To<N>` curves).
-* Compositor with blend modes and live layer mixes, 13 effect types, `.ledfx.json` parser and schema.
+* Compositor with blend modes and live layer mixes, 14 effect types, `.ledfx.json` parser and schema.
 * VPX plugin: PinMAME / B2S events (solenoids, switches, lamps, GI, B2S data), live settings in the F12
   menu, notifications.
 * Layer 0: the DOF table configs re-implemented: colors, shifts (`AD`/`ASD`), flicker (`AFDEN`),
@@ -33,10 +33,19 @@ Working and tested on real hardware (Teensy, firmware 1.2, 720 LEDs on 3 outputs
   variables follow libdof. Checked against the full public config (1776 tables, 79k effects on the
   test cabinet, every setting DOF accepts is built). The LedWiz outputs of the DOF cabinet become the
   layout's `dof` section; the table is found by rom, or by table name through `tablemappings.xml`.
+* Layer 1: generic effects from the events every PinMAME table sends (GI level, any solenoid, any
+  switch, no switch activity = attract mode). A built-in pack, replaceable by `fallback.ledfx.json`.
+  New pack features for it, usable in any pack: `S*` style wildcards, the `idle` trigger, `cooldown_ms`
+  and the `burst` effect.
+* Event positions: the table file is read when the table starts, the script tells which element each
+  switch, solenoid, lamp and DOF event belongs to, and event effects light the LEDs nearest to where it
+  happened (a left slingshot hit on the lower left rail, a top flasher at the top). `teensyfx-cli table-map`
+  shows the result for a table; 462 of 465 tables tested get positions.
 * `teensyfx-cli`: probe the Teensy, test patterns, import DOF cabinets, validate packs, preview packs with
-  simulated events (also without hardware), run a table's DOF effects (`dof`), check DOF configs (`dof-check`).
+  simulated events (also without hardware), run a table's DOF effects (`dof`), check DOF configs (`dof-check`),
+  run or export the generic effects (`fallback`), show where a table's events happen (`table-map`).
 
-Planned: layer 1, automatic palettes from colorized DMD frames / backglass art,
+Planned: automatic palettes from colorized DMD frames / backglass art,
 DMD mirroring on matrices, audio reactive effects, community pack downloads from this repository's
 [`packs/manifest.json`](packs/manifest.json).
 
@@ -54,7 +63,8 @@ DMD mirroring on matrices, audio reactive effects, community pack downloads from
    the Teensy from DOF's cabinet file and enable TeensyFX: [tools/windows](tools/windows) has two scripts
    that switch between DOF and TeensyFX (edit the paths at their top).
 
-Settings (live, F12 > Plugin Settings > TeensyFX): brightness, gamma, strength of each layer, frame rate,
+Settings (live, F12 > Plugin Settings > TeensyFX): brightness, gamma, strength of each layer, when the generic
+effects run (tables with neither a pack nor DOF effects by default, tables without a pack, always, never), frame rate,
 test patterns, COM port.
 
 ## Build

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "teensyfx/Events.h"
 
+#include <algorithm>
 #include <cctype>
 #include <chrono>
 
@@ -89,7 +90,26 @@ float GameState::Level(EventKey key) const
    const int v = Get(key);
    if (v <= 0) return 0.f;
    if (v == 1) return 1.f;
+   if (EventKeyType(key) == 'G' && v <= 8)
+      return v / 8.f;
    return std::min(v, 255) / 255.f;
+}
+
+bool GameState::AnyOn(char type) const
+{
+   for (const auto& [k, e] : m_values)
+      if (e.value != 0 && EventKeyType(k) == type)
+         return true;
+   return false;
+}
+
+float GameState::MaxLevel(char type) const
+{
+   float level = 0.f;
+   for (const auto& [k, e] : m_values)
+      if (e.value != 0 && EventKeyType(k) == type)
+         level = std::max(level, Level(k));
+   return level;
 }
 
 double GameState::LastChange(EventKey key) const

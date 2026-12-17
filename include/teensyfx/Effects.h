@@ -24,6 +24,8 @@
 #include "teensyfx/Layout.h"
 #include "teensyfx/Palette.h"
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <string>
 #include <vector>
@@ -61,7 +63,29 @@ struct EffectFrame
    Color color;                    // resolved colors
    Color color2;
    uint32_t seed = 0;              // per instance random seed
+   float spotX = 0.5f, spotY = 0.5f; // cabinet position of the instance: the event's place on the table when known
+                                     // (placed), else a fixed pixel per event number, else random; used by "burst"
+   bool placed = false;
+   float acrossMin = 0.f;            // placed: distance from the spot to the nearest LED line of the effect
 };
+
+// Placed spots: LEDs run in lines along the cabinet sides (x = 0 / 1) and across the back / front (y = 1 / 0).
+// 'along' is the distance from the spot along the pixel's line, 'across' the distance from the spot to that line.
+inline void PlacedDistance(const PixelInfo& p, float spotX, float spotY, float& along, float& across)
+{
+   const float side = std::min(p.x, 1.f - p.x);
+   const float end = std::min(p.y, 1.f - p.y);
+   if (side <= end)
+   {
+      along = std::abs(p.y - spotY);
+      across = std::abs(p.x - spotX);
+   }
+   else
+   {
+      along = std::abs(p.x - spotX);
+      across = std::abs(p.y - spotY);
+   }
+}
 
 class Effect
 {

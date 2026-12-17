@@ -28,7 +28,7 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 | `match` | `roms` (exact name or prefix: `"afm"` matches `afm_113b`), `tables` (table file names without extension), `vps_ids` (Virtual Pinball Spreadsheet ids) |
 | `palette` | Named colors: `"primary": "#20ff40"`. A slot set to `"auto"` will be filled by automatic color matching (later version). Standard slots: `primary`, `secondary`, `accent`, `dominant`, `background`, `highlight` |
 | `legacy` | Layer 0, the table's DOF config effects: `enabled` (default true), `mix` 0-1, `smoothing_ms` |
-| `fallback` | Layer 1, generic effects: `enabled` (default false when a pack is present) |
+| `fallback` | Layer 1, generic effects: `enabled: true` runs them under this pack too (by default they only run for tables without a pack, see the "Generic effects" setting) |
 | `effects` | List of effects (layer 2), painted in order |
 
 ## Effects
@@ -66,11 +66,13 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 | `speed` | 1 | Time scale of the animation |
 | `retrigger` | `stack` | When triggered while running: `stack` (another instance), `restart`, `ignore` |
 | `max_instances` | 8 | Instances of this effect running at once (`stack`) |
+| `cooldown_ms` | 0 | After an event starts the effect, the same event can't start it again for this long (spinners, flashers) |
 
 ### Triggers
 
 Events use the DOF / B2S names: `S` solenoid, `W` switch, `L` lamp, `G` GI string, `E` B2S
-data (`B2SSetData`), `N` mech, `D` display. Several events can be combined with `|`.
+data (`B2SSetData`), `N` mech, `D` display. Several events can be combined with `|`, and a letter with
+`*` means any event of that type (`"S*"`: every solenoid). GI strings are levels 0-8 (`follow` scales them).
 
 | Trigger | Meaning |
 |---|---|
@@ -80,6 +82,7 @@ data (`B2SSetData`), `N` mech, `D` display. Several events can be combined with 
 | `{ "events": "L45", "mode": "follow" }` | Like `while`, intensity follows the value (lamp brightness) |
 | `"always"` | Runs for the whole game (ambient) |
 | `"game_start"` | Once when the table starts |
+| `{ "mode": "idle", "events": "W*", "after_ms": 20000 }` | Active while none of the events changed for `after_ms` (attract mode); `events` defaults to `W*` because lamps and flashers keep blinking in attract mode. `"idle"` alone uses the defaults |
 
 ### Coordinates
 
@@ -105,6 +108,7 @@ data (`B2SSetData`), `N` mech, `D` display. Several events can be combined with 
 | `sparkle` | Random twinkles between `color` and `color2`; `density` (0.08), `rate_hz` (6) |
 | `plasma` | Animated field between `color` and `color2`; `scale` (2), `space` (`cabinet` or `zone`) |
 | `rainbow` | Hue cycle along `axis`; `scale` (1), `speed_hz` (0.3), `saturation` (1) |
+| `burst` | Glow around a spot, from `color2` at the edge to `color` at the core; `radius` (0.1), `grow` (0.5, radius growth over the duration), `core` (0.25), `reach` (0.5). The spot is where the event happens on the table when TeensyFX could place it (see [Event positions](#event-positions)): along each LED line at that height or left/right position, full on the line nearest to it and fading out over `reach` on lines farther away. Events it could not place always light the same pixel of the effect (picked from the event number); other triggers a random one |
 
 ## Standard zone tags
 
@@ -123,8 +127,29 @@ Packs should target these tags so they work on any cabinet (the cabinet layout a
 
 TeensyFX paints three layers, in this order, onto the LEDs:
 
-0. **legacy**: the table's DOF config effects, re-implemented (next milestone)
-1. **fallback**: generic reactive effects for tables without a pack (later milestone)
+0. **legacy**: the table's DOF config effects, re-implemented
+1. **fallback**: generic effects for any table: GI glow, solenoid bursts, switch sparks and an attract
+   mode after 20 s without switch activity. Built in; `teensyfx-cli fallback --export fallback.ledfx.json`
+   writes them as a pack to customize, used when placed next to the plugin. They run, per the "Generic
+   effects" setting, for tables with neither a pack nor DOF effects (default), tables without a pack,
+   always, or never; a pack with `"fallback": { "enabled": true }` always gets them
 2. **effects**: the pack's effects
 
 Each layer's strength is adjustable live in VPX (F12 > Plugin Settings > TeensyFX).
+
+## Event positions
+
+When a table starts, TeensyFX reads the table file: the position of every element, and the script, to
+find which switch, solenoid, lamp and DOF number belongs to which element. It follows the usual
+script conventions:
+
+* switches and DOF calls in an element's event handler: `Sub LeftSlingShot_Slingshot : vpmTimer.PulseSw 51 : DOF 103, DOFPulse`
+  places W51 and E103 at `LeftSlingShot` (also `Controller.Switch(n)`, `DTHit`, `B2SSetData`)
+* ball stacks and drop targets: `bsL.InitSaucer sw36, 36`, `bsTrough.InitSw ...` with `InitKick`,
+  `dtL.InitDrop Array(sw1, sw2), Array(1, 2)`
+* solenoids: the elements named in a `SolCallback(n)` line or used in its sub (when they are close together)
+* lamps: `Set Lights(23) = l23`, `Lights(23) = Array(...)`, the light's timer interval with `vpmMapLights`
+* element names: `sw36` / `sw36a` (switch), `l23` (lamp), `f17` / `Flasher17` (flasher solenoid)
+
+`teensyfx-cli table-map <table.vpx>` shows what it found. Event effects (`burst`) then start where
+the event happens; the VPX log lists how many events were placed for the table.

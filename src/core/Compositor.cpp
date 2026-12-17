@@ -15,6 +15,7 @@ void EffectLayer::Load(const std::vector<EffectSpec>& specs, const CabinetLayout
 {
    m_effects.clear();
    m_instances.clear();
+   m_layoutPixels = layout.Pixels();
    for (const EffectSpec& spec : specs)
    {
       Prepared p;
@@ -49,9 +50,11 @@ void EffectLayer::Reset()
    m_instances.clear();
    m_startedAlways.assign(m_effects.size(), false);
    m_lastValues.clear();
+   m_cooldownUntil.clear();
+   m_lastMatch.assign(m_effects.size(), -1.0);
 }
 
-void EffectLayer::Start(size_t effectIndex, double now, float intensity, bool held)
+void EffectLayer::Start(size_t effectIndex, double now, float intensity, bool held, EventKey key)
 {
    const Prepared& p = m_effects[effectIndex];
    size_t running = 0;
@@ -83,7 +86,43 @@ void EffectLayer::Start(size_t effectIndex, double now, float intensity, bool he
    inst.intensity = intensity;
    inst.held = held;
    inst.seed = m_rng();
+   const TablePoint* point = key != 0 && m_tableMap ? m_tableMap->Find(key) : nullptr;
+   if (point && !p.pixels.empty())
+   {
+      // the event's place on the table (table y runs back to front, cabinet y front to back)
+      inst.placed = true;
+      inst.spotX = point->x;
+      inst.spotY = 1.f - point->y;
+      inst.acrossMin = 1e9f;
+      for (int pi : p.pixels)
+      {
+         float along, across;
+         PlacedDistance(m_layoutPixels[static_cast<size_t>(pi)], inst.spotX, inst.spotY, along, across);
+         inst.acrossMin = std::min(inst.acrossMin, across);
+      }
+   }
+   else if (!p.pixels.empty())
+   {
+      // An event always lands on the same pixel (hash of its key), other starts on a random one
+      uint32_t h = key != 0 ? key * 2654435761u : inst.seed;
+      h ^= h >> 15;
+      const PixelInfo& px = m_layoutPixels[static_cast<size_t>(p.pixels[h % p.pixels.size()])];
+      inst.spotX = px.x;
+      inst.spotY = px.y;
+   }
    m_instances.push_back(inst);
+}
+
+void EffectLayer::UpdateHeld(size_t effectIndex, bool on, double now)
+{
+   Instance* active = nullptr;
+   for (Instance& inst : m_instances)
+      if (inst.effect == effectIndex && inst.held && inst.releaseAt < 0.0)
+         active = &inst;
+   if (on && !active)
+      Start(effectIndex, now, 1.f, true);
+   else if (!on && active)
+      active->releaseAt = now;
 }
 
 void EffectLayer::Fire(size_t effectIndex, const RenderContext& ctx, float intensity)
@@ -97,6 +136,9 @@ bool EffectLayer::AnyOn(const Prepared& p, const GameState& state) const
    for (EventKey k : p.spec.trigger.events)
       if (state.IsOn(k))
          return true;
+   for (char t : p.spec.trigger.anyOfType)
+      if (state.AnyOn(t))
+         return true;
    return false;
 }
 
@@ -105,6 +147,8 @@ float EffectLayer::FollowLevel(const Prepared& p, const GameState& state) const
    float level = 0.f;
    for (EventKey k : p.spec.trigger.events)
       level = std::max(level, state.Level(k));
+   for (char t : p.spec.trigger.anyOfType)
+      level = std::max(level, state.MaxLevel(t));
    return level;
 }
 
@@ -121,46 +165,61 @@ void EffectLayer::Update(const RenderContext& ctx, const std::vector<GameEvent>&
          Start(i, ctx.time, 1.f, mode == Mode::Always);
       }
    }
+   if (m_lastMatch.size() != m_effects.size())
+      m_lastMatch.assign(m_effects.size(), -1.0);
    // Event driven effects (edges are detected against our own copy of the previous values)
    for (const GameEvent& e : events)
    {
       int& last = m_lastValues[e.key];
       const int prev = last;
       last = e.value;
+      if (prev == e.value)
+         continue;
       const bool rising = e.value != 0 && prev == 0;
       const bool falling = e.value == 0 && prev != 0;
-      if (!rising && !falling)
-         continue;
       for (size_t i = 0; i < m_effects.size(); i++)
       {
          const Prepared& p = m_effects[i];
-         if (std::find(p.spec.trigger.events.begin(), p.spec.trigger.events.end(), e.key) == p.spec.trigger.events.end())
+         if (!p.spec.trigger.Matches(e.key))
             continue;
+         auto cooledDown = [&]() {
+            if (p.spec.cooldownMs <= 0)
+               return true;
+            double& until = m_cooldownUntil[(static_cast<uint64_t>(i) << 32) | e.key];
+            if (ctx.time < until)
+               return false;
+            until = ctx.time + p.spec.cooldownMs / 1000.0;
+            return true;
+         };
          switch (p.spec.trigger.mode)
          {
          case Mode::Rise:
-            if (rising) Start(i, ctx.time, 1.f, false);
+            if (rising && cooledDown()) Start(i, ctx.time, 1.f, false, e.key);
             break;
          case Mode::Fall:
-            if (falling) Start(i, ctx.time, 1.f, false);
+            if (falling && cooledDown()) Start(i, ctx.time, 1.f, false, e.key);
             break;
          case Mode::While:
          case Mode::Follow:
-         {
-            const bool on = AnyOn(p, *ctx.state);
-            Instance* active = nullptr;
-            for (Instance& inst : m_instances)
-               if (inst.effect == i && inst.held && inst.releaseAt < 0.0)
-                  active = &inst;
-            if (on && !active)
-               Start(i, ctx.time, 1.f, true);
-            else if (!on && active)
-               active->releaseAt = ctx.time;
+            if (rising || falling)
+               UpdateHeld(i, AnyOn(p, *ctx.state), ctx.time);
             break;
-         }
+         case Mode::Idle:
+            m_lastMatch[i] = ctx.time;
+            break;
          default: break;
          }
       }
+   }
+   // Idle effects: run while none of their events changed for the idle time (counted from the table start)
+   for (size_t i = 0; i < m_effects.size(); i++)
+   {
+      const TriggerSpec& t = m_effects[i].spec.trigger;
+      if (t.mode != Mode::Idle)
+         continue;
+      if (m_lastMatch[i] < 0.0)
+         m_lastMatch[i] = ctx.time;
+      UpdateHeld(i, (ctx.time - m_lastMatch[i]) * 1000.0 >= t.idleMs, ctx.time);
    }
 }
 
@@ -209,6 +268,10 @@ void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
       f.color = s.color.Resolve(*ctx.palette);
       f.color2 = s.color2.Resolve(*ctx.palette);
       f.seed = it->seed;
+      f.spotX = it->spotX;
+      f.spotY = it->spotY;
+      f.placed = it->placed;
+      f.acrossMin = it->acrossMin;
       const float opacity = s.opacity * mix * f.envelope;
       if (opacity > 0.f)
       {

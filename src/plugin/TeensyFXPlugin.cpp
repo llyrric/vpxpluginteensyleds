@@ -13,8 +13,11 @@
 
 #include "teensyfx/DofLoader.h"
 #include "teensyfx/Engine.h"
+#include "teensyfx/Fallback.h"
 #include "teensyfx/LedFx.h"
 #include "teensyfx/Log.h"
+#include "teensyfx/TableMap.h"
+#include "teensyfx/VpxTable.h"
 #include "teensyfx/Util.h"
 
 #ifdef _WIN32
@@ -47,6 +50,8 @@ static teensyfx::CabinetLayout currentLayout;
 static teensyfx::dof::ConfigCache dofCache;
 static std::thread legacyLoader;
 static std::atomic<int> legacyGeneration { 0 };
+static std::thread tableMapLoader;
+static std::atomic<int> tableMapGeneration { 0 };
 
 LPI_USE_CPP();
 #define LOGI TeensyFX::LPI_LOGI_CPP
@@ -67,6 +72,8 @@ static float GetLegacyMix() { return Live().legacyMix; }
 static void SetLegacyMix(float v) { Live().legacyMix = v; }
 static float GetFallbackMix() { return Live().fallbackMix; }
 static void SetFallbackMix(float v) { Live().fallbackMix = v; }
+static int GetFallbackMode() { return Live().fallbackMode; }
+static void SetFallbackMode(int v) { Live().fallbackMode = v; }
 static float GetEffectsMix() { return Live().effectsMix; }
 static void SetEffectsMix(float v) { Live().effectsMix = v; }
 static int GetFps() { return Live().fps; }
@@ -75,17 +82,19 @@ static int GetTestPattern() { return Live().testPattern; }
 static void SetTestPattern(int v) { Live().testPattern = v; }
 
 static const char* testPatternNames[] = { "Off", "Zone colors", "Chase (orientation)", "Red / green / blue", "White" };
+static const char* fallbackModeNames[] = { "Off", "Tables without a pack or DOF effects", "Tables without a pack", "Always" };
 
 MSGPI_FLOAT_SETTING(brightnessProp, "Brightness", "Brightness", "Overall LED brightness", true, 0.f, 1.f, 0.05f, 1.f, GetBrightness, SetBrightness);
 MSGPI_FLOAT_SETTING(gammaProp, "Gamma", "Gamma", "Output gamma: 1 = linear like DOF, higher makes dim colors darker", true, 1.f, 3.f, 0.1f, 1.f, GetGamma, SetGamma);
 MSGPI_FLOAT_SETTING(legacyMixProp, "LegacyMix", "Legacy DOF effects", "Strength of the table's DOF config effects (layer 0)", true, 0.f, 1.f, 0.05f, 1.f, GetLegacyMix, SetLegacyMix);
-MSGPI_FLOAT_SETTING(fallbackMixProp, "FallbackMix", "Generic effects", "Strength of the generic effects used when a table has no pack (layer 1)", true, 0.f, 1.f, 0.05f, 1.f, GetFallbackMix, SetFallbackMix);
+MSGPI_ENUM_SETTING(fallbackModeProp, "GenericEffects", "Generic effects", "When the generic effects (layer 1: GI glow, solenoid bursts, attract mode) run", true, 0, 4, fallbackModeNames, 1, GetFallbackMode, SetFallbackMode);
+MSGPI_FLOAT_SETTING(fallbackMixProp, "FallbackMix", "Generic effects strength", "Strength of the generic effects (layer 1)", true, 0.f, 1.f, 0.05f, 1.f, GetFallbackMix, SetFallbackMix);
 MSGPI_FLOAT_SETTING(effectsMixProp, "EffectsMix", "Pack effects", "Strength of the table's .ledfx pack effects (layer 2)", true, 0.f, 2.f, 0.05f, 1.f, GetEffectsMix, SetEffectsMix);
 MSGPI_INT_SETTING(fpsProp, "FPS", "Frame rate", "LED updates per second", true, 30, 120, 60, GetFps, SetFps);
 MSGPI_ENUM_SETTING(testPatternProp, "TestPattern", "Test pattern", "Hardware test patterns (replace all effects while active)", true, 0, 5, testPatternNames, 0, GetTestPattern, SetTestPattern);
 MSGPI_STRING_VAL_SETTING(portProp, "ComPort", "COM port", "Teensy serial port, empty = use cabinet_layout.json", true, "", 64);
 
-static MsgSettingDef* const allProps[] = { &brightnessProp, &gammaProp, &legacyMixProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
+static MsgSettingDef* const allProps[] = { &brightnessProp, &gammaProp, &legacyMixProp, &fallbackModeProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
 
 ///////////////////////////////////////////////////////////////////////////////
 // Helpers
@@ -172,6 +181,52 @@ static void SelectLegacy()
       });
 }
 
+// Event positions: reads the table file on a worker thread (elements and script), then hands the map to the engine
+static void WaitTableMapLoader()
+{
+   if (tableMapLoader.joinable())
+      tableMapLoader.join();
+}
+
+static void LoadTableMap()
+{
+   WaitTableMapLoader();
+   engine->SetTableMap(nullptr);
+   const std::string path = GetTable().path;
+   if (path.empty())
+      return;
+   const int gen = ++tableMapGeneration;
+   tableMapLoader = std::thread([gen, path]()
+      {
+         const auto start = std::chrono::steady_clock::now();
+         teensyfx::VpxTable table;
+         std::string error;
+         if (!table.Load(teensyfx::PathFromUtf8(path), error))
+         {
+            LOGW("Table positions: "s + error);
+            return;
+         }
+         auto map = std::make_shared<teensyfx::TableMap>();
+         map->Build(table);
+         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+         if (gen != tableMapGeneration || !engine)
+            return;
+         int w = 0, s = 0, l = 0, e = 0;
+         for (const auto& [key, p] : map->Points())
+            switch (teensyfx::EventKeyType(key))
+            {
+            case 'W': w++; break;
+            case 'S': s++; break;
+            case 'L': l++; break;
+            case 'E': e++; break;
+            default: break;
+            }
+         LOGI("Table positions: "s + std::to_string(w) + " switches, " + std::to_string(s) + " solenoids, " + std::to_string(l) + " lamps, " + std::to_string(e)
+            + " DOF events placed (" + std::to_string(table.items.size()) + " table elements, read in " + std::to_string(ms) + " ms)");
+         engine->SetTableMap(map);
+      });
+}
+
 static void SelectPack()
 {
    const TableInfo table = GetTable();
@@ -250,8 +305,20 @@ static void MSGPIAPI OnGameStart(const unsigned int, void*, void*)
       return;
    }
    const std::string port = teensyfx::Trim(portProp_Get());
+   {
+      // Layer 1: fallback.ledfx.json next to the plugin, else the built-in generic effects
+      auto fallback = std::make_shared<teensyfx::LedFxPack>();
+      teensyfx::ParseReport report;
+      if (teensyfx::LoadFallbackPack(teensyfx::PathToUtf8(PluginFolder() / "fallback.ledfx.json"), *fallback, report))
+         engine->SetFallback(fallback);
+      else
+         LOGE("Generic effects not loaded: "s + report.error);
+      for (const std::string& w : report.warnings)
+         LOGW("Generic effects: "s + w);
+   }
    currentLayout = layout;
    engine->Start(layout, port);
+   LoadTableMap();
    SelectPack();
    SetupEvents();
 }
@@ -261,12 +328,15 @@ static void MSGPIAPI OnGameEnd(const unsigned int, void*, void*)
    gameRunning = false;
    eventStream = nullptr;
    ++legacyGeneration;
+   ++tableMapGeneration;
    WaitLegacyLoader();
+   WaitTableMapLoader();
    if (engine)
    {
       engine->Stop(); // clears the LEDs
       engine->SetPack(nullptr);
       engine->SetLegacy(nullptr);
+      engine->SetTableMap(nullptr);
    }
 }
 
@@ -339,7 +409,9 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginUnload()
    msgApi->ReleaseMsgID(onGameEndId);
    eventStream = nullptr;
    ++legacyGeneration;
+   ++tableMapGeneration;
    WaitLegacyLoader();
+   WaitTableMapLoader();
    if (engine)
       engine->Stop();
    controllers->Unsubscribe();

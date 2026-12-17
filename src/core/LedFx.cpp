@@ -4,6 +4,8 @@
 #include "teensyfx/Log.h"
 #include "teensyfx/Util.h"
 
+#include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <set>
 
@@ -37,18 +39,19 @@ bool ParseTrigger(const JsonValue& v, TriggerSpec& out, const std::string& where
    if (v.IsString())
    {
       const std::string s = ToLower(Trim(v.AsString()));
-      if (s == "always" || s == "game_start")
+      if (s == "always" || s == "game_start" || s == "idle")
          mode = s;
       else
          events = Split(v.AsString(), '|');
    }
    else if (v.IsObject())
    {
-      CheckKeys(v, { "events", "event", "mode" }, where + ".trigger", report);
+      CheckKeys(v, { "events", "event", "mode", "after_ms" }, where + ".trigger", report);
       for (const std::string& e : StringList(v.Has("events") ? v["events"] : v["event"]))
          for (const std::string& part : Split(e, '|'))
             events.push_back(part);
       mode = ToLower(v["mode"].AsString(""));
+      out.idleMs = std::max(0, v["after_ms"].AsInt(out.idleMs));
    }
    else if (!v.IsNull())
    {
@@ -62,26 +65,36 @@ bool ParseTrigger(const JsonValue& v, TriggerSpec& out, const std::string& where
    else if (mode == "follow") out.mode = TriggerSpec::Mode::Follow;
    else if (mode == "always") out.mode = TriggerSpec::Mode::Always;
    else if (mode == "game_start") out.mode = TriggerSpec::Mode::GameStart;
+   else if (mode == "idle") out.mode = TriggerSpec::Mode::Idle;
    else
    {
-      report.error = where + ": unknown trigger mode '" + mode + "' (rise, fall, while, follow, always, game_start)";
+      report.error = where + ": unknown trigger mode '" + mode + "' (rise, fall, while, follow, always, game_start, idle)";
       return false;
    }
+   // idle without events: quiet means no switch changed (lamps and flashers keep blinking in attract mode)
+   if (out.mode == TriggerSpec::Mode::Idle && events.empty())
+      events.push_back("W*");
 
-   for (const std::string& e : events)
+   for (const std::string& raw : events)
    {
-      if (Trim(e).empty())
+      const std::string e = Trim(raw);
+      if (e.empty())
          continue;
+      if (e.size() == 2 && e[1] == '*' && std::isalpha(static_cast<unsigned char>(e[0])))
+      {
+         out.anyOfType.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(e[0]))));
+         continue;
+      }
       const auto key = ParseEventKey(e);
       if (!key)
       {
-         report.error = where + ": invalid event '" + e + "' (expected a letter and a number, like S12, W43, L56, E101)";
+         report.error = where + ": invalid event '" + e + "' (expected a letter and a number, like S12, W43, L56, E101, or a letter and * for any: S*)";
          return false;
       }
       out.events.push_back(*key);
    }
    const bool needsEvents = out.mode != TriggerSpec::Mode::Always && out.mode != TriggerSpec::Mode::GameStart;
-   if (needsEvents && out.events.empty())
+   if (needsEvents && !out.HasEvents())
    {
       report.error = where + ": the trigger has no events";
       return false;
@@ -108,7 +121,7 @@ bool ParseEffect(const JsonValue& v, EffectSpec& e, const std::string& where, Pa
       report.error = where + ": an effect must be an object";
       return false;
    }
-   CheckKeys(v, { "id", "type", "trigger", "zones", "color", "color2", "blend", "opacity", "duration_ms", "fade_in_ms", "fade_out_ms", "speed", "max_instances", "retrigger", "params" },
+   CheckKeys(v, { "id", "type", "trigger", "zones", "color", "color2", "blend", "opacity", "duration_ms", "fade_in_ms", "fade_out_ms", "speed", "max_instances", "retrigger", "cooldown_ms", "params" },
       where, report);
    e.id = v["id"].AsString("");
    const std::string label = e.id.empty() ? where : where + " (" + e.id + ")";
@@ -138,12 +151,14 @@ bool ParseEffect(const JsonValue& v, EffectSpec& e, const std::string& where, Pa
       e.blend = *mode;
    }
    e.opacity = std::clamp(v["opacity"].AsFloat(1.f), 0.f, 4.f);
-   const bool endlessByDefault = e.trigger.mode == TriggerSpec::Mode::While || e.trigger.mode == TriggerSpec::Mode::Follow || e.trigger.mode == TriggerSpec::Mode::Always;
+   const bool endlessByDefault = e.trigger.mode == TriggerSpec::Mode::While || e.trigger.mode == TriggerSpec::Mode::Follow || e.trigger.mode == TriggerSpec::Mode::Always
+      || e.trigger.mode == TriggerSpec::Mode::Idle;
    e.durationMs = std::max(0, v["duration_ms"].AsInt(endlessByDefault ? 0 : 500));
    e.fadeInMs = std::max(0, v["fade_in_ms"].AsInt(0));
    e.fadeOutMs = std::max(0, v["fade_out_ms"].AsInt(endlessByDefault ? 150 : 0));
    e.speed = std::clamp(v["speed"].AsFloat(1.f), 0.01f, 100.f);
    e.maxInstances = std::clamp(v["max_instances"].AsInt(8), 1, 64);
+   e.cooldownMs = std::max(0, v["cooldown_ms"].AsInt(0));
    const std::string rt = ToLower(v["retrigger"].AsString("stack"));
    if (rt == "stack") e.retrigger = Retrigger::Stack;
    else if (rt == "restart") e.retrigger = Retrigger::Restart;
@@ -173,6 +188,14 @@ bool ParseEffect(const JsonValue& v, EffectSpec& e, const std::string& where, Pa
 }
 
 } // namespace
+
+bool TriggerSpec::Matches(EventKey key) const
+{
+   if (std::find(events.begin(), events.end(), key) != events.end())
+      return true;
+   return std::find(anyOfType.begin(), anyOfType.end(), EventKeyType(key)) != anyOfType.end();
+}
+
 
 int LedFxPack::MatchScore(const std::string& rom, const std::string& tableName, const std::string& vpsId) const
 {

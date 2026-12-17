@@ -24,9 +24,14 @@ struct TriggerSpec
       Follow,  // active while on, intensity follows the event value (lamp brightness)
       Always,  // always running (ambient)
       GameStart, // once when the table starts
+      Idle,    // active while none of the events changed for idleMs (attract mode)
    };
    Mode mode = Mode::Rise;
    std::vector<EventKey> events;  // any of these (DOF style "W43|W44")
+   std::vector<char> anyOfType;    // wildcards: "S*" = any solenoid
+   int idleMs = 20000;             // Idle mode: quiet time before it starts
+   [[nodiscard]] bool Matches(EventKey key) const;
+   [[nodiscard]] bool HasEvents() const { return !events.empty() || !anyOfType.empty(); }
 };
 
 enum class Retrigger
@@ -51,6 +56,7 @@ struct EffectSpec
    int fadeOutMs = 0;
    float speed = 1.f;              // generic time scale
    int maxInstances = 8;
+   int cooldownMs = 0;             // per event: ignore new triggers of the same event for this long
    Retrigger retrigger = Retrigger::Stack;
    JsonValue params;               // effect specific parameters
 };

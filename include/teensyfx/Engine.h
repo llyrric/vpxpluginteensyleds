@@ -4,6 +4,7 @@
 
 #include "teensyfx/Compositor.h"
 #include "teensyfx/Events.h"
+#include "teensyfx/Fallback.h"
 #include "teensyfx/Layout.h"
 #include "teensyfx/LedFx.h"
 #include "teensyfx/TeensyDriver.h"
@@ -24,6 +25,7 @@ struct EngineSettings
    std::atomic<float> gamma { 1.0f };      // 1.0 = linear, like DOF's Linear curves
    std::atomic<float> legacyMix { 1.f };
    std::atomic<float> fallbackMix { 1.f };
+   std::atomic<int> fallbackMode { 1 };    // FallbackMode: when layer 1 runs
    std::atomic<float> effectsMix { 1.f };
    std::atomic<int> fps { 60 };
    std::atomic<int> testPattern { 0 };     // TestPatternLayer::Pattern
@@ -54,8 +56,12 @@ public:
 
    // Installs (or removes with nullptr) the table pack. Thread safe, applied on the next frame.
    void SetPack(std::shared_ptr<const LedFxPack> pack);
+   // Layer 1: the generic effects pack (nullptr = none)
+   void SetFallback(std::shared_ptr<const LedFxPack> pack);
    // Layer 0: the DOF effects of the current table (nullptr = none). Built by the caller, run on the render thread.
    void SetLegacy(std::shared_ptr<dof::Runtime> runtime);
+   // Where table events happen on the playfield (nullptr = unknown): event effects start there
+   void SetTableMap(std::shared_ptr<const TableMap> map);
    EventBus& Events() { return m_events; }
    EngineSettings& Settings() { return m_settings; }
    [[nodiscard]] EngineStatus Status() const;
@@ -89,9 +95,13 @@ private:
 
    std::mutex m_packMutex;
    std::shared_ptr<const LedFxPack> m_pendingPack;
+   std::shared_ptr<const LedFxPack> m_fallbackPack;
+   std::shared_ptr<const LedFxPack> m_loadedFallback; // render thread
    bool m_packChanged = false;
    std::shared_ptr<dof::Runtime> m_pendingLegacy;
    bool m_legacyChanged = false;
+   std::shared_ptr<const TableMap> m_pendingTableMap;
+   bool m_tableMapChanged = false;
 
    std::function<float()> m_audioProvider;
    std::mutex m_audioMutex;

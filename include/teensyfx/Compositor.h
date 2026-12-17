@@ -13,6 +13,7 @@
 #include "teensyfx/Effects.h"
 #include "teensyfx/Events.h"
 #include "teensyfx/LedFx.h"
+#include "teensyfx/TableMap.h"
 
 #include <memory>
 #include <random>
@@ -50,6 +51,8 @@ public:
    void Reset() override;
    // Starts an effect manually (CLI / tests)
    void Fire(size_t effectIndex, const RenderContext& ctx, float intensity = 1.f);
+   // Event positions on the playfield (nullptr = unknown): placed events start there, others on a fixed spot per event
+   void SetTableMap(std::shared_ptr<const TableMap> map) { m_tableMap = std::move(map); }
    [[nodiscard]] size_t ActiveInstances() const { return m_instances.size(); }
    [[nodiscard]] size_t EffectCount() const { return m_effects.size(); }
 
@@ -67,9 +70,13 @@ private:
       double releaseAt = -1.0;   // when the trigger released (While/Follow), -1 while held
       float intensity = 1.f;
       uint32_t seed = 0;
-      bool held = false;         // While/Follow/Always instances
+      bool held = false;         // While/Follow/Always/Idle instances
+      float spotX = 0.5f, spotY = 0.5f;
+      bool placed = false;       // spot is the event's table position
+      float acrossMin = 0.f;     // distance from the spot to the nearest LED line of the effect
    };
-   void Start(size_t effectIndex, double now, float intensity, bool held);
+   void Start(size_t effectIndex, double now, float intensity, bool held, EventKey key = 0);
+   void UpdateHeld(size_t effectIndex, bool on, double now);
    [[nodiscard]] bool AnyOn(const Prepared& p, const GameState& state) const;
    [[nodiscard]] float FollowLevel(const Prepared& p, const GameState& state) const;
 
@@ -78,6 +85,10 @@ private:
    std::vector<Instance> m_instances;
    std::vector<bool> m_startedAlways;
    std::unordered_map<EventKey, int> m_lastValues;
+   std::unordered_map<uint64_t, double> m_cooldownUntil; // (effect, event) -> time
+   std::vector<PixelInfo> m_layoutPixels;                // positions, to place event spots
+   std::vector<double> m_lastMatch;                     // Idle effects: last change of a matching event, -1 = not started
+   std::shared_ptr<const TableMap> m_tableMap;
    std::mt19937 m_rng { 1234u };
 };
 

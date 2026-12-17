@@ -306,6 +306,45 @@ private:
    float m_scale = 1.f, m_hz = 0.3f, m_sat = 1.f;
 };
 
+// A glow around the instance's spot (cabinet space): the spot comes from the event number, so each
+// solenoid / switch lights its own place, or is random for other triggers
+class BurstEffect : public Effect
+{
+public:
+   void Configure(const JsonValue& p, std::vector<std::string>&) override
+   {
+      m_radius = std::max(0.005f, Param(p, "radius", 0.1f));
+      m_grow = std::max(0.f, Param(p, "grow", 0.5f));
+      m_core = std::clamp(Param(p, "core", 0.25f), 0.f, 0.95f);
+      m_reach = std::max(0.01f, Param(p, "reach", 0.5f));
+   }
+   float Shade(const RenderContext&, const EffectFrame& f, const PixelInfo& p, Color& out) const override
+   {
+      const float r = m_radius * (1.f + m_grow * f.progress);
+      float d, side = 1.f;
+      if (f.placed)
+      {
+         // at the event's place on the table: along each LED line at the spot, full on the nearest line,
+         // fading on lines farther away (an element in the middle lights both side rails)
+         float across;
+         PlacedDistance(p, f.spotX, f.spotY, d, across);
+         side = 1.f - std::clamp((across - f.acrossMin) / m_reach, 0.f, 1.f);
+         if (side <= 0.f)
+            return 0.f;
+      }
+      else
+         d = std::hypot(p.x - f.spotX, p.y - f.spotY);
+      if (d >= r)
+         return 0.f;
+      const float k = d <= r * m_core ? 1.f : 1.f - (d - r * m_core) / (r * (1.f - m_core)); // 1 at the core, 0 at the edge
+      out = f.color2.Max() > 0.f ? Lerp(f.color2, f.color, k) : f.color;
+      return k * k * (3.f - 2.f * k) * side;
+   }
+
+private:
+   float m_radius = 0.1f, m_grow = 0.5f, m_core = 0.25f, m_reach = 0.5f;
+};
+
 using Factory = std::function<std::unique_ptr<Effect>()>;
 
 const std::map<std::string, Factory>& Registry()
@@ -324,6 +363,7 @@ const std::map<std::string, Factory>& Registry()
       { "sparkle", [] { return std::make_unique<SparkleEffect>(); } },
       { "plasma", [] { return std::make_unique<PlasmaEffect>(); } },
       { "rainbow", [] { return std::make_unique<RainbowEffect>(); } },
+      { "burst", [] { return std::make_unique<BurstEffect>(); } },
    };
    return registry;
 }

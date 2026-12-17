@@ -54,6 +54,32 @@
         "required": ["first_led"],
         "additionalProperties": false
       }
+    },
+    "dof": {
+      "description": "Layer 0: runs the table effects of the DOF config files (directoutputconfig<N>.ini) on these zones. Written by import-dof from the cabinet's LedWizEquivalent toys.",
+      "type": "object",
+      "properties": {
+        "config_dir": { "type": "string", "description": "Folder of directoutputconfig<N>.ini, DirectOutputShapes.xml and tablemappings.xml (DOF IniFilesPath)" },
+        "ledwiz": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "number": { "type": "integer", "minimum": 1, "description": "LedWiz equivalent number: 30 reads directoutputconfig30.ini" },
+              "outputs": {
+                "type": "object",
+                "description": "Config column (LedWiz equivalent output number) -> zone id",
+                "patternProperties": { "^[0-9]+$": { "type": "string" } },
+                "additionalProperties": false
+              }
+            },
+            "required": ["number", "outputs"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["config_dir", "ledwiz"],
+      "additionalProperties": false
     }
   },
   "required": ["controller", "zones"]

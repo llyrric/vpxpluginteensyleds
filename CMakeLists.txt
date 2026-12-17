@@ -36,6 +36,9 @@ add_library(teensyfx_core STATIC
    src/core/LedFx.cpp
    src/core/Compositor.cpp
    src/core/Engine.cpp
+   src/core/DofConfig.cpp
+   src/core/DofEngine.cpp
+   src/core/DofLoader.cpp
 )
 if(WIN32)
    target_sources(teensyfx_core PRIVATE src/platform/SerialPortWin32.cpp)
@@ -45,7 +48,7 @@ else()
    find_package(Threads REQUIRED)
    target_link_libraries(teensyfx_core PUBLIC Threads::Threads)
 endif()
-target_include_directories(teensyfx_core PUBLIC include)
+target_include_directories(teensyfx_core PUBLIC include PRIVATE third_party/stb)
 
 # ---------------------------------------------------------------------------
 # VPX plugin

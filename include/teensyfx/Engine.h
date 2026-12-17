@@ -54,6 +54,8 @@ public:
 
    // Installs (or removes with nullptr) the table pack. Thread safe, applied on the next frame.
    void SetPack(std::shared_ptr<const LedFxPack> pack);
+   // Layer 0: the DOF effects of the current table (nullptr = none). Built by the caller, run on the render thread.
+   void SetLegacy(std::shared_ptr<dof::Runtime> runtime);
    EventBus& Events() { return m_events; }
    EngineSettings& Settings() { return m_settings; }
    [[nodiscard]] EngineStatus Status() const;
@@ -88,6 +90,8 @@ private:
    std::mutex m_packMutex;
    std::shared_ptr<const LedFxPack> m_pendingPack;
    bool m_packChanged = false;
+   std::shared_ptr<dof::Runtime> m_pendingLegacy;
+   bool m_legacyChanged = false;
 
    std::function<float()> m_audioProvider;
    std::mutex m_audioMutex;

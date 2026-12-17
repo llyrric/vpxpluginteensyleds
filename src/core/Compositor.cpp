@@ -324,4 +324,69 @@ void Compositor::Reset()
       l->Reset();
 }
 
+// ------------------------------------------------------------------------------------------------
+// LegacyDofLayer
+
+void LegacyDofLayer::SetRuntime(std::shared_ptr<dof::Runtime> runtime, const CabinetLayout& layout, double now)
+{
+   m_runtime = std::move(runtime);
+   m_bindings.clear();
+   if (!m_runtime)
+      return;
+   for (const auto& toy : m_runtime->Toys())
+   {
+      const int zi = layout.FindZone(toy->Name());
+      if (zi < 0)
+      {
+         LogWarn("DOF: no zone '" + toy->Name() + "' in the layout");
+         continue;
+      }
+      const Zone& z = layout.zones[static_cast<size_t>(zi)];
+      if (z.width != toy->Width() || z.height != toy->Height())
+      {
+         LogWarn("DOF: zone '" + z.id + "' is " + std::to_string(z.width) + "x" + std::to_string(z.height) + " but its DOF toy is " + std::to_string(toy->Width()) + "x"
+            + std::to_string(toy->Height()));
+         continue;
+      }
+      m_bindings.push_back({ toy.get(), z.pixelBase });
+   }
+   m_runtime->Start(now * 1000.0);
+}
+
+void LegacyDofLayer::Update(const RenderContext& ctx, const std::vector<GameEvent>& events)
+{
+   if (!m_runtime)
+      return;
+   for (const GameEvent& e : events)
+      m_runtime->SetElement(EventKeyType(e.key), EventKeyIndex(e.key), e.value, e.time * 1000.0);
+   m_runtime->Update(ctx.time * 1000.0);
+}
+
+void LegacyDofLayer::Render(const RenderContext& ctx, Canvas& canvas)
+{
+   (void)ctx;
+   if (!m_runtime || !enabled || mix <= 0.f)
+      return;
+   const float scale = mix / 255.f;
+   for (const Binding& b : m_bindings)
+   {
+      b.toy->Composite(m_rgb);
+      const size_t n = m_rgb.size() / 3;
+      for (size_t i = 0; i < n; i++)
+      {
+         const size_t p = static_cast<size_t>(b.pixelBase) + i;
+         if (p >= canvas.pixels.size())
+            break;
+         canvas.pixels[p] += Color(m_rgb[i * 3] * scale, m_rgb[i * 3 + 1] * scale, m_rgb[i * 3 + 2] * scale);
+      }
+   }
+}
+
+void LegacyDofLayer::Reset()
+{
+   // A new game: same table config, fresh effect state
+   m_runtime.reset();
+   m_bindings.clear();
+}
+
 } // namespace teensyfx

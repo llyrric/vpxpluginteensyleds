@@ -8,7 +8,7 @@ TeensyFX drives the Teensy directly and paints effects in layers:
 
 | Layer | What | Status |
 |---|---|---|
-| 0 legacy | The table's existing DOF config effects (`directoutputconfig*.ini` + `DirectOutputShapes.xml`), re-implemented, with optional smoothing | next milestone |
+| 0 legacy | The table's existing DOF config effects (`directoutputconfig<N>.ini` + `DirectOutputShapes.xml`), re-implemented | **working** |
 | 1 fallback | Generic reactive effects (rail bursts, GI breathing, attract) for tables without a pack | planned |
 | 2 effects | Shareable `.ledfx.json` packs: comets, shockwaves, sparkles, plasma, ... | **working** |
 
@@ -16,7 +16,7 @@ Packs are resolution independent: they target logical zones (`rails`, `backboard
 normalized coordinates and `$palette.*` colors, so a pack written on one cabinet works on another.
 See [docs/ledfx-format.md](docs/ledfx-format.md).
 
-## Status: milestone 1
+## Status: milestone 2
 
 Working and tested on real hardware (Teensy, firmware 1.2, 720 LEDs on 3 outputs):
 
@@ -27,10 +27,16 @@ Working and tested on real hardware (Teensy, firmware 1.2, 720 LEDs on 3 outputs
 * Compositor with blend modes and live layer mixes, 13 effect types, `.ledfx.json` parser and schema.
 * VPX plugin: PinMAME / B2S events (solenoids, switches, lamps, GI, B2S data), live settings in the F12
   menu, notifications.
+* Layer 0: the DOF table configs re-implemented: colors, shifts (`AD`/`ASD`), flicker (`AFDEN`),
+  plasma, shapes and animated shapes, rom bitmaps, blink / nested blink, fades, durations (`M`, `MAX`,
+  `E`, `W`), `invert`, `nobool`, conditions, layers and table variables. Rom matching, colors and
+  variables follow libdof. Checked against the full public config (1776 tables, 79k effects on the
+  test cabinet, every setting DOF accepts is built). The LedWiz outputs of the DOF cabinet become the
+  layout's `dof` section; the table is found by rom, or by table name through `tablemappings.xml`.
 * `teensyfx-cli`: probe the Teensy, test patterns, import DOF cabinets, validate packs, preview packs with
-  simulated events (also without hardware).
+  simulated events (also without hardware), run a table's DOF effects (`dof`), check DOF configs (`dof-check`).
 
-Planned: layer 0 (DOF configs), layer 1, automatic palettes from colorized DMD frames / backglass art,
+Planned: layer 1, automatic palettes from colorized DMD frames / backglass art,
 DMD mirroring on matrices, audio reactive effects, community pack downloads from this repository's
 [`packs/manifest.json`](packs/manifest.json).
 
@@ -40,7 +46,11 @@ DMD mirroring on matrices, audio reactive effects, community pack downloads from
 2. Make your layout: `teensyfx-cli import-dof <DOF folder>\Cabinet.xml <VPX>\plugins\teensyfx\cabinet_layout.json`,
    then check it with `teensyfx-cli layout cabinet_layout.json` and `teensyfx-cli test cabinet_layout.json chase`.
 3. Put packs in `<VPX>\plugins\teensyfx\packs\`, or next to a table as `<table name>.ledfx.json`.
-4. Only one program can use the Teensy's serial port. While DOF drives other devices (LedWiz...), remove
+4. Layer 0 reads the DOF config folder named in the layout's `dof` section (`import-dof` fills it from
+   `GlobalConfig.xml`'s `IniFilesPath`, or uses the cabinet file's folder). Check a table with
+   `teensyfx-cli dof-check cabinet_layout.json <rom>` and preview it with
+   `teensyfx-cli dof cabinet_layout.json <rom> --dry --events "W36@0.5"`.
+5. Only one program can use the Teensy's serial port. While DOF drives other devices (LedWiz...), remove
    the Teensy from DOF's cabinet file and enable TeensyFX: [tools/windows](tools/windows) has two scripts
    that switch between DOF and TeensyFX (edit the paths at their top).
 

@@ -43,5 +43,11 @@
       "brightness": 0.0627451,
       "placement": { "x0": 0, "y0": 1, "x1": 1, "y1": 1 }
     }
-  ]
+  ],
+  "dof": {
+    "config_dir": "E:\\DOF\\Config",
+    "ledwiz": [
+      { "number": 30, "outputs": { "1": "pf_back", "4": "pf_right", "7": "pf_left" } }
+    ]
+  }
 }

@@ -3,6 +3,7 @@
 #include "teensyfx/Log.h"
 #include "teensyfx/Util.h"
 
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <set>
@@ -92,24 +93,41 @@ std::string Arrangement::ToString() const
    return std::string(DirName(primary)) + (alternate ? "Alternate" : "") + DirName(secondary);
 }
 
-void Arrangement::LedToXY(int i, int w, int h, int& x, int& y) const
+int Arrangement::XYToLed(int x, int y, int w, int h) const
 {
-   if (IsHorizontal(primary))
+   // DOF LedStrip.BuildMappingTables, including its parity rules for serpentine layouts
+   const bool odd = (x & 1) != 0;
+   if (!alternate)
    {
-      // LEDs fill rows
-      const int line = i / w, pos = i % w;
-      const bool reversed = (primary == RightLeft) != (alternate && (line & 1));
-      x = reversed ? w - 1 - pos : pos;
-      y = secondary == TopDown ? line : h - 1 - line;
+      switch (primary)
+      {
+      case LeftRight: return (secondary == TopDown ? y : h - 1 - y) * w + x;
+      case RightLeft: return (secondary == TopDown ? y : h - 1 - y) * w + (w - 1 - x);
+      case TopDown: return (secondary == LeftRight ? x : w - 1 - x) * h + y;
+      case BottomUp: return (secondary == LeftRight ? x : w - 1 - x) * h + (h - 1 - y);
+      }
    }
    else
    {
-      // LEDs fill columns
-      const int line = i / h, pos = i % h;
-      const bool reversed = (primary == BottomUp) != (alternate && (line & 1));
-      y = reversed ? h - 1 - pos : pos;
-      x = secondary == LeftRight ? line : w - 1 - line;
+      const int ry = h - 1 - y;
+      switch (primary)
+      {
+      case LeftRight: return secondary == TopDown ? w * y + ((y & 1) == 0 ? x : w - 1 - x) : w * ry + ((ry & 1) == 0 ? x : w - 1 - x);
+      case RightLeft: return secondary == TopDown ? w * y + ((y & 1) == 1 ? x : w - 1 - x) : w * ry + ((ry & 1) == 1 ? x : w - 1 - x);
+      case TopDown: return secondary == LeftRight ? h * x + (!odd ? y : h - 1 - y) : h * (w - 1 - x) + (odd ? y : h - 1 - y);
+      case BottomUp: return secondary == LeftRight ? h * x + (odd ? y : h - 1 - y) : h * (w - 1 - x) + (!odd ? y : h - 1 - y);
+      }
    }
+   return y * w + x;
+}
+
+void Arrangement::LedToXY(int i, int w, int h, int& x, int& y) const
+{
+   for (y = 0; y < h; y++)
+      for (x = 0; x < w; x++)
+         if (XYToLed(x, y, w, h) == i)
+            return;
+   x = y = 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -229,13 +247,13 @@ bool CabinetLayout::Finalize(std::string& error)
       }
       z.pixelBase = static_cast<int>(m_pixels.size());
       const int count = z.PixelCount();
-      // pixel order: y * width + x, so first compute positions per LED and invert
+      // pixel order: y * width + x; the LED of each position follows DOF's numbering
       std::vector<PixelInfo> pixels(static_cast<size_t>(count));
-      for (int led = 0; led < count; led++)
+      for (int pi = 0; pi < count; pi++)
       {
-         int x = 0, y = 0;
-         z.arrangement.LedToXY(led, z.width, z.height, x, y);
-         PixelInfo& p = pixels[static_cast<size_t>(y * z.width + x)];
+         const int x = pi % z.width, y = pi / z.width;
+         const int led = z.arrangement.XYToLed(x, y, z.width, z.height);
+         PixelInfo& p = pixels[static_cast<size_t>(pi)];
          p.zone = static_cast<uint16_t>(zi);
          p.px = static_cast<uint16_t>(x);
          p.py = static_cast<uint16_t>(y);
@@ -368,7 +386,36 @@ bool CabinetLayout::LoadJson(const JsonValue& root, std::string& error)
       error = "the layout has no zones";
       return false;
    }
-   return Finalize(error);
+   if (!Finalize(error))
+      return false;
+
+   // "dof": { "config_dir": "...", "ledwiz": [ { "number": 30, "outputs": { "1": "pf_back", ... } } ] }
+   const JsonValue& jd = root["dof"];
+   if (jd.IsObject())
+   {
+      dof.configDir = jd["config_dir"].AsString("");
+      for (const JsonValue& jl : jd["ledwiz"].Items())
+      {
+         DofLink::Device d;
+         d.number = jl["number"].AsInt(0);
+         for (const auto& [key, value] : jl["outputs"].Members())
+         {
+            const int output = std::atoi(key.c_str());
+            const std::string zone = value.AsString("");
+            if (output < 1 || zone.empty())
+               continue;
+            if (FindZone(zone) < 0)
+            {
+               error = "dof: LedWiz " + std::to_string(d.number) + " output " + key + " refers to unknown zone '" + zone + "'";
+               return false;
+            }
+            d.outputs[output] = zone;
+         }
+         if (d.number > 0 && !d.outputs.empty())
+            dof.devices.push_back(std::move(d));
+      }
+   }
+   return true;
 }
 
 static std::string JsonEscape(const std::string& s)
@@ -427,7 +474,24 @@ std::string CabinetLayout::ToJson() const
       o << "      \"placement\": { \"x0\": " << num(z.placement.x0) << ", \"y0\": " << num(z.placement.y0) << ", \"x1\": " << num(z.placement.x1) << ", \"y1\": " << num(z.placement.y1) << " }\n";
       o << "    }" << (i + 1 < zones.size() ? "," : "") << "\n";
    }
-   o << "  ]\n}\n";
+   o << "  ]";
+   if (!dof.Empty())
+   {
+      o << ",\n  \"dof\": {\n";
+      o << "    \"config_dir\": \"" << JsonEscape(dof.configDir) << "\",\n";
+      o << "    \"ledwiz\": [\n";
+      for (size_t i = 0; i < dof.devices.size(); i++)
+      {
+         const auto& d = dof.devices[i];
+         o << "      { \"number\": " << d.number << ", \"outputs\": { ";
+         size_t k = 0;
+         for (const auto& [output, zone] : d.outputs)
+            o << (k++ ? ", " : "") << "\"" << output << "\": \"" << JsonEscape(zone) << "\"";
+         o << " } }" << (i + 1 < dof.devices.size() ? "," : "") << "\n";
+      }
+      o << "    ]\n  }";
+   }
+   o << "\n}\n";
    return o.str();
 }
 
@@ -553,6 +617,47 @@ bool CabinetLayout::ImportDofCabinet(const std::string& cabinetXmlPath, CabinetL
    }
    if (!layout.Finalize(error))
       return false;
+
+   // LedWiz equivalents: which config column (output) drives which toy
+   for (const XmlBlock& b : FindBlocks(xml, "LedWizEquivalent"))
+   {
+      DofLink::Device d;
+      d.number = ToInt(b.fields, "ledwiznumber", 0);
+      for (const XmlBlock& o : FindBlocks(Field(b.fields, "outputs"), "LedWizEquivalentOutput"))
+      {
+         const int zi = layout.FindZone(Field(o.fields, "outputname"));
+         const int nr = ToInt(o.fields, "ledwizequivalentoutputnumber", 0);
+         if (zi >= 0 && nr > 0)
+            d.outputs[nr] = layout.zones[static_cast<size_t>(zi)].id;
+      }
+      if (d.number > 0 && !d.outputs.empty())
+         layout.dof.devices.push_back(std::move(d));
+   }
+   if (!layout.dof.Empty())
+   {
+      // Table configs folder: libdof / DOF GlobalConfig IniFilesPath if found next to the cabinet file, else that folder
+      const std::filesystem::path dir = PathFromUtf8(cabinetXmlPath).parent_path();
+      layout.dof.configDir = PathToUtf8(dir);
+      std::error_code ec;
+      for (const auto& entry : std::filesystem::directory_iterator(dir, ec))
+      {
+         const std::string name = ToLower(PathToUtf8(entry.path().filename()));
+         if (name.rfind("globalconfig", 0) != 0 || entry.path().extension() != ".xml")
+            continue;
+         std::ifstream g(entry.path(), std::ios::binary);
+         std::stringstream gs;
+         gs << g.rdbuf();
+         const std::string gx = gs.str();
+         const size_t a = gx.find("<IniFilesPath>"), e = gx.find("</IniFilesPath>");
+         if (a != std::string::npos && e != std::string::npos && e > a)
+         {
+            const std::string p = Trim(gx.substr(a + 14, e - a - 14));
+            if (!p.empty())
+               layout.dof.configDir = p;
+         }
+         break;
+      }
+   }
    out = std::move(layout);
    return true;
 }

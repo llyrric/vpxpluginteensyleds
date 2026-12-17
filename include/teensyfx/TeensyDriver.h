@@ -54,6 +54,9 @@ public:
    // Returns false on a communication failure (the driver then disconnects; call Connect again to retry).
    bool SendFrame(const std::array<std::vector<uint8_t>, kOutputs>& data, bool force = false);
 
+   // Diagnostics: send each changed output with its own 'R' command, as DOF does (slower)
+   void SetPerOutputCommands(bool on) { m_perOutput = on; }
+
    // Turns all LEDs off immediately
    bool Clear();
 
@@ -75,6 +78,7 @@ private:
    std::vector<uint8_t> m_packet;
    Info m_info;
    bool m_connected = false;
+   bool m_perOutput = false;
    std::string m_lastError;
    uint64_t m_framesSent = 0;
    double m_lastFrameMs = 0.0;

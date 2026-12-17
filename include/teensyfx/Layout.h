@@ -18,6 +18,7 @@
 #include "teensyfx/Json.h"
 
 #include <array>
+#include <map>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -39,7 +40,9 @@ struct Arrangement
 
    static bool Parse(std::string_view text, Arrangement& out);
    [[nodiscard]] std::string ToString() const;
-   // Matrix position (x: 0..w-1 left->right, y: 0..h-1 top->bottom) of the i-th LED of the zone
+   // Index of the LED at matrix position (x: 0..w-1 left->right, y: 0..h-1 top->bottom), DOF numbering rules
+   [[nodiscard]] int XYToLed(int x, int y, int width, int height) const;
+   // Matrix position of the i-th LED of the zone (inverse of XYToLed)
    void LedToXY(int ledIndex, int width, int height, int& x, int& y) const;
 };
 
@@ -81,6 +84,19 @@ struct PixelInfo
    int offset = 0;           // LED offset on that output
 };
 
+// Link to DirectOutput table configs (layer 0): which zone is behind each LedWiz equivalent output
+struct DofLink
+{
+   std::string configDir;            // folder of the directoutputconfig<N>.ini files (DOF IniFilesPath)
+   struct Device
+   {
+      int number = 0;                // LedWiz equivalent number (30 = directoutputconfig30.ini)
+      std::map<int, std::string> outputs; // LedWiz equivalent output number -> zone id
+   };
+   std::vector<Device> devices;
+   [[nodiscard]] bool Empty() const { return devices.empty(); }
+};
+
 class CabinetLayout
 {
 public:
@@ -89,6 +105,7 @@ public:
    bool dtr = false;
    std::array<int, 8> outputLengths {};    // LEDs per controller output
    std::vector<Zone> zones;
+   DofLink dof;                            // optional link to DOF table configs
 
    bool LoadFile(const std::string& path, std::string& error);
    bool LoadJson(const JsonValue& root, std::string& error);

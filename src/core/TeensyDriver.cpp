@@ -202,7 +202,30 @@ bool TeensyDriver::SendFrame(const std::array<std::vector<uint8_t>, kOutputs>& d
          lastChanged = i;
       }
    }
-   if (firstChanged >= 0)
+   if (firstChanged >= 0 && m_perOutput)
+   {
+      for (int i = firstChanged; i <= lastChanged; i++)
+      {
+         if (m_lengths[i] <= 0 || (!force && data[i] == m_lastSent[i]))
+            continue;
+         const int first = i * m_info.stride;
+         const int count = m_lengths[i];
+         m_packet.assign(5, 0);
+         m_packet[0] = 'R';
+         m_packet[1] = static_cast<uint8_t>(first >> 8);
+         m_packet[2] = static_cast<uint8_t>(first & 0xFF);
+         m_packet[3] = static_cast<uint8_t>(count >> 8);
+         m_packet[4] = static_cast<uint8_t>(count & 0xFF);
+         m_packet.insert(m_packet.end(), data[i].begin(), data[i].end());
+         if (!m_port->Write(m_packet, kTimeoutMs) || !ExpectAck("pixel data ('R')"))
+         {
+            Resync();
+            Disconnect(false);
+            return false;
+         }
+      }
+   }
+   else if (firstChanged >= 0)
    {
       const int first = firstChanged * m_info.stride;
       const int count = (lastChanged - firstChanged) * m_info.stride + m_lengths[lastChanged];

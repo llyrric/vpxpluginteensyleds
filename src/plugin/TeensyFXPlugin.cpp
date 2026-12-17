@@ -11,6 +11,7 @@
 #include "plugins/ControllerPlugin.h"
 #include "plugins/LoggingPlugin.h"
 
+#include "teensyfx/DofLoader.h"
 #include "teensyfx/Engine.h"
 #include "teensyfx/LedFx.h"
 #include "teensyfx/Log.h"
@@ -22,10 +23,13 @@
 #include <dlfcn.h>
 #endif
 
+#include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <thread>
 
 using namespace std::string_literals;
 
@@ -39,6 +43,10 @@ static unsigned int onGameEndId = 0;
 static bool gameRunning = false;
 static std::unique_ptr<teensyfx::Engine> engine;
 static std::string currentRom;
+static teensyfx::CabinetLayout currentLayout;
+static teensyfx::dof::ConfigCache dofCache;
+static std::thread legacyLoader;
+static std::atomic<int> legacyGeneration { 0 };
 
 LPI_USE_CPP();
 #define LOGI TeensyFX::LPI_LOGI_CPP
@@ -127,6 +135,43 @@ static TableInfo GetTable()
    return t;
 }
 
+// Layer 0: builds the table's DOF effects on a worker thread (the config file is large), then hands them to the engine
+static void WaitLegacyLoader()
+{
+   if (legacyLoader.joinable())
+      legacyLoader.join();
+}
+
+static void SelectLegacy()
+{
+   WaitLegacyLoader();
+   if (currentLayout.dof.Empty())
+   {
+      LOGI("DOF layer: no \"dof\" section in cabinet_layout.json, DOF table effects are off");
+      engine->SetLegacy(nullptr);
+      return;
+   }
+   const int gen = ++legacyGeneration;
+   legacyLoader = std::thread([gen, layout = currentLayout, rom = currentRom, table = GetTable().name]()
+      {
+         const auto start = std::chrono::steady_clock::now();
+         teensyfx::dof::LegacyResult r = dofCache.Build(layout.dof, layout, rom, table);
+         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+         if (gen != legacyGeneration || !engine)
+            return;
+         for (const std::string& line : r.info)
+            LOGI("DOF layer: "s + line);
+         for (const std::string& w : r.report.warnings)
+            LOGW("DOF layer: "s + w);
+         if (r.runtime)
+            LOGI("DOF layer: "s + std::to_string(r.report.effects) + " effects for '" + r.configName + "' (" + std::to_string(r.report.skipped) + " skipped), loaded in "
+               + std::to_string(ms) + " ms");
+         else
+            LOGI("DOF layer: no DOF effects for '"s + r.configName + "' on the TeensyFX zones");
+         engine->SetLegacy(r.runtime);
+      });
+}
+
 static void SelectPack()
 {
    const TableInfo table = GetTable();
@@ -162,6 +207,7 @@ static void SelectPack()
    else
       LOGI("No pack for rom '"s + currentRom + "' / table '" + table.name + "'");
    engine->SetPack(pack);
+   SelectLegacy();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -204,6 +250,7 @@ static void MSGPIAPI OnGameStart(const unsigned int, void*, void*)
       return;
    }
    const std::string port = teensyfx::Trim(portProp_Get());
+   currentLayout = layout;
    engine->Start(layout, port);
    SelectPack();
    SetupEvents();
@@ -213,10 +260,13 @@ static void MSGPIAPI OnGameEnd(const unsigned int, void*, void*)
 {
    gameRunning = false;
    eventStream = nullptr;
+   ++legacyGeneration;
+   WaitLegacyLoader();
    if (engine)
    {
       engine->Stop(); // clears the LEDs
       engine->SetPack(nullptr);
+      engine->SetLegacy(nullptr);
    }
 }
 
@@ -288,6 +338,8 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginUnload()
    msgApi->ReleaseMsgID(onGameStartId);
    msgApi->ReleaseMsgID(onGameEndId);
    eventStream = nullptr;
+   ++legacyGeneration;
+   WaitLegacyLoader();
    if (engine)
       engine->Stop();
    controllers->Unsubscribe();

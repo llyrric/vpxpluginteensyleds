@@ -58,6 +58,15 @@ public:
    [[nodiscard]] float Level(EventKey key) const;
    [[nodiscard]] double LastChange(EventKey key) const;
    [[nodiscard]] double LastActivity() const { return m_lastActivity; }
+   // Current non-zero values (to bring a late started consumer up to date)
+   [[nodiscard]] std::vector<std::pair<EventKey, int>> Snapshot() const
+   {
+      std::vector<std::pair<EventKey, int>> out;
+      for (const auto& [k, e] : m_values)
+         if (e.value != 0)
+            out.emplace_back(k, e.value);
+      return out;
+   }
 
 private:
    struct Entry { int value = 0; double time = -1.0; };

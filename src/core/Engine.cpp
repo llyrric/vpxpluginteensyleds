@@ -77,6 +77,13 @@ void Engine::SetPack(std::shared_ptr<const LedFxPack> pack)
    m_packChanged = true;
 }
 
+void Engine::SetLegacy(std::shared_ptr<dof::Runtime> runtime)
+{
+   std::lock_guard lock(m_packMutex);
+   m_pendingLegacy = std::move(runtime);
+   m_legacyChanged = true;
+}
+
 void Engine::SetAudioLevelProvider(std::function<float()> provider)
 {
    std::lock_guard lock(m_audioMutex);
@@ -181,6 +188,27 @@ void Engine::Run()
       }
       if (packChanged)
          ApplyPack(ctx);
+
+      std::shared_ptr<dof::Runtime> newLegacy;
+      bool legacyChanged;
+      {
+         std::lock_guard lock(m_packMutex);
+         legacyChanged = m_legacyChanged;
+         if (legacyChanged)
+         {
+            newLegacy = std::move(m_pendingLegacy);
+            m_pendingLegacy.reset();
+            m_legacyChanged = false;
+         }
+      }
+      if (legacyChanged)
+      {
+         m_legacyLayer->SetRuntime(newLegacy, m_layout, now);
+         // bring it up to date with the table state seen so far
+         if (newLegacy)
+            for (const auto& [key, value] : m_state.Snapshot())
+               newLegacy->SetElement(EventKeyType(key), EventKeyIndex(key), value, now * 1000.0);
+      }
 
       m_events.Drain(events);
       for (const GameEvent& e : events)

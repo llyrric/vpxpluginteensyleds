@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // teensyfx-cli: hardware probe / test patterns / DOF import / pack validation and preview, without VPX.
+#include "teensyfx/DofLoader.h"
 #include "teensyfx/Engine.h"
 #include "teensyfx/LedFx.h"
 #include "teensyfx/Log.h"
@@ -7,11 +8,14 @@
 #include "teensyfx/TeensyDriver.h"
 #include "teensyfx/Util.h"
 
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
 #include <map>
+#include <set>
 #include <thread>
 
 using namespace teensyfx;
@@ -32,7 +36,15 @@ int Usage()
       "                                          show a test pattern\n"
       "  play <layout.json> <pack.ledfx.json> [--events \"S1@0.5 L45=1@1 L45=0@3\"] [--seconds N] [--dry] [--port P]\n"
       "                                          run a pack with simulated events (KEY@t pulses 100 ms,\n"
-      "                                          KEY=v@t sets a value). --dry renders without hardware.\n");
+      "                                          KEY=v@t sets a value). --dry renders without hardware.\n"
+      "  fill <layout.json> <output 1-8|all> [--level 0-255] [--per-output] [--outputs n1,n2,..] [--seconds N] [--port P]\n"
+      "                                          light a whole Teensy output in white, bypassing zones\n"
+      "                                          (--per-output: one pixel command per output, like DOF)\n"
+      "  dof <layout.json> <rom or table name> [--events ...] [--seconds N] [--dry] [--port P]\n"
+      "                                          run the table's DOF config effects (layer 0) with simulated events\n"
+      "  dof-check <layout.json> [rom]           load every table (or one) of the DOF configs and report what\n"
+      "                                          TeensyFX can't reproduce\n"
+      "  (play also takes --rom R to run the DOF effects of R under the pack)\n");
    return 2;
 }
 
@@ -45,7 +57,7 @@ std::map<std::string, std::string> Options(int argc, char** argv, int first, std
       if (a.rfind("--", 0) == 0)
       {
          const std::string key = a.substr(2);
-         if (key == "dry")
+         if (key == "dry" || key == "per-output")
             opts[key] = "1";
          else if (i + 1 < argc)
             opts[key] = argv[++i];
@@ -134,6 +146,18 @@ void PrintPreview(const CabinetLayout& layout, const std::vector<Color>& canvas,
    for (size_t zi = 0; zi < layout.zones.size(); zi++)
    {
       const Zone& z = layout.zones[zi];
+      if (z.IsMatrix() && z.width <= 120 && z.height <= 16)
+      {
+         // matrices: every pixel, brightest channel
+         for (int y = 0; y < z.height; y++)
+         {
+            std::string line;
+            for (int x = 0; x < z.width; x++)
+               line += ramp[static_cast<int>(std::clamp(canvas[static_cast<size_t>(z.pixelBase + y * z.width + x)].Max(), 0.f, 1.f) * 9.f + 0.5f)];
+            std::printf("  %-12s |%s|\n", y == 0 ? z.id.c_str() : "", line.c_str());
+         }
+         continue;
+      }
       constexpr int cols = 60;
       float acc[cols] = {};
       int n[cols] = {};
@@ -254,7 +278,133 @@ int main(int argc, char** argv)
       return failures ? 1 : 0;
    }
 
-   if ((cmd == "probe" || cmd == "test" || cmd == "play") && !pos.empty())
+   if (cmd == "fill" && pos.size() >= 2)
+   {
+      CabinetLayout layout;
+      if (!LoadLayout(pos[0], layout))
+         return 1;
+      const std::string port = opts.count("port") ? opts["port"] : layout.port;
+      if (opts.count("outputs"))
+      {
+         // Override the LED count of each output, e.g. --outputs 432,144,144,432,432,432,432,432
+         layout.outputLengths.fill(0);
+         const auto parts = Split(opts["outputs"], ',');
+         for (size_t i = 0; i < parts.size() && i < layout.outputLengths.size(); i++)
+            layout.outputLengths[i] = std::clamp(std::atoi(parts[i].c_str()), 0, 1100);
+      }
+      const int which = pos[1] == "all" ? 0 : std::atoi(pos[1].c_str());
+      if (pos[1] != "all" && (which < 1 || which > TeensyDriver::kOutputs || layout.outputLengths[static_cast<size_t>(which - 1)] <= 0))
+      {
+         std::fprintf(stderr, "Output must be 'all' or an output with LEDs in the layout (1-%d)\n", TeensyDriver::kOutputs);
+         return 1;
+      }
+      const int level = std::clamp(opts.count("level") ? std::atoi(opts["level"].c_str()) : 16, 0, 255);
+      const double seconds = opts.count("seconds") ? std::atof(opts["seconds"].c_str()) : 5.0;
+      TeensyDriver driver;
+      driver.SetPerOutputCommands(opts.count("per-output") > 0);
+      if (!driver.Connect(port, layout.outputLengths))
+      {
+         std::fprintf(stderr, "Connect failed: %s\n", driver.LastError().c_str());
+         return 1;
+      }
+      std::array<std::vector<uint8_t>, TeensyDriver::kOutputs> data;
+      for (int o = 0; o < TeensyDriver::kOutputs; o++)
+      {
+         const int len = std::max(0, layout.outputLengths[static_cast<size_t>(o)]);
+         data[static_cast<size_t>(o)].assign(static_cast<size_t>(len) * 3, (which == 0 || which == o + 1) ? static_cast<uint8_t>(level) : 0);
+      }
+      std::printf("Filling %s at level %d for %.0f s (%s)...\n", which ? ("output " + std::to_string(which)).c_str() : "all outputs", level, seconds,
+         opts.count("per-output") ? "one command per output" : "single command");
+      const bool ok = driver.SendFrame(data, true);
+      std::printf("%s\n", ok ? "Frame sent and acknowledged." : ("Send failed: " + driver.LastError()).c_str());
+      std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(seconds * 1000)));
+      driver.Disconnect(true);
+      return ok ? 0 : 1;
+   }
+
+   if (cmd == "dof-check" && !pos.empty())
+   {
+      CabinetLayout layout;
+      if (!LoadLayout(pos[0], layout))
+         return 1;
+      if (layout.dof.Empty())
+      {
+         std::fprintf(stderr, "The layout has no \"dof\" section (make it again with import-dof)\n");
+         return 1;
+      }
+      std::vector<std::string> roms;
+      if (pos.size() > 1)
+         roms.push_back(pos[1]);
+      else
+      {
+         std::set<std::string> all;
+         for (const auto& dev : layout.dof.devices)
+         {
+            dof::IniFile ini;
+            std::string error;
+            if (!ini.Load(PathFromUtf8(layout.dof.configDir) / ("directoutputconfig" + std::to_string(dev.number) + ".ini"), error))
+            {
+               std::fprintf(stderr, "%s\n", error.c_str());
+               continue;
+            }
+            for (const std::string& r : ini.RomNames())
+               all.insert(r);
+         }
+         roms.assign(all.begin(), all.end());
+      }
+      dof::ConfigCache cache;
+      std::map<std::string, int> warningKinds;
+      std::map<std::string, std::string> examples;
+      int tables = 0, withEffects = 0, effects = 0, skipped = 0;
+      const double t0 = NowSeconds();
+      double slowest = 0;
+      std::string slowestRom;
+      for (const std::string& rom : roms)
+      {
+         const double s = NowSeconds();
+         dof::LegacyResult r = cache.Build(layout.dof, layout, rom, "");
+         const double took = NowSeconds() - s;
+         if (took > slowest && tables > 0)
+         {
+            slowest = took;
+            slowestRom = rom;
+         }
+         tables++;
+         if (r.runtime)
+         {
+            withEffects++;
+            // run a little to exercise the effects: every element of the table toggles once
+            r.runtime->Start(0);
+            for (int t = 0; t < 40; t++)
+               r.runtime->Update(t * 25.0);
+         }
+         effects += r.report.effects;
+         skipped += r.report.skipped;
+         for (const std::string& w : r.report.warnings)
+         {
+            // group by the text after the setting number
+            const size_t c = w.find(": ");
+            std::string kind = c == std::string::npos ? w : w.substr(c + 2);
+            const size_t q = kind.find('\'');
+            if (q != std::string::npos)
+               kind = kind.substr(0, q);
+            if (warningKinds[kind]++ == 0)
+               examples[kind] = rom + ": " + w;
+            if (roms.size() == 1)
+               std::printf("  %s\n", w.c_str());
+         }
+         if (roms.size() == 1)
+            for (const std::string& line : r.info)
+               std::printf("  %s\n", line.c_str());
+      }
+      std::printf("%d tables, %d with effects on the TeensyFX zones: %d effects, %d settings skipped (%.1f s; slowest %s %.0f ms)\n", tables, withEffects, effects, skipped,
+         NowSeconds() - t0, slowestRom.c_str(), slowest * 1000.0);
+      for (const auto& [kind, count] : warningKinds)
+         std::printf("  %5d x %-40s e.g. %s\n", count, kind.c_str(), examples[kind].c_str());
+      return 0;
+   }
+
+   if ((cmd == "probe" || cmd == "test" || cmd == "play" || cmd == "dof") && !pos.empty())
    {
       CabinetLayout layout;
       if (!LoadLayout(pos[0], layout))
@@ -291,16 +441,41 @@ int main(int argc, char** argv)
       {
          if (pos.size() < 2)
             return Usage();
-         auto pack = std::make_shared<LedFxPack>();
-         ParseReport report;
-         if (!LoadLedFxFile(pos[1], *pack, report))
+         std::string rom = opts.count("rom") ? opts["rom"] : "";
+         if (cmd == "dof")
+            rom = pos[1];
+         else
          {
-            std::fprintf(stderr, "Pack error: %s\n", report.error.c_str());
-            return 1;
+            auto pack = std::make_shared<LedFxPack>();
+            ParseReport report;
+            if (!LoadLedFxFile(pos[1], *pack, report))
+            {
+               std::fprintf(stderr, "Pack error: %s\n", report.error.c_str());
+               return 1;
+            }
+            for (const std::string& w : report.warnings)
+               std::printf("warning: %s\n", w.c_str());
+            engine.SetPack(pack);
          }
-         for (const std::string& w : report.warnings)
-            std::printf("warning: %s\n", w.c_str());
-         engine.SetPack(pack);
+         if (!rom.empty())
+         {
+            if (layout.dof.Empty())
+            {
+               std::fprintf(stderr, "The layout has no \"dof\" section (make it again with import-dof)\n");
+               return 1;
+            }
+            dof::ConfigCache cache;
+            // a name that is no rom is looked up as a table name too (tablemappings.xml)
+            dof::LegacyResult r = cache.Build(layout.dof, layout, rom, "");
+            if (!r.runtime)
+               r = cache.Build(layout.dof, layout, "", rom);
+            for (const std::string& line : r.info)
+               std::printf("DOF: %s\n", line.c_str());
+            for (const std::string& w : r.report.warnings)
+               std::printf("DOF warning: %s\n", w.c_str());
+            std::printf("DOF: %d effects, %d skipped\n", r.report.effects, r.report.skipped);
+            engine.SetLegacy(r.runtime);
+         }
          if (opts.count("events") && !ParseEvents(opts["events"], script))
          {
             std::fprintf(stderr, "Bad --events syntax\n");

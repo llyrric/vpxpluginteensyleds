@@ -9,6 +9,7 @@
 //   (debug)  test        hardware test patterns, replaces everything when active
 #pragma once
 
+#include "teensyfx/DofEngine.h"
 #include "teensyfx/Effects.h"
 #include "teensyfx/Events.h"
 #include "teensyfx/LedFx.h"
@@ -80,12 +81,23 @@ private:
    std::mt19937 m_rng { 1234u };
 };
 
-// Placeholder for the DOF config re-implementation (milestone 2): renders nothing yet
+// Layer 0: the table's DOF config effects (directoutputconfig<N>.ini), run by dof::Runtime
 class LegacyDofLayer : public Layer
 {
 public:
    [[nodiscard]] const char* Name() const override { return "legacy"; }
-   void Render(const RenderContext&, Canvas&) override { }
+   // Installs the runtime of the current table (nullptr = none). Render thread only.
+   void SetRuntime(std::shared_ptr<dof::Runtime> runtime, const CabinetLayout& layout, double now);
+   void Update(const RenderContext& ctx, const std::vector<GameEvent>& events) override;
+   void Render(const RenderContext& ctx, Canvas& canvas) override;
+   void Reset() override;
+   [[nodiscard]] bool HasRuntime() const { return m_runtime != nullptr; }
+
+private:
+   std::shared_ptr<dof::Runtime> m_runtime;
+   struct Binding { dof::Toy* toy; int pixelBase; };
+   std::vector<Binding> m_bindings;
+   std::vector<float> m_rgb;
 };
 
 class TestPatternLayer : public Layer

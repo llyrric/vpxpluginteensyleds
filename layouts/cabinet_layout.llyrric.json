@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/cabinet_layout.schema.json",
+  "controller": {
+    "type": "teensy",
+    "port": "COM3",
+    "outputs": [432, 144, 144]
+  },
+  "zones": [
+    {
+      "id": "pf_right",
+      "name": "PF Right",
+      "tags": ["strip", "right_rail", "rails", "right"],
+      "type": "strip",
+      "count": 144,
+      "first_led": 433,
+      "arrangement": "TopDownLeftRight",
+      "color_order": "GRB",
+      "brightness": 0.0627451,
+      "placement": { "x0": 1, "y0": 1, "x1": 1, "y1": 0 }
+    },
+    {
+      "id": "pf_left",
+      "name": "PF Left",
+      "tags": ["strip", "left_rail", "rails", "left"],
+      "type": "strip",
+      "count": 144,
+      "first_led": 577,
+      "arrangement": "TopDownLeftRight",
+      "color_order": "GRB",
+      "brightness": 0.0627451,
+      "placement": { "x0": 0, "y0": 1, "x1": 0, "y1": 0 }
+    },
+    {
+      "id": "pf_back",
+      "name": "PF Back",
+      "tags": ["matrix", "backboard", "back"],
+      "type": "matrix",
+      "width": 54,
+      "height": 8,
+      "first_led": 1,
+      "arrangement": "BottomUpAlternateRightLeft",
+      "color_order": "GRB",
+      "brightness": 0.0627451,
+      "placement": { "x0": 0, "y0": 1, "x1": 1, "y1": 1 }
+    }
+  ]
+}

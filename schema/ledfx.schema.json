@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/ledfx.schema.json",
+  "title": "TeensyFX effect pack (.ledfx.json)",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "ledfx" },
+    "format_version": { "type": "integer", "minimum": 1 },
+    "name": { "type": "string" },
+    "author": { "type": "string" },
+    "version": { "type": "string" },
+    "description": { "type": "string" },
+    "match": {
+      "type": "object",
+      "properties": {
+        "roms": { "$ref": "#/$defs/stringOrList" },
+        "tables": { "$ref": "#/$defs/stringOrList" },
+        "vps_ids": { "$ref": "#/$defs/stringOrList" }
+      },
+      "additionalProperties": false
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/literalColor" }, { "const": "auto" }] }
+    },
+    "legacy": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "mix": { "type": "number", "minimum": 0, "maximum": 1 },
+        "smoothing_ms": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "fallback": {
+      "type": "object",
+      "properties": { "enabled": { "type": "boolean" } },
+      "additionalProperties": false
+    },
+    "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }
+  },
+  "required": ["format"],
+  "$defs": {
+    "stringOrList": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+    "literalColor": {
+      "type": "string",
+      "description": "#rgb, #rrggbb, rgb(r,g,b) or a color name",
+      "pattern": "^(#?[0-9a-fA-F]{3}|#?[0-9a-fA-F]{6}|#?[0-9a-fA-F]{8}|rgb\\(.*\\)|[A-Za-z_]+)$"
+    },
+    "color": {
+      "anyOf": [{ "$ref": "#/$defs/literalColor" }, { "type": "string", "pattern": "^\\$palette\\.[A-Za-z0-9_]+$" }]
+    },
+    "eventList": {
+      "type": "string",
+      "description": "DOF/B2S event names, combined with |: S12, W43|W44, L56, G1, E101",
+      "pattern": "^\\s*[A-Za-z][0-9]+\\s*(\\|\\s*[A-Za-z][0-9]+\\s*)*$"
+    },
+    "trigger": {
+      "anyOf": [
+        { "enum": ["always", "game_start"] },
+        { "$ref": "#/$defs/eventList" },
+        {
+          "type": "object",
+          "properties": {
+            "events": { "anyOf": [{ "$ref": "#/$defs/eventList" }, { "type": "array", "items": { "$ref": "#/$defs/eventList" } }] },
+            "mode": { "enum": ["rise", "on", "fall", "off", "while", "hold", "follow", "always", "game_start"] }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["solid", "flash", "pulse", "breathe", "strobe", "gradient", "wipe", "comet", "chase", "shockwave", "sparkle", "plasma", "rainbow"] },
+        "trigger": { "$ref": "#/$defs/trigger" },
+        "zones": { "$ref": "#/$defs/stringOrList" },
+        "color": { "$ref": "#/$defs/color" },
+        "color2": { "$ref": "#/$defs/color" },
+        "blend": { "enum": ["normal", "alpha", "over", "add", "additive", "max", "lighten", "multiply", "screen"] },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 4 },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "fade_in_ms": { "type": "integer", "minimum": 0 },
+        "fade_out_ms": { "type": "integer", "minimum": 0 },
+        "speed": { "type": "number", "exclusiveMinimum": 0 },
+        "max_instances": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "retrigger": { "enum": ["stack", "restart", "ignore"] },
+        "params": { "type": "object" }
+      },
+      "required": ["type", "trigger"],
+      "additionalProperties": false
+    }
+  }
+}

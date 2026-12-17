@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/cabinet_layout.schema.json",
+  "title": "TeensyFX cabinet layout (cabinet_layout.json)",
+  "description": "The LED hardware of a cabinet, described once. Make one from a DOF Cabinet.xml with: teensyfx-cli import-dof Cabinet.xml cabinet_layout.json",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "controller": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "teensy" },
+        "port": { "type": "string", "description": "COM3, /dev/ttyACM0, ..." },
+        "dtr": { "type": "boolean" },
+        "outputs": {
+          "type": "array",
+          "description": "LED count on each Teensy output (OctoWS2811 pins), in order",
+          "items": { "type": "integer", "minimum": 0, "maximum": 1100 },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": ["type", "outputs"],
+      "additionalProperties": false
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" }, "description": "Logical names packs target: rails, left_rail, right_rail, backboard, matrix, undercab, ..." },
+          "type": { "enum": ["strip", "matrix"] },
+          "count": { "type": "integer", "minimum": 1, "description": "LED count of a strip" },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 },
+          "first_led": { "type": "integer", "minimum": 1, "description": "DOF style FirstLedNumber: 1-based, counted over the outputs in order" },
+          "arrangement": {
+            "type": "string",
+            "description": "DOF LedStripArrangement, e.g. TopDownLeftRight, BottomUpAlternateRightLeft",
+            "pattern": "^(LeftRight|RightLeft|TopDown|BottomUp)(Alternate)?(LeftRight|RightLeft|TopDown|BottomUp)$"
+          },
+          "color_order": { "enum": ["RGB", "RBG", "GRB", "GBR", "BRG", "BGR", "rgb", "rbg", "grb", "gbr", "brg", "bgr"] },
+          "brightness": { "type": "number", "minimum": 0, "maximum": 1, "description": "Brightness cap of the zone (power supply limit)" },
+          "placement": {
+            "type": "object",
+            "description": "Cabinet position of the zone corners: (u,v)=(0,0) -> (x0,y0), (1,1) -> (x1,y1). x: left -> right, y: front -> back",
+            "properties": { "x0": { "type": "number" }, "y0": { "type": "number" }, "x1": { "type": "number" }, "y1": { "type": "number" } },
+            "additionalProperties": false
+          }
+        },
+        "required": ["first_led"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["controller", "zones"]
+}

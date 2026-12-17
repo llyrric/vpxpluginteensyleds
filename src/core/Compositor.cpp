@@ -1,0 +1,327 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "teensyfx/Compositor.h"
+#include "teensyfx/Log.h"
+#include "teensyfx/Util.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace teensyfx {
+
+// ---------------------------------------------------------------------------
+// EffectLayer
+
+void EffectLayer::Load(const std::vector<EffectSpec>& specs, const CabinetLayout& layout, std::vector<std::string>& warnings)
+{
+   m_effects.clear();
+   m_instances.clear();
+   for (const EffectSpec& spec : specs)
+   {
+      Prepared p;
+      p.spec = spec;
+      p.effect = CreateEffect(spec.type);
+      const std::string label = spec.id.empty() ? spec.type : spec.id;
+      if (!p.effect)
+      {
+         warnings.push_back(label + ": unknown effect type '" + spec.type + "', skipped");
+         continue;
+      }
+      std::vector<std::string> w;
+      p.effect->Configure(spec.params, w);
+      for (const std::string& s : w)
+         warnings.push_back(label + ": " + s);
+      std::vector<std::string> unknown;
+      for (int zi : layout.ResolveZones(spec.zones, &unknown))
+      {
+         const Zone& z = layout.zones[static_cast<size_t>(zi)];
+         for (int i = 0; i < z.PixelCount(); i++)
+            p.pixels.push_back(z.pixelBase + i);
+      }
+      for (const std::string& u : unknown)
+         warnings.push_back(label + ": no zone '" + u + "' on this cabinet");
+      m_effects.push_back(std::move(p));
+   }
+   Reset();
+}
+
+void EffectLayer::Reset()
+{
+   m_instances.clear();
+   m_startedAlways.assign(m_effects.size(), false);
+   m_lastValues.clear();
+}
+
+void EffectLayer::Start(size_t effectIndex, double now, float intensity, bool held)
+{
+   const Prepared& p = m_effects[effectIndex];
+   size_t running = 0;
+   for (const Instance& i : m_instances)
+      if (i.effect == effectIndex)
+         running++;
+   if (running > 0)
+   {
+      switch (p.spec.retrigger)
+      {
+      case Retrigger::Ignore: return;
+      case Retrigger::Restart:
+         std::erase_if(m_instances, [effectIndex](const Instance& i) { return i.effect == effectIndex; });
+         break;
+      case Retrigger::Stack:
+         if (running >= static_cast<size_t>(p.spec.maxInstances))
+         {
+            // drop the oldest instance of this effect
+            const auto it = std::find_if(m_instances.begin(), m_instances.end(), [effectIndex](const Instance& i) { return i.effect == effectIndex; });
+            if (it != m_instances.end())
+               m_instances.erase(it);
+         }
+         break;
+      }
+   }
+   Instance inst;
+   inst.effect = effectIndex;
+   inst.start = now;
+   inst.intensity = intensity;
+   inst.held = held;
+   inst.seed = m_rng();
+   m_instances.push_back(inst);
+}
+
+void EffectLayer::Fire(size_t effectIndex, const RenderContext& ctx, float intensity)
+{
+   if (effectIndex < m_effects.size())
+      Start(effectIndex, ctx.time, intensity, false);
+}
+
+bool EffectLayer::AnyOn(const Prepared& p, const GameState& state) const
+{
+   for (EventKey k : p.spec.trigger.events)
+      if (state.IsOn(k))
+         return true;
+   return false;
+}
+
+float EffectLayer::FollowLevel(const Prepared& p, const GameState& state) const
+{
+   float level = 0.f;
+   for (EventKey k : p.spec.trigger.events)
+      level = std::max(level, state.Level(k));
+   return level;
+}
+
+void EffectLayer::Update(const RenderContext& ctx, const std::vector<GameEvent>& events)
+{
+   using Mode = TriggerSpec::Mode;
+   // Ambient / game start effects
+   for (size_t i = 0; i < m_effects.size(); i++)
+   {
+      const Mode mode = m_effects[i].spec.trigger.mode;
+      if ((mode == Mode::Always || mode == Mode::GameStart) && !m_startedAlways[i])
+      {
+         m_startedAlways[i] = true;
+         Start(i, ctx.time, 1.f, mode == Mode::Always);
+      }
+   }
+   // Event driven effects (edges are detected against our own copy of the previous values)
+   for (const GameEvent& e : events)
+   {
+      int& last = m_lastValues[e.key];
+      const int prev = last;
+      last = e.value;
+      const bool rising = e.value != 0 && prev == 0;
+      const bool falling = e.value == 0 && prev != 0;
+      if (!rising && !falling)
+         continue;
+      for (size_t i = 0; i < m_effects.size(); i++)
+      {
+         const Prepared& p = m_effects[i];
+         if (std::find(p.spec.trigger.events.begin(), p.spec.trigger.events.end(), e.key) == p.spec.trigger.events.end())
+            continue;
+         switch (p.spec.trigger.mode)
+         {
+         case Mode::Rise:
+            if (rising) Start(i, ctx.time, 1.f, false);
+            break;
+         case Mode::Fall:
+            if (falling) Start(i, ctx.time, 1.f, false);
+            break;
+         case Mode::While:
+         case Mode::Follow:
+         {
+            const bool on = AnyOn(p, *ctx.state);
+            Instance* active = nullptr;
+            for (Instance& inst : m_instances)
+               if (inst.effect == i && inst.held && inst.releaseAt < 0.0)
+                  active = &inst;
+            if (on && !active)
+               Start(i, ctx.time, 1.f, true);
+            else if (!on && active)
+               active->releaseAt = ctx.time;
+            break;
+         }
+         default: break;
+         }
+      }
+   }
+}
+
+void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
+{
+   if (!enabled || mix <= 0.f)
+      return;
+   const auto& pixels = ctx.layout->Pixels();
+   for (auto it = m_instances.begin(); it != m_instances.end();)
+   {
+      const Prepared& p = m_effects[it->effect];
+      const EffectSpec& s = p.spec;
+      const double elapsedMs = (ctx.time - it->start) * 1000.0;
+      float envelope = 1.f;
+      bool finished = false;
+      if (s.fadeInMs > 0)
+         envelope *= static_cast<float>(std::min(1.0, elapsedMs / s.fadeInMs));
+      if (s.durationMs > 0)
+      {
+         if (elapsedMs >= s.durationMs)
+            finished = true;
+         else if (s.fadeOutMs > 0 && !it->held)
+            envelope *= static_cast<float>(std::min(1.0, (s.durationMs - elapsedMs) / s.fadeOutMs));
+      }
+      if (it->held && it->releaseAt >= 0.0)
+      {
+         const double sinceRelease = (ctx.time - it->releaseAt) * 1000.0;
+         if (s.fadeOutMs <= 0 || sinceRelease >= s.fadeOutMs)
+            finished = true;
+         else
+            envelope *= static_cast<float>(1.0 - sinceRelease / s.fadeOutMs);
+      }
+      if (finished)
+      {
+         it = m_instances.erase(it);
+         continue;
+      }
+      float intensity = it->intensity;
+      if (s.trigger.mode == TriggerSpec::Mode::Follow && it->releaseAt < 0.0)
+         intensity *= FollowLevel(p, *ctx.state);
+
+      EffectFrame f;
+      f.t = static_cast<float>(elapsedMs / 1000.0) * s.speed;
+      f.progress = s.durationMs > 0 ? static_cast<float>(std::clamp(elapsedMs / s.durationMs, 0.0, 1.0)) : 0.f;
+      f.envelope = envelope * intensity;
+      f.color = s.color.Resolve(*ctx.palette);
+      f.color2 = s.color2.Resolve(*ctx.palette);
+      f.seed = it->seed;
+      const float opacity = s.opacity * mix * f.envelope;
+      if (opacity > 0.f)
+      {
+         for (int idx : p.pixels)
+         {
+            Color c;
+            const float a = p.effect->Shade(ctx, f, pixels[static_cast<size_t>(idx)], c);
+            if (a > 0.f)
+               canvas.pixels[static_cast<size_t>(idx)] = Blend(s.blend, canvas.pixels[static_cast<size_t>(idx)], c, a * opacity);
+         }
+      }
+      ++it;
+   }
+}
+
+// ---------------------------------------------------------------------------
+// TestPatternLayer
+
+void TestPatternLayer::Render(const RenderContext& ctx, Canvas& canvas)
+{
+   const auto& pixels = ctx.layout->Pixels();
+   const auto& zones = ctx.layout->zones;
+   const float t = static_cast<float>(ctx.time);
+   for (size_t i = 0; i < pixels.size(); i++)
+   {
+      const PixelInfo& p = pixels[i];
+      const Zone& z = zones[p.zone];
+      Color c;
+      switch (pattern)
+      {
+      case Pattern::ZoneColors:
+      {
+         // One hue per zone; the first LED of the zone (in wiring order) is white
+         c = Color::FromHSV(static_cast<float>(p.zone) / static_cast<float>(std::max<size_t>(1, zones.size())), 1.f, 0.6f);
+         int x0 = 0, y0 = 0;
+         z.arrangement.LedToXY(0, z.width, z.height, x0, y0);
+         if (p.px == x0 && p.py == y0)
+            c = Color::White();
+         break;
+      }
+      case Pattern::Chase:
+      {
+         // A dot (strips) or column (matrices) running along the "auto" axis: front -> back on rails, left -> right on matrices.
+         // Top row of matrices in green, to check the vertical orientation.
+         const float pos = AxisValue(Axis::Auto, p, z);
+         const float head = std::fmod(t * 0.5f, 1.f);
+         const float d = std::abs(pos - head);
+         c = Color::White() * std::max(0.f, 1.f - d * 25.f);
+         if (z.IsMatrix() && p.py == 0)
+            c = c + Color(0.f, 0.35f, 0.f);
+         break;
+      }
+      case Pattern::Rgb:
+      {
+         const int phase = static_cast<int>(t) % 3;
+         c = phase == 0 ? Color(1.f, 0.f, 0.f) : phase == 1 ? Color(0.f, 1.f, 0.f) : Color(0.f, 0.f, 1.f);
+         c *= 0.5f;
+         break;
+      }
+      case Pattern::White: c = Color(0.3f, 0.3f, 0.3f); break;
+      case Pattern::Off: default: break;
+      }
+      canvas.pixels[i] = c;
+   }
+}
+
+// ---------------------------------------------------------------------------
+// Compositor
+
+void Compositor::Configure(const CabinetLayout& layout)
+{
+   m_canvas.Resize(static_cast<size_t>(layout.TotalPixels()));
+}
+
+Layer& Compositor::Add(std::unique_ptr<Layer> layer)
+{
+   m_layers.push_back(std::move(layer));
+   return *m_layers.back();
+}
+
+Layer* Compositor::Find(std::string_view name) const
+{
+   for (const auto& l : m_layers)
+      if (name == l->Name())
+         return l.get();
+   return nullptr;
+}
+
+void Compositor::Update(const RenderContext& ctx, const std::vector<GameEvent>& events)
+{
+   for (const auto& l : m_layers)
+      l->Update(ctx, events);
+}
+
+const Canvas& Compositor::Render(const RenderContext& ctx)
+{
+   m_canvas.Clear();
+   const TestPatternLayer* test = dynamic_cast<const TestPatternLayer*>(Find("test"));
+   if (test && test->pattern != TestPatternLayer::Pattern::Off)
+   {
+      Find("test")->Render(ctx, m_canvas);
+      return m_canvas;
+   }
+   for (const auto& l : m_layers)
+      if (l->enabled && l.get() != test)
+         l->Render(ctx, m_canvas);
+   return m_canvas;
+}
+
+void Compositor::Reset()
+{
+   for (const auto& l : m_layers)
+      l->Reset();
+}
+
+} // namespace teensyfx

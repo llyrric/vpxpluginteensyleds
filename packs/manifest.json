@@ -1,0 +1,16 @@
+{
+  "format": "ledfx-manifest",
+  "format_version": 1,
+  "description": "Index of the community .ledfx packs in this repository, used by TeensyFX to find and download packs by rom / table / VPS id (download support comes in a later version).",
+  "packs": [
+    {
+      "id": "afm",
+      "name": "Attack from Mars",
+      "file": "packs/afm.ledfx.json",
+      "version": "0.1",
+      "roms": ["afm"],
+      "tables": ["Attack from Mars"],
+      "vps_ids": []
+    }
+  ]
+}

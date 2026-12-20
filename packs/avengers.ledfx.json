@@ -4,11 +4,11 @@
   "format_version": 1,
   "name": "Avengers Pro (Stern 2012)",
   "author": "TeensyFX",
-  "version": "1",
+  "version": "2",
   "description": "All TeensyFX effects, in place of the DOF config's (avs_170, directoutputconfig30.ini version 5573). Rails: repulsor engines while the ball waits in the shooter lane, Thor's lightning on the THOR targets, green strikes when Hulk is hit, comets in each hero's colors for the Iron Man, Hawkeye and Captain America loops and the Black Widow ramp, a storm when the Loki lock lets its balls go, glows beside the flashers. Back matrix: lightning strikes for THOR, HULK SMASH in green shockwaves at the Hulk scoop, LOCKED in Loki's green and gold, AVENGERS ASSEMBLE when the Loki lock releases, the Tesseract glowing cyan, the shield ringing, glows where the targets and backwall flashers are.",
   "match": {
-    "roms": ["avs_170"],
-    "tables": ["Avengers Pro (Stern 2012)_Bigus(MOD)1.3"]
+    "roms": ["avs"],
+    "tables": ["Avengers Pro (Stern 2012)_Bigus(MOD)1.3", "The Avengers Pro (Stern 2012)"]
   },
   "palette": {
     "primary": "#1050ff",

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/ledfx.schema.json",
+  "format": "ledfx",
+  "format_version": 1,
+  "name": "Metal Slug",
+  "author": "TeensyFX",
+  "version": "1",
+  "description": "All TeensyFX effects, in place of the DOF config's, for Metal Slug (an original with no rom: it sends DOF E events). Rails: a burning fuse while the ball waits on the plunger, a shell fired up the right rail on the launch, reinforcements rising up both rails on each new ball, comets for the slings and inlanes, a red fall down the side of an outlane. Back matrix: machine-gun fire streaking across the matrix from the jet bumpers, an explosion when the display flashes, smoke and fire on a drain to the outlanes, glows beside the slings. Attract: the battlefield burning, the title, heavy machine gun, MISSION 1 START!, explosions, fireworks.",
+  "match": {
+    "tables": ["Metal Slug_1.02"]
+  },
+  "palette": {
+    "primary": "#ff6000",
+    "secondary": "#ffc000",
+    "accent": "#60c020",
+    "highlight": "#ff1010"
+  },
+  "legacy": {
+    "enabled": false
+  },
+  "effects": [
+    { "id": "attract 1: the battlefield", "type": "fire", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "color": "#ff6000", "color2": "#300000", "opacity": 0.7, "params": { "height": 0.5, "speed": 0.9, "scale": 1.2 } },
+    { "id": "attract 1: the battlefield (smoke)", "type": "plasma", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "color": "#203010", "color2": "#000000", "opacity": 0.5, "speed": 1.2, "params": { "scale": 2, "space": "zone" } },
+    { "id": "attract 1: the battlefield (rails)", "type": "rain", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "rails", "color": "#ff6000", "color2": "#200800", "opacity": 0.7, "params": { "direction": "up", "density": 2, "speed": 0.6, "length": 0.2 } },
+    { "id": "attract 2: title", "type": "text", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 14000], "zones": "pf_back", "colors": ["#ffc000", "#ffffff", "#ff6000"], "color_loop": true, "color_ms": 1500, "params": { "text": "METAL SLUG", "speed": 22 } },
+    { "id": "attract 2: title (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 14000], "zones": "rails", "colors": ["#ffc000", "#ff6000", "#60c020"], "color_loop": true, "color_ms": 700, "color2": "#200800", "params": { "count": 2, "length": 0.3, "period_ms": 2000 } },
+    { "id": "attract 3: heavy machine gun", "type": "rain", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [14000, 19500], "zones": "pf_back", "colors": ["#ffffff", "#ffc000", "#ff6000"], "color_loop": true, "color_ms": 600, "params": { "direction": "right", "density": 4, "speed": 6, "length": 0.2 } },
+    { "id": "attract 3: heavy machine gun (rails)", "type": "rain", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [14000, 19500], "zones": "rails", "colors": ["#ffc000", "#ff6000"], "color_loop": true, "color_ms": 800, "params": { "direction": "up", "density": 8, "speed": 7, "length": 0.3 } },
+    { "id": "attract 4: mission start", "type": "text", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "pf_back", "color": "#ffc000", "color2": "#ff1010", "params": { "text": "MISSION 1 START!", "speed": 24 } },
+    { "id": "attract 4: mission start (rails)", "type": "scanner", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "rails", "color": "#60c020", "color2": "#102000", "params": { "mode": "sweep", "period_ms": 2400, "length": 0.25 } },
+    { "id": "attract 5: explosions", "type": "shockwave", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "pf_back", "colors": ["#ffc000", "#ff6000", "#ff1010"], "color_loop": true, "color_ms": 600, "color2": "#ffffff", "params": { "space": "zone", "center": [0.5, 0.7], "radius": 1.1, "width": 0.14, "fill": 0.4, "period_ms": 800 } },
+    { "id": "attract 5: explosions (rails)", "type": "sparkle", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "rails", "color": "#ff6000", "color2": "#ffffff", "params": { "density": 0.1, "rate_hz": 8 } },
+    { "id": "attract 6: fireworks", "type": "fireworks", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E105|E106|E107|E109|E121", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [32500, 36000], "zones": "all", "colors": ["#ffc000", "#ff6000", "#60c020", "#ffffff"], "params": { "rockets": 5, "interval_ms": 300 } },
+
+    { "id": "matrix: new ball - reinforcements", "type": "rain", "trigger": "E121", "zones": "pf_back", "colors": ["#ffffff", "#60c020"], "duration_ms": 1000, "fade_out_ms": 400, "cooldown_ms": 500, "params": { "direction": "up", "density": 3, "speed": 2.5, "length": 0.35 } },
+    { "id": "matrix: launch - shell", "type": "comet", "trigger": "E109", "zones": "pf_back", "color": "#ffffff", "color2": "#ff6000", "duration_ms": 500, "cooldown_ms": 500, "params": { "from": 1, "to": 0, "length": 0.4, "head": 0.04 } },
+    { "id": "matrix: launch - blast", "type": "shockwave", "trigger": "E109", "zones": "pf_back", "color": "#ffc000", "color2": "#ffffff", "duration_ms": 700, "fade_out_ms": 250, "cooldown_ms": 500, "opacity": 0.6, "params": { "space": "zone", "center": [0.95, 0.6], "radius": 1, "width": 0.14, "fill": 0.3 } },
+    { "id": "matrix: jet bumpers - machine gun", "type": "rain", "trigger": "E105|E106|E107", "zones": "pf_back", "colors": ["#ffffff", "#ffc000"], "duration_ms": 350, "fade_out_ms": 200, "cooldown_ms": 80, "max_instances": 3, "params": { "direction": "right", "density": 3, "speed": 7, "length": 0.2 } },
+    { "id": "matrix: display flash - explosion", "type": "shockwave", "trigger": "dmd_flash", "zones": "pf_back", "color": "#ff6000", "color2": "#ffc000", "duration_ms": 800, "fade_out_ms": 300, "cooldown_ms": 1500, "params": { "space": "zone", "center": [0.5, 0.6], "radius": 1, "width": 0.14, "fill": 0.4 } },
+    { "id": "matrix: left sling", "type": "burst", "trigger": "E103", "zones": "pf_back", "color": "#ff6000", "color2": "#ffc000", "duration_ms": 300, "fade_out_ms": 200, "cooldown_ms": 120, "params": { "radius": 0.06, "grow": 1, "reach": 3 } },
+    { "id": "matrix: right sling", "type": "burst", "trigger": "E104", "zones": "pf_back", "color": "#ff6000", "color2": "#ffc000", "duration_ms": 300, "fade_out_ms": 200, "cooldown_ms": 120, "params": { "radius": 0.06, "grow": 1, "reach": 3 } },
+    { "id": "matrix: inlanes", "type": "burst", "trigger": "E111|E112", "zones": "pf_back", "color": "#60c020", "color2": "#ffffff", "duration_ms": 350, "fade_out_ms": 250, "params": { "radius": 0.05, "grow": 0.8, "reach": 3 } },
+    { "id": "matrix: outlanes - smoke and fire", "type": "fire", "trigger": "E110|E113", "zones": "pf_back", "color": "#ff1010", "color2": "#300000", "duration_ms": 1300, "fade_out_ms": 500, "cooldown_ms": 500, "opacity": 0.7, "params": { "height": 0.6, "speed": 1.6 } },
+
+    { "id": "rails: ball on the plunger - fuse", "type": "fire", "trigger": { "events": "E129", "mode": "while" }, "zones": "pf_right", "color": "#ff6000", "color2": "#300000", "fade_in_ms": 300, "fade_out_ms": 150, "opacity": 0.8, "params": { "height": 0.22, "speed": 2 } },
+    { "id": "rails: launch - shell", "type": "comet", "trigger": "E109", "zones": "pf_right", "color": "#ffffff", "color2": "#ff6000", "duration_ms": 450, "cooldown_ms": 500, "params": { "from": 0, "to": 1, "length": 0.4 } },
+    { "id": "rails: new ball - reinforcements", "type": "rain", "trigger": "E121", "zones": "rails", "colors": ["#ffffff", "#60c020"], "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "direction": "up", "density": 6, "speed": 6, "length": 0.25 } },
+    { "id": "rails: jet bumpers - gunfire", "type": "sparkle", "trigger": "E105|E106|E107", "zones": "rails", "color": "#ffc000", "color2": "#ff6000", "duration_ms": 300, "fade_out_ms": 200, "cooldown_ms": 80, "params": { "density": 0.1, "rate_hz": 14 } },
+    { "id": "rails: display flash - explosion", "type": "lightning", "trigger": "dmd_flash", "zones": "rails", "colors": ["#ffc000", "#ff6000"], "duration_ms": 600, "cooldown_ms": 1500, "params": { "strikes": 2 } },
+    { "id": "rails: left sling", "type": "comet", "trigger": "E103", "zones": "pf_left", "color": "#ffffff", "color2": "#ff6000", "duration_ms": 300, "cooldown_ms": 100, "params": { "from": 0, "to": 0.8, "length": 0.3 } },
+    { "id": "rails: right sling", "type": "comet", "trigger": "E104", "zones": "pf_right", "color": "#ffffff", "color2": "#ff6000", "duration_ms": 300, "cooldown_ms": 100, "params": { "from": 0, "to": 0.8, "length": 0.3 } },
+    { "id": "rails: left inlane", "type": "comet", "trigger": "E111", "zones": "pf_left", "color": "#60c020", "color2": "#ffc000", "duration_ms": 450, "params": { "from": 0, "to": 1, "length": 0.3 } },
+    { "id": "rails: right inlane", "type": "comet", "trigger": "E112", "zones": "pf_right", "color": "#60c020", "color2": "#ffc000", "duration_ms": 450, "params": { "from": 0, "to": 1, "length": 0.3 } },
+    { "id": "rails: left outlane", "type": "comet", "trigger": "E110", "zones": "pf_left", "color": "#ff1010", "color2": "#400000", "duration_ms": 700, "fade_out_ms": 300, "params": { "from": 0.4, "to": 0, "length": 0.4 } },
+    { "id": "rails: right outlane", "type": "comet", "trigger": "E113", "zones": "pf_right", "color": "#ff1010", "color2": "#400000", "duration_ms": 700, "fade_out_ms": 300, "params": { "from": 0.4, "to": 0, "length": 0.4 } }
+  ]
+}

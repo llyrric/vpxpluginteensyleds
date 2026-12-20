@@ -75,7 +75,7 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
 | 10 | Lightning `arc` mode: a jagged bolt crackling side to side across the matrix (default on a matrix; the top-down bolt is `mode: strike`) | Done, checked on the cabinet |
 | 11 | First table file: Attack from Mars (DOF rail effects + 24 back-matrix effects from the table script); placed bursts are round glows on a matrix (column from left/right, row from how far back) | Done, played on the cabinet |
 | 12 | Galaxy Quest file (all TeensyFX: 20 rail + 24 matrix effects, matched by table name); attract sequences for AFM and Galaxy Quest; effect time slots (`repeat_ms` / `window_ms`); sideways rain; front end attract mode (watches [Frontend] LastTable, plays the selected table's attract effects; F12 "Front end attract mode") | Done, checked on the cabinet |
-| 13 | Table files for every table in the Tables folder, 20 at a time, built with the teensyfx-table skill. Batch 1 (007 Goldeneye to Avengers Pro): Avengers Pro checked on the cabinet. Batches 2-3 (Back to the Future to Comet) installed; checked on the cabinet: Battlestar Galactica, Black Hole, Black Rose, Blade Runner 2049, Champion Pub, Cirqus Voltaire | In progress |
+| 13 | Table files for every table in both table folders (the Tables folder and VPX 10.9 Tables), built with the teensyfx-table skill: 336 files in packs/ and the manifest, covering every table that sends events. Checked on the cabinet: Attack from Mars, Galaxy Quest, Avengers Pro, Battlestar Galactica, Black Hole, Black Rose, Blade Runner 2049, Champion Pub, Cirqus Voltaire; the rest are being checked. No file, because the table sends no events: Alice Cooper, Batman 1966 real, Kratos God of War, Legends of Valhalla, Three Angels, Monkey Island, Fireworks Mania, Godzilla LE (PAD), Symphony IX. Avengers now matches every avs rom; the JP's LE tables have their own file (avengers-le: Loki release S12, Hulk arms S56) | Done, cabinet checks in progress |
 
 ## Still to do
 
@@ -85,5 +85,5 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
   the generic effects have no steady light).
 - **Layer 0 smoothing / decay**: packs can set `legacy.smoothing_ms`; it is read but not applied yet.
 - **VPS ID matching**: packs and the manifest accept `vps_ids`, but the plugin does not know the table's VPS ID yet.
-- **More packs** in the repository beyond AFM (AFM done 2026-12-19: DOF rails + new matrix effects, the pattern for the next tables).
+- **Cabinet checks** of the table files (row 13). Open questions: whether the switches of SPIKE 2 tables (PAD, 1000+) reach TeensyFX (deadpool, foofighters and the Metallica PAD table use them; rush and bond60 use only DOF E events); whether tables that start their own B2S.Server (Star Wars Bounty Hunter, Dark Princess) send events.
 - **Cross-platform**: the code has a POSIX serial port, but only the Windows build has been built and tested.

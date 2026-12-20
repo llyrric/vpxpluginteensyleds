@@ -1,0 +1,72 @@
+{
+  "$schema": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/ledfx.schema.json",
+  "format": "ledfx",
+  "format_version": 1,
+  "name": "The Witcher",
+  "author": "TeensyFX",
+  "version": "1",
+  "description": "The Witcher (a retheme of Cosmic Gunfight, rom csmic_l1); matched by table name only, so Cosmic Gunfight tables keep their own effects. All TeensyFX effects, in place of the DOF config's (csmic). Rails: Igni fire while the ball waits in the shooter lane, a silver blade up the rail on the launch, comets for slings and lanes, Aard lightning on the saucers, a red fall on a drain, glows beside the bumpers and drop targets. Back matrix: a silver sword drawn across on a new ball, Igni sparks on the bumpers, sword cuts where the drop targets fall, Aard and Yrden arcs with a shockwave when a saucer takes the ball, blood rain on a drain, fireworks for a replay. Attract: the Continent at night, the title, Igni fire, GERALT OF RIVIA, the signs and a finale.",
+  "match": {
+    "tables": ["The Witcher 1.0"]
+  },
+  "palette": {
+    "primary": "#c0d0ff",
+    "secondary": "#ff1010",
+    "accent": "#ff6000",
+    "highlight": "#2050ff"
+  },
+  "legacy": {
+    "enabled": false
+  },
+  "effects": [
+    { "id": "attract 1: the continent at night", "type": "rain", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "colors": ["#c0d0ff", "#2050ff"], "color_loop": true, "color_ms": 1800, "color2": "#000820", "params": { "direction": "down", "density": 1.2, "speed": 0.7, "length": 0.4 } },
+    { "id": "attract 1: the continent at night (stars)", "type": "sparkle", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "color": "#ffffff", "color2": "#c0d0ff", "params": { "density": 0.04, "rate_hz": 3 } },
+    { "id": "attract 1: the continent at night (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "rails", "color": "#c0d0ff", "color2": "#000820", "opacity": 0.8, "params": { "count": 3, "length": 0.25, "period_ms": 2600 } },
+    { "id": "attract 2: title", "type": "text", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 14000], "zones": "pf_back", "colors": ["#ffffff", "#c0d0ff", "#ff1010"], "color_loop": true, "color_ms": 1400, "params": { "text": "THE WITCHER", "speed": 22 } },
+    { "id": "attract 2: title (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 14000], "zones": "rails", "colors": ["#ff1010", "#c0d0ff"], "color_loop": true, "color_ms": 900, "color2": "#200000", "params": { "count": 2, "length": 0.3, "period_ms": 2000 } },
+    { "id": "attract 3: igni", "type": "fire", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [14000, 19500], "zones": "all", "color": "#ff6000", "color2": "#400000", "params": { "height": 0.65, "speed": 1.2 } },
+    { "id": "attract 4: geralt of rivia", "type": "text", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "pf_back", "color": "#ffffff", "color2": "#c0d0ff", "params": { "text": "GERALT OF RIVIA", "speed": 22 } },
+    { "id": "attract 4: geralt of rivia (rails)", "type": "scanner", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "rails", "color": "#ff1010", "color2": "#300000", "params": { "mode": "sweep", "period_ms": 2400, "length": 0.25 } },
+    { "id": "attract 5: the signs", "type": "lightning", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "pf_back", "colors": ["#2050ff", "#a020ff", "#ff6000"], "color_loop": true, "color_ms": 1000, "opacity": 0.8, "params": { "from": "center", "arcs": 2, "flicker_ms": 70 } },
+    { "id": "attract 5: the signs (aard)", "type": "shockwave", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "pf_back", "color": "#2050ff", "color2": "#ffffff", "opacity": 0.6, "params": { "space": "zone", "center": [0.5, 0.5], "radius": 0.9, "width": 0.12, "period_ms": 1000 } },
+    { "id": "attract 5: the signs (rails)", "type": "sparkle", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "rails", "color": "#2050ff", "color2": "#ff6000", "params": { "density": 0.1, "rate_hz": 8 } },
+    { "id": "attract 6: finale", "type": "fireworks", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [32500, 36000], "zones": "all", "colors": ["#c0d0ff", "#ff1010", "#ff6000", "#2050ff", "#ffffff"], "params": { "rockets": 5, "interval_ms": 300 } },
+
+    { "id": "matrix: new ball - sword drawn", "type": "rain", "trigger": "S2", "zones": "pf_back", "colors": ["#ffffff", "#c0d0ff"], "duration_ms": 1100, "fade_out_ms": 400, "cooldown_ms": 500, "params": { "direction": "right", "density": 3, "speed": 4, "length": 0.4 } },
+    { "id": "matrix: new ball - blade gleam", "type": "comet", "trigger": "S2", "zones": "pf_back", "color": "#ffffff", "color2": "#2050ff", "duration_ms": 600, "cooldown_ms": 500, "params": { "from": 0, "to": 1, "length": 0.3, "head": 0.04 } },
+    { "id": "matrix: drain - blood", "type": "rain", "trigger": "S1", "zones": "pf_back", "colors": ["#ff1010", "#600000"], "duration_ms": 1200, "fade_out_ms": 600, "cooldown_ms": 800, "params": { "direction": "down", "density": 3, "speed": 1.4, "length": 0.5 } },
+    { "id": "matrix: left outlane", "type": "scanner", "trigger": "W31", "zones": "pf_back", "color": "#ff1010", "color2": "#400000", "duration_ms": 500, "retrigger": "restart", "params": { "mode": "converge", "length": 0.3 } },
+    { "id": "matrix: jet bumpers - igni sparks", "type": "burst", "trigger": "W21|W22|W23|W24", "zones": "pf_back", "color": "#ff6000", "color2": "#ffd000", "duration_ms": 220, "fade_out_ms": 180, "cooldown_ms": 60, "params": { "radius": 0.04, "grow": 1.2, "core": 0.4, "reach": 3 } },
+    { "id": "matrix: left sling", "type": "comet", "trigger": "W36", "zones": "pf_back", "color": "#c0d0ff", "color2": "#000830", "duration_ms": 300, "cooldown_ms": 120, "params": { "from": 0, "to": 0.45, "length": 0.2 } },
+    { "id": "matrix: right sling", "type": "comet", "trigger": "W37", "zones": "pf_back", "color": "#c0d0ff", "color2": "#000830", "duration_ms": 300, "cooldown_ms": 120, "params": { "from": 1, "to": 0.55, "length": 0.2 } },
+    { "id": "matrix: drop targets - sword cut", "type": "burst", "trigger": "W40|W41|W42|W43|W44|W45|W46|W47|W48", "zones": "pf_back", "color": "#ffffff", "color2": "#ff1010", "duration_ms": 400, "fade_out_ms": 300, "params": { "radius": 0.05, "grow": 1, "reach": 3 } },
+    { "id": "matrix: drop bank reset", "type": "scanner", "trigger": "S5|S6|S7", "zones": "pf_back", "color": "#c0d0ff", "color2": "#000830", "duration_ms": 450, "cooldown_ms": 1000, "opacity": 0.7, "params": { "mode": "converge", "length": 0.3 } },
+    { "id": "matrix: top saucer - aard", "type": "lightning", "trigger": "W25", "zones": "pf_back", "colors": ["#2050ff", "#ffffff"], "duration_ms": 1300, "fade_out_ms": 400, "retrigger": "restart", "cooldown_ms": 500, "params": { "from": "left", "arcs": 2, "amplitude": 0.45 } },
+    { "id": "matrix: left saucer - yrden", "type": "lightning", "trigger": "W26", "zones": "pf_back", "colors": ["#a020ff", "#ff40ff"], "duration_ms": 1300, "fade_out_ms": 400, "retrigger": "restart", "cooldown_ms": 500, "params": { "from": "left", "arcs": 2, "amplitude": 0.45 } },
+    { "id": "matrix: saucers - shockwave", "type": "shockwave", "trigger": "W25|W26", "zones": "pf_back", "color": "#2050ff", "color2": "#ffffff", "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 500, "opacity": 0.7, "params": { "space": "zone", "center": [0.2, 0.5], "radius": 1, "width": 0.14 } },
+    { "id": "matrix: saucers kick out", "type": "scanner", "trigger": "S3|S4", "zones": "pf_back", "color": "#ffffff", "color2": "#2050ff", "duration_ms": 400, "params": { "mode": "diverge", "length": 0.2 } },
+    { "id": "matrix: skill shot targets", "type": "burst", "trigger": "W33|W34|W35", "zones": "pf_back", "color": "#ffd000", "color2": "#ff6000", "duration_ms": 400, "fade_out_ms": 300, "params": { "radius": 0.05, "grow": 1, "reach": 3 } },
+    { "id": "matrix: targets", "type": "burst", "trigger": "W18|W19|W20|W38|W50", "zones": "pf_back", "color": "#ff1010", "color2": "#ffd000", "duration_ms": 350, "fade_out_ms": 250, "params": { "radius": 0.05, "grow": 0.8, "reach": 3 } },
+    { "id": "matrix: lanes", "type": "burst", "trigger": "W9|W10|W11|W12|W13|W14|W15", "zones": "pf_back", "color": "#c0d0ff", "color2": "#2050ff", "duration_ms": 300, "fade_out_ms": 200, "params": { "radius": 0.05, "grow": 0.8, "reach": 3 } },
+    { "id": "matrix: knocker (replay)", "type": "fireworks", "trigger": "S15", "zones": "pf_back", "colors": ["#c0d0ff", "#ff1010", "#ff6000", "#ffffff"], "duration_ms": 3500, "fade_out_ms": 500, "params": { "rockets": 6, "interval_ms": 350 } },
+
+    { "id": "rails: ball in the shooter lane - igni", "type": "fire", "trigger": { "events": "W51", "mode": "while" }, "zones": "pf_right", "color": "#ff6000", "color2": "#400000", "fade_in_ms": 300, "fade_out_ms": 150, "opacity": 0.8, "params": { "height": 0.22, "speed": 2 } },
+    { "id": "rails: launch - silver blade", "type": "comet", "trigger": { "events": "W51", "mode": "fall" }, "zones": "pf_right", "color": "#ffffff", "color2": "#c0d0ff", "duration_ms": 450, "params": { "from": 0, "to": 1, "length": 0.35 } },
+    { "id": "rails: new ball", "type": "rain", "trigger": "S2", "zones": "rails", "colors": ["#ffffff", "#c0d0ff"], "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "direction": "up", "density": 6, "speed": 6, "length": 0.25 } },
+    { "id": "rails: drain", "type": "comet", "trigger": "S1", "zones": "rails", "color": "#ff1010", "color2": "#400000", "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 800, "params": { "from": 1, "to": 0, "length": 0.5 } },
+    { "id": "rails: left outlane", "type": "comet", "trigger": "W31", "zones": "pf_left", "color": "#ff1010", "color2": "#400000", "duration_ms": 700, "fade_out_ms": 300, "params": { "from": 0.4, "to": 0, "length": 0.4 } },
+    { "id": "rails: left sling", "type": "comet", "trigger": "W36", "zones": "pf_left", "color": "#ffffff", "color2": "#ff1010", "duration_ms": 300, "cooldown_ms": 100, "params": { "from": 0, "to": 0.8, "length": 0.3 } },
+    { "id": "rails: right sling", "type": "comet", "trigger": "W37", "zones": "pf_right", "color": "#ffffff", "color2": "#ff1010", "duration_ms": 300, "cooldown_ms": 100, "params": { "from": 0, "to": 0.8, "length": 0.3 } },
+    { "id": "rails: left lanes", "type": "comet", "trigger": "W9|W10", "zones": "pf_left", "color": "#c0d0ff", "color2": "#2050ff", "duration_ms": 450, "params": { "from": 0.2, "to": 1, "length": 0.3 } },
+    { "id": "rails: right lanes", "type": "comet", "trigger": "W11|W13", "zones": "pf_right", "color": "#c0d0ff", "color2": "#2050ff", "duration_ms": 450, "params": { "from": 0.2, "to": 1, "length": 0.3 } },
+    { "id": "rails: jet bumpers", "type": "burst", "trigger": "W21|W22|W23|W24", "zones": "rails", "color": "#ff6000", "color2": "#300800", "duration_ms": 250, "fade_out_ms": 200, "cooldown_ms": 60, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: drop targets", "type": "burst", "trigger": "W40|W41|W42|W43|W44|W45|W46|W47|W48", "zones": "rails", "color": "#ffffff", "color2": "#ff1010", "duration_ms": 400, "fade_out_ms": 300, "params": { "radius": 0.08, "grow": 1, "reach": 0.8 } },
+    { "id": "rails: targets and top lanes", "type": "burst", "trigger": "W12|W14|W15|W18|W19|W20|W33|W34|W35|W38|W50", "zones": "rails", "color": "$event", "color2": "#ffd000", "duration_ms": 350, "fade_out_ms": 250, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: top saucer - aard", "type": "lightning", "trigger": "W25", "zones": "pf_left", "colors": ["#2050ff", "#ffffff"], "duration_ms": 900, "cooldown_ms": 500, "params": { "strikes": 4 } },
+    { "id": "rails: left saucer - yrden", "type": "lightning", "trigger": "W26", "zones": "pf_left", "colors": ["#a020ff", "#ffffff"], "duration_ms": 900, "cooldown_ms": 500, "params": { "strikes": 4 } },
+    { "id": "rails: saucers - power rising", "type": "rain", "trigger": "W25|W26", "zones": "pf_right", "colors": ["#2050ff", "#a020ff", "#ffffff"], "duration_ms": 1200, "fade_out_ms": 400, "cooldown_ms": 500, "params": { "direction": "up", "density": 7, "speed": 6, "length": 0.3 } },
+    { "id": "rails: saucers kick out", "type": "comet", "trigger": "S3|S4", "zones": "pf_left", "color": "#ffffff", "color2": "#2050ff", "duration_ms": 400, "params": { "from": 0.85, "to": 0, "length": 0.3 } },
+    { "id": "rails: drop bank reset", "type": "scanner", "trigger": "S5|S6|S7", "zones": "rails", "color": "#c0d0ff", "color2": "#000830", "duration_ms": 450, "cooldown_ms": 1000, "params": { "mode": "converge", "length": 0.3 } },
+    { "id": "rails: knocker (replay)", "type": "fireworks", "trigger": "S15", "zones": "rails", "colors": ["#c0d0ff", "#ff1010", "#ff6000"], "duration_ms": 3500, "fade_out_ms": 500, "params": { "rockets": 5 } }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/ledfx.schema.json",
+  "format": "ledfx",
+  "format_version": 1,
+  "name": "Game of Thrones LE (Stern 2015)",
+  "author": "TeensyFX",
+  "version": "1",
+  "description": "All TeensyFX effects for VPW's Game of Thrones LE (it has no rom and sends DOF E events; DOF's config 'gameofthrones' has no matrix or rail effects). Rails: comets for the slings and the spinner, a comet up the right rail on every launch, a rising snow of ice on a new ball, gold rising when the elevator takes the ball up to the castle, dragonfire up both rails when the Iron Throne kicks the ball out, glows beside the bumpers. Back matrix: dragon wings sweeping across on the launch, gold rising for the castle elevator, dragonfire and a golden shockwave from the Iron Throne, ice converging when the drop targets reset, glows where the bumpers are, fireworks on the knocker. Attract: winter is coming, the title, dragonfire, WINTER IS COMING, fire and ice, fireworks. The attract waits for 20 s without flippers, slings, bumpers or launches, as this table sends no switch events.",
+  "match": {
+    "tables": ["Game of Thrones LE (Stern 2015) VPW v1.0.2"]
+  },
+  "palette": {
+    "primary": "#ff3000",
+    "secondary": "#40c0ff",
+    "accent": "#ffb000",
+    "highlight": "#ffffff"
+  },
+  "legacy": {
+    "enabled": false
+  },
+  "effects": [
+    { "id": "attract 1: winter is coming (snow)", "type": "rain", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 8000], "zones": "pf_back", "color": "#ffffff", "color2": "#103050", "params": { "direction": "down", "density": 1.2, "speed": 0.5, "length": 0.2 } },
+    { "id": "attract 1: winter is coming (frost)", "type": "sparkle", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 8000], "zones": "pf_back", "color": "#40c0ff", "color2": "#ffffff", "params": { "density": 0.04, "rate_hz": 3 } },
+    { "id": "attract 1: winter is coming (rails)", "type": "rain", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 8000], "zones": "rails", "color": "#40c0ff", "color2": "#001020", "opacity": 0.7, "params": { "direction": "down", "density": 2, "speed": 0.6, "length": 0.2 } },
+    { "id": "attract 2: title", "type": "text", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [8000, 14500], "zones": "pf_back", "colors": ["#ffb000", "#ffffff", "#ff3000"], "color_loop": true, "color_ms": 1500, "params": { "text": "GAME OF THRONES", "speed": 24 } },
+    { "id": "attract 2: title (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [8000, 14500], "zones": "rails", "colors": ["#ffb000", "#40c0ff"], "color_loop": true, "color_ms": 700, "color2": "#201000", "params": { "count": 2, "length": 0.3, "period_ms": 2000 } },
+    { "id": "attract 3: dragonfire", "type": "fire", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [14500, 20000], "zones": "all", "color": "#ff3000", "color2": "#400000", "params": { "height": 0.75, "speed": 1.4 } },
+    { "id": "attract 4: winter is coming", "type": "text", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [20000, 28000], "zones": "pf_back", "color": "#ffffff", "color2": "#40c0ff", "params": { "text": "WINTER IS COMING", "speed": 24 } },
+    { "id": "attract 4: winter is coming (rails)", "type": "scanner", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [20000, 28000], "zones": "rails", "color": "#40c0ff", "color2": "#001830", "params": { "mode": "sweep", "period_ms": 2400, "length": 0.25 } },
+    { "id": "attract 5: fire and ice", "type": "lightning", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [28000, 33000], "zones": "pf_back", "colors": ["#40c0ff", "#ff3000"], "color_loop": true, "color_ms": 1100, "opacity": 0.85, "params": { "from": "center", "arcs": 2, "flicker_ms": 70 } },
+    { "id": "attract 5: fire and ice (rails)", "type": "sparkle", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [28000, 33000], "zones": "rails", "color": "#40c0ff", "color2": "#ff3000", "params": { "density": 0.1, "rate_hz": 8 } },
+    { "id": "attract 6: fireworks", "type": "fireworks", "trigger": { "mode": "idle", "events": "E101|E102|E103|E104|E107|E108|E109|E110|E111|E112|E120|E123|E330", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [33000, 36000], "zones": "all", "colors": ["#ff3000", "#ffb000", "#40c0ff", "#ffffff"], "params": { "rockets": 5, "interval_ms": 300 } },
+
+    { "id": "matrix: ball release", "type": "scanner", "trigger": "E123", "zones": "pf_back", "color": "#ffffff", "color2": "#40c0ff", "duration_ms": 450, "cooldown_ms": 400, "params": { "mode": "diverge", "length": 0.25 } },
+    { "id": "matrix: launch - dragon wings", "type": "rain", "trigger": "E120|E112", "zones": "pf_back", "colors": ["#ffffff", "#ff3000"], "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 400, "params": { "direction": "right", "density": 5, "speed": 4.5, "length": 0.45 } },
+    { "id": "matrix: jet bumpers", "type": "burst", "trigger": "E107|E108|E109", "zones": "pf_back", "color": "#ffb000", "color2": "#ffffff", "duration_ms": 220, "fade_out_ms": 180, "cooldown_ms": 60, "params": { "radius": 0.04, "grow": 1.2, "core": 0.4, "reach": 3 } },
+    { "id": "matrix: left sling", "type": "comet", "trigger": "E103", "zones": "pf_back", "color": "#ff3000", "color2": "#300000", "duration_ms": 300, "cooldown_ms": 120, "params": { "from": 0, "to": 0.45, "length": 0.2 } },
+    { "id": "matrix: right sling", "type": "comet", "trigger": "E104", "zones": "pf_back", "color": "#ff3000", "color2": "#300000", "duration_ms": 300, "cooldown_ms": 120, "params": { "from": 1, "to": 0.55, "length": 0.2 } },
+    { "id": "matrix: spinner", "type": "comet", "trigger": "E330", "zones": "pf_back", "color": "#40c0ff", "color2": "#ffffff", "duration_ms": 400, "cooldown_ms": 250, "params": { "from": 0, "to": 1, "length": 0.3 } },
+    { "id": "matrix: castle elevator", "type": "rain", "trigger": "E110", "zones": "pf_back", "colors": ["#ffffff", "#ffb000"], "duration_ms": 1000, "fade_out_ms": 400, "cooldown_ms": 600, "params": { "direction": "up", "density": 5, "speed": 3, "length": 0.4 } },
+    { "id": "matrix: iron throne - dragonfire", "type": "fire", "trigger": "E111", "zones": "pf_back", "color": "#ff3000", "color2": "#400000", "duration_ms": 1400, "fade_in_ms": 100, "fade_out_ms": 500, "cooldown_ms": 1000, "params": { "height": 0.85, "speed": 1.8 } },
+    { "id": "matrix: iron throne - shockwave", "type": "shockwave", "trigger": "E111", "zones": "pf_back", "color": "#ffb000", "color2": "#ffffff", "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 1000, "opacity": 0.8, "params": { "space": "zone", "center": [0.5, 0.5], "radius": 1, "width": 0.14 } },
+    { "id": "matrix: drop targets reset - ice", "type": "scanner", "trigger": "E119", "zones": "pf_back", "color": "#40c0ff", "color2": "#001830", "duration_ms": 550, "cooldown_ms": 400, "params": { "mode": "converge", "length": 0.3 } },
+    { "id": "matrix: knocker - fireworks", "type": "fireworks", "trigger": "E122", "zones": "pf_back", "colors": ["#ff3000", "#ffb000", "#40c0ff", "#ffffff"], "duration_ms": 3500, "fade_out_ms": 500, "cooldown_ms": 2000, "params": { "rockets": 6, "interval_ms": 350 } },
+
+    { "id": "rails: ball release", "type": "rain", "trigger": "E123", "zones": "rails", "colors": ["#ffffff", "#40c0ff"], "duration_ms": 800, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "direction": "up", "density": 6, "speed": 6, "length": 0.25 } },
+    { "id": "rails: launch", "type": "comet", "trigger": "E120|E112", "zones": "pf_right", "color": "#ffffff", "color2": "#ff3000", "duration_ms": 450, "cooldown_ms": 300, "params": { "from": 0, "to": 1, "length": 0.4 } },
+    { "id": "rails: left sling", "type": "comet", "trigger": "E103", "zones": "pf_left", "color": "#ffffff", "color2": "#ff3000", "duration_ms": 300, "cooldown_ms": 100, "params": { "from": 0, "to": 0.8, "length": 0.3 } },
+    { "id": "rails: right sling", "type": "comet", "trigger": "E104", "zones": "pf_right", "color": "#ffffff", "color2": "#ff3000", "duration_ms": 300, "cooldown_ms": 100, "params": { "from": 0, "to": 0.8, "length": 0.3 } },
+    { "id": "rails: jet bumpers", "type": "burst", "trigger": "E107|E108|E109", "zones": "rails", "color": "#ffb000", "color2": "#301800", "duration_ms": 250, "fade_out_ms": 200, "cooldown_ms": 60, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: spinner", "type": "comet", "trigger": "E330", "zones": "pf_left", "color": "#40c0ff", "color2": "#ffffff", "duration_ms": 400, "cooldown_ms": 250, "params": { "from": 0.3, "to": 1, "length": 0.3 } },
+    { "id": "rails: castle elevator", "type": "rain", "trigger": "E110", "zones": "rails", "colors": ["#ffffff", "#ffb000"], "duration_ms": 1000, "fade_out_ms": 400, "cooldown_ms": 600, "params": { "direction": "up", "density": 7, "speed": 6, "length": 0.3 } },
+    { "id": "rails: iron throne - dragonfire", "type": "fire", "trigger": "E111", "zones": "rails", "color": "#ff3000", "color2": "#400000", "duration_ms": 1400, "fade_in_ms": 100, "fade_out_ms": 500, "cooldown_ms": 1000, "params": { "height": 0.7, "speed": 1.8 } },
+    { "id": "rails: drop targets reset - ice", "type": "scanner", "trigger": "E119", "zones": "rails", "color": "#40c0ff", "color2": "#001830", "duration_ms": 550, "cooldown_ms": 400, "params": { "mode": "converge", "length": 0.3 } },
+    { "id": "rails: knocker - fireworks", "type": "fireworks", "trigger": "E122", "zones": "rails", "duration_ms": 3500, "fade_out_ms": 500, "cooldown_ms": 2000, "params": { "rockets": 5 } }
+  ]
+}

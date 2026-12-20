@@ -25,9 +25,9 @@
       "id": "avengers",
       "name": "Avengers Pro (Stern 2012)",
       "file": "avengers.ledfx.json",
-      "version": "1",
-      "roms": ["avs_170"],
-      "tables": ["Avengers Pro (Stern 2012)_Bigus(MOD)1.3"],
+      "version": "2",
+      "roms": ["avs"],
+      "tables": ["Avengers Pro (Stern 2012)_Bigus(MOD)1.3", "The Avengers Pro (Stern 2012)"],
       "vps_ids": []
     },
     {
@@ -82,6 +82,2949 @@
       "version": "1",
       "roms": ["cv"],
       "tables": ["Cirqus Voltaire (1997)"],
+      "vps_ids": []
+    },
+    {
+      "id": "acdc-luci",
+      "name": "AC/DC LUCI",
+      "file": "acdc-luci.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["AC-DC_LUCI-1.4", "ACDC LUCI (Stern 2013) VPW Mod 1.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "aceofspeed",
+      "name": "Ace of Speed",
+      "file": "aceofspeed.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["AceOfSpeed-2019", "AceOfSpeed"],
+      "vps_ids": []
+    },
+    {
+      "id": "aerosmith-frk",
+      "name": "Aerosmith (FRK, 2019)",
+      "file": "aerosmith-frk.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Aerosmith-FRK-(Original 2019)v1_1"],
+      "vps_ids": []
+    },
+    {
+      "id": "aerosmith",
+      "name": "Aerosmith (Original 2021)",
+      "file": "aerosmith.ledfx.json",
+      "version": "1",
+      "roms": ["aerosmith"],
+      "tables": ["Aerosmith (Original 2021) 1.02 with VR"],
+      "vps_ids": []
+    },
+    {
+      "id": "airborne",
+      "name": "Airborne",
+      "file": "airborne.ledfx.json",
+      "version": "1",
+      "roms": ["abv106", "abv106r"],
+      "tables": ["Airborne (Capcom 1996) v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "aladdin",
+      "name": "Disney Aladdin (TBA 2020)",
+      "file": "aladdin.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Disney Aladdin (TBA 2020)"],
+      "vps_ids": []
+    },
+    {
+      "id": "ali",
+      "name": "Ali",
+      "file": "ali.ledfx.json",
+      "version": "1",
+      "roms": ["ali"],
+      "tables": ["Ali-v4"],
+      "vps_ids": []
+    },
+    {
+      "id": "alienpoker",
+      "name": "Alien Poker",
+      "file": "alienpoker.ledfx.json",
+      "version": "1",
+      "roms": ["alpok"],
+      "tables": ["Alien Poker (Williams 1980) v4_Multiball"],
+      "vps_ids": []
+    },
+    {
+      "id": "alienresurrection",
+      "name": "Alien Resurrection",
+      "file": "alienresurrection.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Alien Resurrection (TBA 2019)"],
+      "vps_ids": []
+    },
+    {
+      "id": "aliens",
+      "name": "Aliens",
+      "file": "aliens.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Aliens"],
+      "vps_ids": []
+    },
+    {
+      "id": "amh",
+      "name": "America's Most Haunted",
+      "file": "amh.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["America's Most Haunted (2014)"],
+      "vps_ids": []
+    },
+    {
+      "id": "andretti",
+      "name": "Mario Andretti (Gottlieb 1995)",
+      "file": "andretti.ledfx.json",
+      "version": "1",
+      "roms": ["andretti"],
+      "tables": ["Mario Andretti (Gottlieb 1995)v1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "andromeda",
+      "name": "Andromeda (Game Plan 1985)",
+      "file": "andromeda.ledfx.json",
+      "version": "1",
+      "roms": ["andromed"],
+      "tables": ["Andromeda (Game Plan 1985) VPW v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "apollo13",
+      "name": "Apollo 13",
+      "file": "apollo13.ledfx.json",
+      "version": "1",
+      "roms": ["apollo13"],
+      "tables": ["Apollo 13 (Sega 1995) V1.53"],
+      "vps_ids": []
+    },
+    {
+      "id": "atlantis",
+      "name": "Atlantis (Bally 1989)",
+      "file": "atlantis.ledfx.json",
+      "version": "1",
+      "roms": ["atlantis"],
+      "tables": ["Atlantis (Bally 1989)"],
+      "vps_ids": []
+    },
+    {
+      "id": "austin",
+      "name": "Austin Powers (Stern 2001)",
+      "file": "austin.ledfx.json",
+      "version": "1",
+      "roms": ["austin"],
+      "tables": ["Austin Powers (Stern 2001) 1.01", "Austin Powers (Stern 2001)_VPWmod_1.0.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar (Stern 2012)",
+      "file": "avatar.ledfx.json",
+      "version": "1",
+      "roms": ["avr_200"],
+      "tables": ["Avatar (Stern 2012)OqqsanMOD1.01fix", "Avatar (Stern 2012)_Bigus(MOD)1.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "avengers-le",
+      "name": "Avengers LE (Stern 2012, JP's tables)",
+      "file": "avengers-le.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["JP's Avengers LE (Stern - 2012) v3.01", "JP's Avengers LE (Stern - 2012)1.0.2", "JP's Avengers Classic LE (Stern - 2012) v3.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "badcats",
+      "name": "Bad Cats (Williams 1989)",
+      "file": "badcats.ledfx.json",
+      "version": "1",
+      "roms": ["bcats"],
+      "tables": ["Bad Cats.VPX.v1.0", "bad cats_vpw_v2.03"],
+      "vps_ids": []
+    },
+    {
+      "id": "bankaball",
+      "name": "Bank A Ball (Gottlieb 1965)",
+      "file": "bankaball.ledfx.json",
+      "version": "1",
+      "roms": ["BankABall_1965"],
+      "tables": ["Bank A Ball (Gottlieb 1965)"],
+      "vps_ids": []
+    },
+    {
+      "id": "banzairun",
+      "name": "Banzai Run (Williams 1988)",
+      "file": "banzairun.ledfx.json",
+      "version": "1",
+      "roms": ["bnzai"],
+      "tables": ["Banzai Run (Williams 1988)"],
+      "vps_ids": []
+    },
+    {
+      "id": "barbwire",
+      "name": "Barb Wire (Gottlieb 1996)",
+      "file": "barbwire.ledfx.json",
+      "version": "1",
+      "roms": ["barbwire"],
+      "tables": ["Barb Wire (Gottlieb 1996) 2.6a", "Barb Wire (Gottlieb 1996) Rascal 1.4 SSF"],
+      "vps_ids": []
+    },
+    {
+      "id": "barracora",
+      "name": "Barracora (Williams 1981)",
+      "file": "barracora.ledfx.json",
+      "version": "1",
+      "roms": ["barra"],
+      "tables": ["Barracora (Williams 1981) v3.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "batman66-flash",
+      "name": "Batman '66 (Original 2018, Flash retheme)",
+      "file": "batman66-flash.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Batman 66 (Original 2018)"],
+      "vps_ids": []
+    },
+    {
+      "id": "batman66",
+      "name": "Batman 66 (Original)",
+      "file": "batman66.ledfx.json",
+      "version": "1",
+      "roms": ["b66_orig"],
+      "tables": ["Batman66_1.1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "baywatch",
+      "name": "Baywatch (Sega 1995)",
+      "file": "baywatch.ledfx.json",
+      "version": "1",
+      "roms": ["baywatch"],
+      "tables": ["Baywatch (Sega) 1.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "bbnny",
+      "name": "Bugs Bunny's Birthday Ball (Bally 1991)",
+      "file": "bbnny.ledfx.json",
+      "version": "1",
+      "roms": ["bbnny"],
+      "tables": ["Bugs Bunny's Birthday Ball (Bally 1991)v2.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "bdk",
+      "name": "Batman: The Dark Knight (Stern 2008)",
+      "file": "bdk.ledfx.json",
+      "version": "1",
+      "roms": ["bdk"],
+      "tables": ["Batman Dark Knight tt&NZ 1.2", "Batman The Dark Knight (Stern 2008) Tom Tower 1.2 JokerMOD"],
+      "vps_ids": []
+    },
+    {
+      "id": "beachbums",
+      "name": "Beach Bums",
+      "file": "beachbums.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Beach Bums"],
+      "vps_ids": []
+    },
+    {
+      "id": "beastmaster",
+      "name": "The Beastmaster",
+      "file": "beastmaster.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["TheBeastmaster1"],
+      "vps_ids": []
+    },
+    {
+      "id": "beatles",
+      "name": "The Beatles (Stern 2018)",
+      "file": "beatles.ledfx.json",
+      "version": "1",
+      "roms": ["beatles"],
+      "tables": ["The Beatles (Original 2018)", "The Beatles_007", "The Beatles_007 (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "biggame",
+      "name": "Big Game (Stern 1980)",
+      "file": "biggame.ledfx.json",
+      "version": "1",
+      "roms": ["biggame"],
+      "tables": ["Big Game (Stern 1980) v4"],
+      "vps_ids": []
+    },
+    {
+      "id": "bighorse",
+      "name": "Big Horse (Maresa 1975)",
+      "file": "bighorse.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Big Horse (Maresa 1975)"],
+      "vps_ids": []
+    },
+    {
+      "id": "bigtrouble",
+      "name": "Big Trouble in Little China",
+      "file": "bigtrouble.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Big Trouble"],
+      "vps_ids": []
+    },
+    {
+      "id": "bk2k",
+      "name": "Black Knight 2000 (Williams 1989)",
+      "file": "bk2k.ledfx.json",
+      "version": "1",
+      "roms": ["bk2k"],
+      "tables": ["Black Knight 2000 (Williams 1989)", "Black Knight 2000 (Williams 1989) w VR Room v2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "bksor",
+      "name": "Black Knight: Sword of Rage (Stern 2019)",
+      "file": "bksor.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Black Knight - Sword Of Rage", "Black Knight Sword Of Rage LE (Stern 2019)", "Black Knight Sword Of Rage LE (Stern 2019) (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "blackknight",
+      "name": "Black Knight (Williams 1980)",
+      "file": "blackknight.ledfx.json",
+      "version": "1",
+      "roms": ["bk_l4", "bk_l3", "bk_f4"],
+      "tables": ["Black Knight (Williams 1980)"],
+      "vps_ids": []
+    },
+    {
+      "id": "bloodmachines",
+      "name": "Blood Machines",
+      "file": "bloodmachines.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Blood Machines 2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "bond60",
+      "name": "James Bond 007 60th Anniversary (Stern 2022, SPIKE 2 VPX)",
+      "file": "bond60.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Bond 60th Final timblo V1.10 (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "bonebusters",
+      "name": "Bone Busters Inc. (Gottlieb 1989)",
+      "file": "bonebusters.ledfx.json",
+      "version": "1",
+      "roms": ["bonebstr"],
+      "tables": ["Bone Busters Inc. (Gottlieb 1989) 1.6"],
+      "vps_ids": []
+    },
+    {
+      "id": "borderlands",
+      "name": "Borderlands (Original 2026)",
+      "file": "borderlands.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["borderlands"],
+      "vps_ids": []
+    },
+    {
+      "id": "bountyhunter",
+      "name": "Bounty Hunter (Gottlieb 1985)",
+      "file": "bountyhunter.ledfx.json",
+      "version": "1",
+      "roms": ["bountyh"],
+      "tables": ["Bounty Hunter (Gottlieb 1985)"],
+      "vps_ids": []
+    },
+    {
+      "id": "breakshot",
+      "name": "Breakshot (Capcom 1996)",
+      "file": "breakshot.ledfx.json",
+      "version": "1",
+      "roms": ["bsv"],
+      "tables": ["Breakshot (Capcom 1996)"],
+      "vps_ids": []
+    },
+    {
+      "id": "brideofpinbot",
+      "name": "The Machine: Bride of Pinbot (Williams 1991)",
+      "file": "brideofpinbot.ledfx.json",
+      "version": "1",
+      "roms": ["bop"],
+      "tables": ["The Machine - Bride Of Pinbot (Williams 1991)2.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "bsd",
+      "name": "Bram Stoker's Dracula (Williams 1993)",
+      "file": "bsd.ledfx.json",
+      "version": "1",
+      "roms": ["drac"],
+      "tables": ["Bram Stoker's Dracula (Williams 1993)_Bigus(MOD)1.3", "Bram Stokers Dracula (Williams 1993)_Thal_Mod_v1.1", "Dracula (Williams 1993)"],
+      "vps_ids": []
+    },
+    {
+      "id": "btilc",
+      "name": "Big Trouble in Little China (Original 2026)",
+      "file": "btilc.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["BTILC_2026_Original_1.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "btmn",
+      "name": "Batman (Data East 1991)",
+      "file": "btmn.ledfx.json",
+      "version": "1",
+      "roms": ["btmn"],
+      "tables": ["Batman (1991)", "Batman (Data East 1991) VPW v1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "bttf",
+      "name": "Back to the Future (Data East 1990)",
+      "file": "bttf.ledfx.json",
+      "version": "1",
+      "roms": ["bttf"],
+      "tables": ["Back to the Future (Data East 1990)", "Back To The Future (Data East 1990)_Bigus(MOD)1.1", "Back To The Future 1.4 PF Mod"],
+      "vps_ids": []
+    },
+    {
+      "id": "bubba",
+      "name": "Bubba the Redneck Werewolf (2017)",
+      "file": "bubba.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Bubba the Redneck Werewolf (2017)"],
+      "vps_ids": []
+    },
+    {
+      "id": "cactuscanyon",
+      "name": "Cactus Canyon",
+      "file": "cactuscanyon.ledfx.json",
+      "version": "1",
+      "roms": ["cc"],
+      "tables": ["659655879_CactusCanyon(Bally1998)VPW1.0.2", "CactusCanyon(Bally1998)VPW1.0.2", "Cactus Canyon (Bally 1998) TTNZ v2.0", "Cactus Canyon Continued _TTNZ  v2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "cactusjacks",
+      "name": "Cactus Jack's (Gottlieb 1991)",
+      "file": "cactusjacks.ledfx.json",
+      "version": "1",
+      "roms": ["cactjack"],
+      "tables": ["Cactus Jacks (Gottlieb 1991)"],
+      "vps_ids": []
+    },
+    {
+      "id": "catacomb",
+      "name": "Catacomb (Stern 1981)",
+      "file": "catacomb.ledfx.json",
+      "version": "1",
+      "roms": ["catacomb"],
+      "tables": ["Catacomb (Stern 1981)"],
+      "vps_ids": []
+    },
+    {
+      "id": "centaur",
+      "name": "Centaur (Bally 1981)",
+      "file": "centaur.ledfx.json",
+      "version": "1",
+      "roms": ["centaur"],
+      "tables": ["Centaur (Bally 1981)"],
+      "vps_ids": []
+    },
+    {
+      "id": "centigrade37",
+      "name": "Centigrade 37 (Gottlieb 1977)",
+      "file": "centigrade37.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Centigrade 37 (Gottlieb 1977)"],
+      "vps_ids": []
+    },
+    {
+      "id": "cftbl",
+      "name": "Creature from the Black Lagoon (Bally 1992)",
+      "file": "cftbl.ledfx.json",
+      "version": "1",
+      "roms": ["cftbl"],
+      "tables": ["Creature from the Black Lagoon (Midway 1992 )"],
+      "vps_ids": []
+    },
+    {
+      "id": "championsleague",
+      "name": "Champions League (2020 / 2021)",
+      "file": "championsleague.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Champions League 2020", "Champions League 2021"],
+      "vps_ids": []
+    },
+    {
+      "id": "checkpoint",
+      "name": "Checkpoint (Data East 1991)",
+      "file": "checkpoint.ledfx.json",
+      "version": "1",
+      "roms": ["ckpt"],
+      "tables": ["Checkpoint (Data East 1991) agentEight6 MOD v1.2.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "cheechchong",
+      "name": "Cheech & Chong: Road-Trip'pin",
+      "file": "cheechchong.ledfx.json",
+      "version": "1",
+      "roms": ["che_cho"],
+      "tables": ["Cheech & Chong - Road-Trip'pin"],
+      "vps_ids": []
+    },
+    {
+      "id": "class1812",
+      "name": "Class of 1812 (Gottlieb 1991)",
+      "file": "class1812.ledfx.json",
+      "version": "1",
+      "roms": ["clas1812"],
+      "tables": ["Class of 1812 (Gottlieb 1991)"],
+      "vps_ids": []
+    },
+    {
+      "id": "clue",
+      "name": "Clue (Original)",
+      "file": "clue.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Clue (Original)1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "comet",
+      "name": "Comet (Williams 1985)",
+      "file": "comet.ledfx.json",
+      "version": "1",
+      "roms": ["comet"],
+      "tables": ["Comet (Williams 1985) balutito MOD", "Comet (Williams 1985) v1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "congo",
+      "name": "Congo (Williams 1995)",
+      "file": "congo.ledfx.json",
+      "version": "1",
+      "roms": ["congo"],
+      "tables": ["Congo (Williams 1995)", "Congo (Williams 1995)_VPW_V1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "crystalpalace",
+      "name": "Crystal Palace Hotel (Original 2026)",
+      "file": "crystalpalace.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Crystal Palace Hotel (Original 2026) V1.2", "Crystal Palace Hotel (Original 2026)", "Crystal Palace Hotel"],
+      "vps_ids": []
+    },
+    {
+      "id": "csi",
+      "name": "CSI (Stern 2008)",
+      "file": "csi.ledfx.json",
+      "version": "1",
+      "roms": ["csi"],
+      "tables": ["CSI (Stern 2008)_VPX_1.00"],
+      "vps_ids": []
+    },
+    {
+      "id": "cuphead",
+      "name": "Cuphead (Orig 2019)",
+      "file": "cuphead.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Cuphead (Orig 2019)"],
+      "vps_ids": []
+    },
+    {
+      "id": "cybernaut",
+      "name": "Cybernaut (Bally 1985)",
+      "file": "cybernaut.ledfx.json",
+      "version": "1",
+      "roms": ["cybrnaut"],
+      "tables": ["Cybernaut"],
+      "vps_ids": []
+    },
+    {
+      "id": "cyclone",
+      "name": "Cyclone (Williams 1988)",
+      "file": "cyclone.ledfx.json",
+      "version": "1",
+      "roms": ["cycln"],
+      "tables": ["Cyclone (Williams 1988) v1.5"],
+      "vps_ids": []
+    },
+    {
+      "id": "darkprincess",
+      "name": "Dark Princess",
+      "file": "darkprincess.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["DarkPrincess"],
+      "vps_ids": []
+    },
+    {
+      "id": "deadpool",
+      "name": "Deadpool (Stern 2018)",
+      "file": "deadpool.ledfx.json",
+      "version": "1",
+      "roms": ["jpsdeadpool", "deadpool"],
+      "tables": ["JP's Deadpool v610 (PAD)", "Deadpool (Stern 2018)"],
+      "vps_ids": []
+    },
+    {
+      "id": "defender",
+      "name": "Defender (Williams 1982)",
+      "file": "defender.ledfx.json",
+      "version": "1",
+      "roms": ["dfndr"],
+      "tables": ["Defender (Williams 1982) VPW v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "demolitionman",
+      "name": "Demolition Man (Williams 1994)",
+      "file": "demolitionman.ledfx.json",
+      "version": "1",
+      "roms": ["dm"],
+      "tables": ["Demolition Man(Williams)(1994)"],
+      "vps_ids": []
+    },
+    {
+      "id": "depechemode",
+      "name": "Depeche Mode Pinball",
+      "file": "depechemode.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Depeche Mode Pinball"],
+      "vps_ids": []
+    },
+    {
+      "id": "diablo",
+      "name": "Diablo Pinball",
+      "file": "diablo.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Diablo Pinball v1.0.3-DOF", "Diablo Pinball v4"],
+      "vps_ids": []
+    },
+    {
+      "id": "diner",
+      "name": "Diner (Williams 1990)",
+      "file": "diner.ledfx.json",
+      "version": "1",
+      "roms": ["diner"],
+      "tables": ["Diner (Williams 1990) VPW Mod 1.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "dirtyharry",
+      "name": "Dirty Harry (Williams 1995)",
+      "file": "dirtyharry.ledfx.json",
+      "version": "1",
+      "roms": ["dh"],
+      "tables": ["Dirty Harry 2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "dnd",
+      "name": "Dungeons & Dragons (Bally 1987)",
+      "file": "dnd.ledfx.json",
+      "version": "1",
+      "roms": ["dungdrag"],
+      "tables": ["Dungeons&Dragons (Bally 1987) v1.2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "doctorwho",
+      "name": "Doctor Who (Bally 1992)",
+      "file": "doctorwho.ledfx.json",
+      "version": "1",
+      "roms": ["dw"],
+      "tables": ["Doctor Who (Bally 1992) v2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "dragonballz",
+      "name": "Dragon Ball Z",
+      "file": "dragonballz.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Dragon Ball Z"],
+      "vps_ids": []
+    },
+    {
+      "id": "drdude",
+      "name": "Dr. Dude (Midway 1990)",
+      "file": "drdude.ledfx.json",
+      "version": "1",
+      "roms": ["dd"],
+      "tables": ["Dr Dude(Midway 1990)"],
+      "vps_ids": []
+    },
+    {
+      "id": "earthshaker",
+      "name": "Earthshaker (Williams 1989)",
+      "file": "earthshaker.ledfx.json",
+      "version": "1",
+      "roms": ["esha"],
+      "tables": ["Earthshaker (Williams 1989)"],
+      "vps_ids": []
+    },
+    {
+      "id": "eballdlx",
+      "name": "Eight Ball Deluxe (Bally 1980)",
+      "file": "eballdlx.ledfx.json",
+      "version": "1",
+      "roms": ["eballdlx"],
+      "tables": ["Eight Ball Deluxe (Bally 1980)", "Eight Ball Deluxe (Bally 1981) 1.1c"],
+      "vps_ids": []
+    },
+    {
+      "id": "efny",
+      "name": "Escape from New York (EFNY)",
+      "file": "efny.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["EFNY"],
+      "vps_ids": []
+    },
+    {
+      "id": "eightball77",
+      "name": "Eight Ball (Bally 1977)",
+      "file": "eightball77.ledfx.json",
+      "version": "1",
+      "roms": ["eightbll"],
+      "tables": ["Eight Ball (Bally 1977)", "Eight Ball (Bally 1977) roccodimarco 1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "eldorado",
+      "name": "El Dorado City of Gold (Gottlieb 1984)",
+      "file": "eldorado.ledfx.json",
+      "version": "1",
+      "roms": ["eldorado"],
+      "tables": ["El Dorado City of Gold (Gottlieb 1984)1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "elvira",
+      "name": "Elvira and the Party Monsters (Bally 1989)",
+      "file": "elvira.ledfx.json",
+      "version": "1",
+      "roms": ["eatpm"],
+      "tables": ["Elvira and the Party Monsters (Bally 1989)", "Elvira limited edition"],
+      "vps_ids": []
+    },
+    {
+      "id": "elvis",
+      "name": "Elvis (Stern 2004)",
+      "file": "elvis.ledfx.json",
+      "version": "1",
+      "roms": ["elvis"],
+      "tables": ["Elvis (Stern 2004) v3.0.2", "Elvis_MOD_2.0", "elvis_mod_1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "embryon",
+      "name": "Embryon (Bally 1980)",
+      "file": "embryon.ledfx.json",
+      "version": "1",
+      "roms": ["embryon"],
+      "tables": ["Embryon(Bally 1980)VPXv1.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "esb-hankin",
+      "name": "The Empire Strikes Back (Hankin 1980)",
+      "file": "esb-hankin.ledfx.json",
+      "version": "1",
+      "roms": ["empsback"],
+      "tables": ["Star Wars Empire Strikes Back, The (Hankin 1980) MOD v2.3", "Star Wars Empire Strikes Back, The (Hankin 1980) MOD v2.4.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "evildead2",
+      "name": "Evil Dead 2 (2022)",
+      "file": "evildead2.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Evil Ded2  2022 verA ", "Evil Ded2  2022 verA", "Evil Ded2  2022 verB"],
+      "vps_ids": []
+    },
+    {
+      "id": "f14tomcat",
+      "name": "F-14 Tomcat (Williams 1987)",
+      "file": "f14tomcat.ledfx.json",
+      "version": "1",
+      "roms": ["f14"],
+      "tables": ["F-14 Tomcat (Williams 1987) 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "familyguy",
+      "name": "Family Guy (Stern 2007)",
+      "file": "familyguy.ledfx.json",
+      "version": "1",
+      "roms": ["fg"],
+      "tables": ["Family Guy"],
+      "vps_ids": []
+    },
+    {
+      "id": "fathom",
+      "name": "Fathom (Bally 1981)",
+      "file": "fathom.ledfx.json",
+      "version": "1",
+      "roms": ["fathom"],
+      "tables": ["Fathom (Bally 1981) 1.1a", "Fathom (Bally 1981) 1.1b", "Fathom (Bally 1981)_LED_Mod_1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "fifthelement",
+      "name": "The Fifth Element (original)",
+      "file": "fifthelement.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["The Fifth Element 1.2", "The Fifth Element"],
+      "vps_ids": []
+    },
+    {
+      "id": "fire",
+      "name": "Fire! (Williams 1987)",
+      "file": "fire.ledfx.json",
+      "version": "1",
+      "roms": ["fire"],
+      "tables": ["Fire! (Williams 1987) 2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "firepower",
+      "name": "Firepower (Williams 1980)",
+      "file": "firepower.ledfx.json",
+      "version": "1",
+      "roms": ["frpwr"],
+      "tables": ["FirepowerV1.0.3", "FirePower(Vs A.I.)V3.3.4", "FirePower(Vs A.I.)V3.5.3", "Firepower (Williams 1980) Drop Target Mod"],
+      "vps_ids": []
+    },
+    {
+      "id": "firepower2",
+      "name": "FirePower II (Williams 1983)",
+      "file": "firepower2.ledfx.json",
+      "version": "1",
+      "roms": ["fpwr2"],
+      "tables": ["FirePower II (Williams 1983) 1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "flash",
+      "name": "Flash (Williams 1979)",
+      "file": "flash.ledfx.json",
+      "version": "1",
+      "roms": ["flash"],
+      "tables": ["Flash (Williams 1979)", "Flash (Williams 1979) 1.3.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "flashgordon",
+      "name": "Flash Gordon (Bally 1981)",
+      "file": "flashgordon.ledfx.json",
+      "version": "1",
+      "roms": ["flashgdn", "flashgdv", "flashgdf", "flashgda"],
+      "tables": ["Flash Gordon (Bally 1981) 1.0", "Flash Gordon (Bally 1980) Sound Mod v1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "flintstones",
+      "name": "The Flintstones (Williams 1994)",
+      "file": "flintstones.ledfx.json",
+      "version": "1",
+      "roms": ["fs"],
+      "tables": ["The Flintstones (Williams 1994) v1.0", "The Flintstones (Williams 1994) v1.25.5", "The Flintstones (Williams 1994) v1.25.6(Mod)"],
+      "vps_ids": []
+    },
+    {
+      "id": "foofighters",
+      "name": "Foo Fighters LE (Stern 2023)",
+      "file": "foofighters.ledfx.json",
+      "version": "1",
+      "roms": ["JPsfoofighters", "foo_fighters"],
+      "tables": ["JP's Foo Fighters (PAD) - v1.1 VR S2V", "Foo Fighters LE (Stern 2023)"],
+      "vps_ids": []
+    },
+    {
+      "id": "frankenstein",
+      "name": "Mary Shelley's Frankenstein (Sega 1995)",
+      "file": "frankenstein.ledfx.json",
+      "version": "1",
+      "roms": ["frankst"],
+      "tables": ["Mary Shelley's Frankenstein (Sega 1995) v1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "freddy",
+      "name": "Freddy: A Nightmare on Elm Street (Gottlieb 1994)",
+      "file": "freddy.ledfx.json",
+      "version": "1",
+      "roms": ["freddy"],
+      "tables": ["Freddy A Nightmare On Elm Street (Gottlieb 1994) Siggis Mod 1.1", "Freddy A Nightmare on Elm Street (Gottlieb 1994) Jpj 1.1b"],
+      "vps_ids": []
+    },
+    {
+      "id": "frontier",
+      "name": "Frontier (Bally 1980)",
+      "file": "frontier.ledfx.json",
+      "version": "1",
+      "roms": ["frontier"],
+      "tables": ["Frontier (Bally 1980)"],
+      "vps_ids": []
+    },
+    {
+      "id": "funhouse",
+      "name": "Funhouse (Williams 1990)",
+      "file": "funhouse.ledfx.json",
+      "version": "1",
+      "roms": ["fh"],
+      "tables": ["Funhouse (Williams 1990)"],
+      "vps_ids": []
+    },
+    {
+      "id": "galaxy",
+      "name": "Galaxy (Stern 1980)",
+      "file": "galaxy.ledfx.json",
+      "version": "1",
+      "roms": ["galaxy"],
+      "tables": ["Galaxy (Stern 1980)"],
+      "vps_ids": []
+    },
+    {
+      "id": "gameofthrones",
+      "name": "Game of Thrones LE (Stern 2015)",
+      "file": "gameofthrones.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Game of Thrones LE (Stern 2015) VPW v1.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "genesis",
+      "name": "Genesis (Gottlieb 1986)",
+      "file": "genesis.ledfx.json",
+      "version": "1",
+      "roms": ["genesis"],
+      "tables": ["Genesis (Gottlieb1986) VPW v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "getaway",
+      "name": "The Getaway: High Speed II (Williams 1992)",
+      "file": "getaway.ledfx.json",
+      "version": "1",
+      "roms": ["gw"],
+      "tables": ["Getaway, The - High Speed II v1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "ghostbusters",
+      "name": "Ghostbusters (Stern 2016)",
+      "file": "ghostbusters.ledfx.json",
+      "version": "1",
+      "roms": ["gbust", "spagb"],
+      "tables": ["Ghostbusters LE 1.2", "Ghostbusters LE (Stern 2016) 1.3 (CakeLancelot MOD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "gilligan",
+      "name": "Gilligan's Island (Midway 1991)",
+      "file": "gilligan.ledfx.json",
+      "version": "1",
+      "roms": ["gi"],
+      "tables": ["Gilligans Island (Midway 1991)"],
+      "vps_ids": []
+    },
+    {
+      "id": "gladiators",
+      "name": "Gladiators (Premier 1993)",
+      "file": "gladiators.ledfx.json",
+      "version": "1",
+      "roms": ["gladiatr"],
+      "tables": ["Gladiators (Premier 1993) v1.1.1", "Gladiators (Gottlieb 1993)", "Gladiators (Premier 1993)", "Gladiators (Gottlieb 1993) Kiwi 1.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "gnr",
+      "name": "Guns N' Roses (Data East 1994)",
+      "file": "gnr.ledfx.json",
+      "version": "1",
+      "roms": ["gnr"],
+      "tables": ["Guns N Roses (Data East 1994)(4K MOD) 2.0", "Guns N Roses (Data East 1994)_Bigus(MOD)1.0", "Guns-and-Roses-Data-East-1994-Team-PP-180-Final-1.08 - MOD v1.6.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "godzilla-sega",
+      "name": "Godzilla (Sega 1998)",
+      "file": "godzilla-sega.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Godzilla (Sega 1998) MOD", "Godzilla (Sega-Stern mash-up) v3.0", "Godzilla (Sega 1998)"],
+      "vps_ids": []
+    },
+    {
+      "id": "goldeneye",
+      "name": "007 Goldeneye",
+      "file": "goldeneye.ledfx.json",
+      "version": "1",
+      "roms": ["gldneye"],
+      "tables": ["007 Goldeneye (Sega 1996) 1.3 JPJ - TeamPP", "Goldeneye (Sega 1996) VPW 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "goldorak",
+      "name": "Goldorak (Original)",
+      "file": "goldorak.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Goldorak_1.00", "Goldorak"],
+      "vps_ids": []
+    },
+    {
+      "id": "goonies-fp",
+      "name": "The Goonies (VPX 1.03, Future Pinball conversion)",
+      "file": "goonies-fp.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["The Goonies_VPX_1.03"],
+      "vps_ids": []
+    },
+    {
+      "id": "goonies-vpw",
+      "name": "The Goonies Never Say Die Pinball (VPW 2021)",
+      "file": "goonies-vpw.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["The Goonies Never Say Die Pinball (VPW 2021)v1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "gorgar",
+      "name": "Gorgar (Williams 1979)",
+      "file": "gorgar.ledfx.json",
+      "version": "1",
+      "roms": ["grgar"],
+      "tables": ["Gorgar", "Gorgar (Williams 1979)", "Gorgar (Williams 1979)_1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "gotg",
+      "name": "Guardians of the Galaxy (Stern 2017)",
+      "file": "gotg.ledfx.json",
+      "version": "1",
+      "roms": ["gotg_2020"],
+      "tables": ["GOTG_2.0.0", "Guardians of the Galaxy", "GOTG_2.1.1 (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "grandlizard",
+      "name": "Grand Lizard (Williams 1986)",
+      "file": "grandlizard.ledfx.json",
+      "version": "1",
+      "roms": ["grand_l"],
+      "tables": ["GrandLizardV1.5"],
+      "vps_ids": []
+    },
+    {
+      "id": "granny",
+      "name": "Granny and the Gators (Bally 1984)",
+      "file": "granny.ledfx.json",
+      "version": "1",
+      "roms": ["granny"],
+      "tables": ["Granny and the Gators (Bally 1984) 1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "harley-sega",
+      "name": "Harley-Davidson (Sega 1999)",
+      "file": "harley-sega.ledfx.json",
+      "version": "1",
+      "roms": ["harl"],
+      "tables": [],
+      "vps_ids": []
+    },
+    {
+      "id": "harleydavidson91",
+      "name": "Harley-Davidson (Bally 1991)",
+      "file": "harleydavidson91.ledfx.json",
+      "version": "1",
+      "roms": ["hd"],
+      "tables": ["Harley Davidson (Bally 1991) mod"],
+      "vps_ids": []
+    },
+    {
+      "id": "harleyquinn",
+      "name": "Harley Quinn (HauntFreaks 2017)",
+      "file": "harleyquinn.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["harley quinn (HauntFreaks 2017)"],
+      "vps_ids": []
+    },
+    {
+      "id": "hateful8",
+      "name": "The Hateful Eight (Balutito)",
+      "file": "hateful8.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["hateful"],
+      "vps_ids": []
+    },
+    {
+      "id": "hauntedhouse",
+      "name": "Haunted House (Gottlieb 1982)",
+      "file": "hauntedhouse.ledfx.json",
+      "version": "1",
+      "roms": ["hh"],
+      "tables": ["Haunted House (Gottlieb 1982) 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "heavymetal",
+      "name": "Heavy Metal (Rowamet 1981, Remastered)",
+      "file": "heavymetal.ledfx.json",
+      "version": "1",
+      "roms": ["heavymtl"],
+      "tables": ["Heavy Metal Remastered (MLager8 2026)"],
+      "vps_ids": []
+    },
+    {
+      "id": "highrollercasino",
+      "name": "High Roller Casino (Stern 2001)",
+      "file": "highrollercasino.ledfx.json",
+      "version": "1",
+      "roms": ["hirolcas", "hirolcat", "hirol"],
+      "tables": ["High Roller Casino (Stern 2001)"],
+      "vps_ids": []
+    },
+    {
+      "id": "highspeed",
+      "name": "High Speed (Williams 1986)",
+      "file": "highspeed.ledfx.json",
+      "version": "1",
+      "roms": ["hs"],
+      "tables": ["High_Speed_(Williams 1986)_mod_1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "hook",
+      "name": "Hook (Data East 1992)",
+      "file": "hook.ledfx.json",
+      "version": "1",
+      "roms": ["hook"],
+      "tables": ["Hook (Data East 1992)_VPWmod_v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "hotshots",
+      "name": "Hot Shots (Gottlieb 1989)",
+      "file": "hotshots.ledfx.json",
+      "version": "1",
+      "roms": ["hotshots"],
+      "tables": ["Hot Shots (Gottlieb 1989)"],
+      "vps_ids": []
+    },
+    {
+      "id": "hpgof",
+      "name": "Harry Potter and the Goblet of Fire (original)",
+      "file": "hpgof.ledfx.json",
+      "version": "1",
+      "roms": ["hpgof"],
+      "tables": ["hpgf-052-DOF"],
+      "vps_ids": []
+    },
+    {
+      "id": "icefever",
+      "name": "Ice Fever (Gottlieb 1985)",
+      "file": "icefever.ledfx.json",
+      "version": "1",
+      "roms": ["icefever"],
+      "tables": ["Ice Fever (Gottlieb 1985) VPW 1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "id4",
+      "name": "Independence Day (Sega 1996)",
+      "file": "id4.ledfx.json",
+      "version": "1",
+      "roms": ["id4"],
+      "tables": ["Independence Day (SEGA 1996) 1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "ij2008",
+      "name": "Indiana Jones (Stern 2008)",
+      "file": "ij2008.ledfx.json",
+      "version": "1",
+      "roms": ["ij4"],
+      "tables": ["Indiana Jones (2008)"],
+      "vps_ids": []
+    },
+    {
+      "id": "ijpa",
+      "name": "Indiana Jones: The Pinball Adventure (Williams 1993)",
+      "file": "ijpa.ledfx.json",
+      "version": "1",
+      "roms": ["ij_l", "ij_lg"],
+      "tables": ["IJ Pinball Adventure", "Indiana Jones The Pinball Adventure (Williams 1993) VPWmod v1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "indy500",
+      "name": "Indianapolis 500 (Bally 1995)",
+      "file": "indy500.ledfx.json",
+      "version": "1",
+      "roms": ["i500"],
+      "tables": ["Indianapolis_500_VPX_1.0_RTM"],
+      "vps_ids": []
+    },
+    {
+      "id": "ironmaiden-lotb-tribute",
+      "name": "Iron Maiden Legacy of the Beast PRO Tribute",
+      "file": "ironmaiden-lotb-tribute.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["IronMaiden Legacy of the Beast PRO Tribute 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "ironmaiden-vpw",
+      "name": "Iron Maiden (VPW Original 2022)",
+      "file": "ironmaiden-vpw.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Iron Maiden (Original 2022) VPW 1.0.12", "Iron Maiden (Original 2022) VPW 1.0.12 (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "ironman",
+      "name": "Iron Man (Stern 2010)",
+      "file": "ironman.ledfx.json",
+      "version": "1",
+      "roms": ["im"],
+      "tables": ["Iron Man (Stern 2010)_Bigus(MOD)1.0", "Iron Man Vault Edition (Stern 2010) VPW v1.0", "Ironman (Stern 2010) Siggis MOD 1.0.1", "JP's IronMan_1.2.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "jackbot",
+      "name": "Jack*Bot (Williams 1995)",
+      "file": "jackbot.ledfx.json",
+      "version": "1",
+      "roms": ["jb"],
+      "tables": ["Jack-Bot (Williams 1995)"],
+      "vps_ids": []
+    },
+    {
+      "id": "jaws",
+      "name": "Jaws (Rom's Future Pinball original, VPX 1.0c)",
+      "file": "jaws.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Jaws_1_0c"],
+      "vps_ids": []
+    },
+    {
+      "id": "jaws50",
+      "name": "Jaws 50th Anniversary (Stern 2024, SPIKE 2 VPX)",
+      "file": "jaws50.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Jaws 50th Anniversary Marty Burger r2z2 LW (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "jm",
+      "name": "Johnny Mnemonic",
+      "file": "jm.ledfx.json",
+      "version": "1",
+      "roms": ["jm"],
+      "tables": ["423029492_JohnnyMnemonic(Williams1995)4kSG1bsoNModV1.1", "JohnnyMnemonic(Williams1995)4kSG1bsoNModV1.1", "Johnny_Mnemonic_1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "jokerpoker-em",
+      "name": "Joker Poker EM (Gottlieb 1978)",
+      "file": "jokerpoker-em.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Joker Poker EM (Gottlieb 1978)"],
+      "vps_ids": []
+    },
+    {
+      "id": "jokerpoker",
+      "name": "Joker Poker (Gottlieb 1978)",
+      "file": "jokerpoker.ledfx.json",
+      "version": "1",
+      "roms": ["jokrpokr"],
+      "tables": ["Joker Poker (Gottlieb 1978) 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "jp-pokemon",
+      "name": "JP's Pokemon Pinball",
+      "file": "jp-pokemon.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["JP's Pokemon Pinball v4", "JP's Pokemon Pinball 2.1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "jp-slimer",
+      "name": "JP's Ghostbusters Slimer",
+      "file": "jp-slimer.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["JP's Ghostbusters Slimer 2.1.0", "Ghostbusters (Marcade MOD) 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "jpfriday13",
+      "name": "JP's Friday the 13th",
+      "file": "jpfriday13.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["JP's Friday the 13th v4"],
+      "vps_ids": []
+    },
+    {
+      "id": "judgedredd",
+      "name": "Judge Dredd (Bally 1993)",
+      "file": "judgedredd.ledfx.json",
+      "version": "1",
+      "roms": ["jd"],
+      "tables": ["Judge Dredd (Bally 1993) VPW v1.1", "Judge Dredd(Bally 1993)_Bigus(MOD)1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "junglelord",
+      "name": "Jungle Lord (Williams 1981)",
+      "file": "junglelord.ledfx.json",
+      "version": "1",
+      "roms": ["jngld"],
+      "tables": ["Jungle Lord (Williams 1981)"],
+      "vps_ids": []
+    },
+    {
+      "id": "junkyardcats",
+      "name": "Junkyard Cats (Bailey 2012)",
+      "file": "junkyardcats.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Junkyard Cats_1.07"],
+      "vps_ids": []
+    },
+    {
+      "id": "jurassicpark-de",
+      "name": "Jurassic Park (Data East 1993)",
+      "file": "jurassicpark-de.ledfx.json",
+      "version": "1",
+      "roms": ["jupk"],
+      "tables": ["Jurassic Park (Data East 1993)", "Jurassic Park Siggis Mod 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "jurassicpark-le",
+      "name": "Jurassic Park LE (Stern 2019, JPSalas and Marty recreation)",
+      "file": "jurassicpark-le.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Jurassic_Park_LE_2022_nFozzy_Fleep_Roth_VR_v1.1_RC"],
+      "vps_ids": []
+    },
+    {
+      "id": "kingkong-de",
+      "name": "King Kong (Data East 1990)",
+      "file": "kingkong-de.ledfx.json",
+      "version": "1",
+      "roms": ["kiko"],
+      "tables": ["King Kong (Data East 1990)1.03"],
+      "vps_ids": []
+    },
+    {
+      "id": "kingpin",
+      "name": "Kingpin",
+      "file": "kingpin.ledfx.json",
+      "version": "1",
+      "roms": ["kpv"],
+      "tables": ["Kingpin (Capcom 1996)_Bigus(MOD)1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "kingsandqueens",
+      "name": "Kings and Queens",
+      "file": "kingsandqueens.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Kings and Queens (Gottlieb 1965)", "Kings & Queens (Gottlieb 1965) Loserman76 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "kingtut",
+      "name": "King Tut",
+      "file": "kingtut.ledfx.json",
+      "version": "1",
+      "roms": ["kingt"],
+      "tables": ["King Tut (Williams 1979)"],
+      "vps_ids": []
+    },
+    {
+      "id": "kiss-original",
+      "name": "KISS (Original 2016, Balutito mod)",
+      "file": "kiss-original.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["KISS Balutito MOD"],
+      "vps_ids": []
+    },
+    {
+      "id": "krull",
+      "name": "Krull (Gottlieb 1983)",
+      "file": "krull.ledfx.json",
+      "version": "1",
+      "roms": ["krull"],
+      "tables": ["Krull (Gottlieb 1983)"],
+      "vps_ids": []
+    },
+    {
+      "id": "ladyluck",
+      "name": "Lady Luck (Bally 1986)",
+      "file": "ladyluck.ledfx.json",
+      "version": "1",
+      "roms": ["ladyluck"],
+      "tables": ["Lady Luck (Bally 1986) 1.1", "Lady Luck (Bally 1986)"],
+      "vps_ids": []
+    },
+    {
+      "id": "lastactionhero",
+      "name": "Last Action Hero (Data East 1993)",
+      "file": "lastactionhero.ledfx.json",
+      "version": "1",
+      "roms": ["lah"],
+      "tables": ["Last Action Hero Balutito Mod"],
+      "vps_ids": []
+    },
+    {
+      "id": "laststarfighter",
+      "name": "The Last Starfighter (Taito 1983)",
+      "file": "laststarfighter.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Last Starfighter, The (Taito, 1983) v1.01"],
+      "vps_ids": []
+    },
+    {
+      "id": "ledzeppelin",
+      "name": "Led Zeppelin",
+      "file": "ledzeppelin.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Led Zeppelin Pinball 2.5"],
+      "vps_ids": []
+    },
+    {
+      "id": "leprechaunking",
+      "name": "The Leprechaun King (Scottywic)",
+      "file": "leprechaunking.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["tlk-0.35"],
+      "vps_ids": []
+    },
+    {
+      "id": "lethalweapon3",
+      "name": "Lethal Weapon 3",
+      "file": "lethalweapon3.ledfx.json",
+      "version": "1",
+      "roms": ["lw3"],
+      "tables": ["Lethal Weapon 3 (Data East 1992)_VPWmod_v1.2", "Lethal Weapon 3_VPX_1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "locomotion",
+      "name": "Locomotion",
+      "file": "locomotion.ledfx.json",
+      "version": "1",
+      "roms": ["locomotn"],
+      "tables": ["Locomotion (Zaccaria 1981)"],
+      "vps_ids": []
+    },
+    {
+      "id": "lol",
+      "name": "League of Legends Pinball (Original 2026)",
+      "file": "lol.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["League of Legends Pinball RSI 2026"],
+      "vps_ids": []
+    },
+    {
+      "id": "lostinspace",
+      "name": "Lost in Space (Sega 1998)",
+      "file": "lostinspace.ledfx.json",
+      "version": "1",
+      "roms": ["lostspc"],
+      "tables": ["Lost in Space (Sega 1998)_Bigus(MOD)1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "lotr",
+      "name": "The Lord of the Rings (Stern 2003)",
+      "file": "lotr.ledfx.json",
+      "version": "1",
+      "roms": ["lotr"],
+      "tables": ["The Lord Of The Rings (Stern 2003)", "Lord Of The Rings (Stern - 2003) Siggi's Mod 1.2", "Lord Of The Rings (Stern 2003)_Bigus(MOD)1.1", "Lord of the Rings (Stern 2003)_VPW_v1.2_10.6", "JP's Lord of the Rings v2.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "madmax",
+      "name": "Mad Max: Fury Road",
+      "file": "madmax.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["MAdMax_DOF_1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "madscientist",
+      "name": "Mad Scientist",
+      "file": "madscientist.ledfx.json",
+      "version": "1",
+      "roms": ["madscientist"],
+      "tables": ["Mad Scientist 1_0"],
+      "vps_ids": []
+    },
+    {
+      "id": "magiccity",
+      "name": "Magic City (Williams 1967)",
+      "file": "magiccity.ledfx.json",
+      "version": "1",
+      "roms": ["MagicCity_1967"],
+      "tables": ["Magic City (Williams 1967)"],
+      "vps_ids": []
+    },
+    {
+      "id": "magodeoz",
+      "name": "Mago de Oz",
+      "file": "magodeoz.ledfx.json",
+      "version": "1",
+      "roms": ["magodeoz"],
+      "tables": ["Mago de Oz - the pinball 1.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "mandalorian-pup",
+      "name": "Mandalorian (PuP version, Cybernaut mod)",
+      "file": "mandalorian-pup.ledfx.json",
+      "version": "1",
+      "roms": ["cybrnautmando"],
+      "tables": ["Mandalorian (Pup Ver)"],
+      "vps_ids": []
+    },
+    {
+      "id": "mandalorian",
+      "name": "The Mandalorian (JPSalas & Marty)",
+      "file": "mandalorian.ledfx.json",
+      "version": "1",
+      "roms": ["mandalorian"],
+      "tables": ["The Mandalorian", "The Mandalorian (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "matahari",
+      "name": "Mata Hari (Bally 1977)",
+      "file": "matahari.ledfx.json",
+      "version": "1",
+      "roms": ["matahari"],
+      "tables": ["Mata Hari (1977)"],
+      "vps_ids": []
+    },
+    {
+      "id": "matrix",
+      "name": "The Matrix (VP_Cooks)",
+      "file": "matrix.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["VP_Cooks- The Matrix"],
+      "vps_ids": []
+    },
+    {
+      "id": "maverick",
+      "name": "Maverick (Data East 1994)",
+      "file": "maverick.ledfx.json",
+      "version": "1",
+      "roms": ["mav"],
+      "tables": ["Maverick (Data East 1994) VPW v1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "medusa",
+      "name": "Medusa (Bally 1981)",
+      "file": "medusa.ledfx.json",
+      "version": "1",
+      "roms": ["medusa"],
+      "tables": ["Medusa v1.0.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "metallica",
+      "name": "Metallica (Stern 2013)",
+      "file": "metallica.ledfx.json",
+      "version": "1",
+      "roms": ["mtl"],
+      "tables": ["Metallica (2013)", "Metallica Premium Monsters (Stern 2013) VPW v1.1", "Metallica Premium Monsters (Stern 2013)", "Metallica Premium Monsters (Stern 2013)_VPW_v1.0.6", "Metallica Premium Monsters (Stern 2013) VPW 2.0.2 (PAD)", "Metallica Premium Monsters (Stern 2013) VPW 2.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "metalslug",
+      "name": "Metal Slug",
+      "file": "metalslug.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Metal Slug_1.02"],
+      "vps_ids": []
+    },
+    {
+      "id": "meteor",
+      "name": "Meteor (Stern 1979)",
+      "file": "meteor.ledfx.json",
+      "version": "1",
+      "roms": ["meteor", "meteorb"],
+      "tables": ["meteor vpx rtm 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "mm",
+      "name": "Medieval Madness (Williams 1997)",
+      "file": "mm.ledfx.json",
+      "version": "1",
+      "roms": ["mm"],
+      "tables": ["Medieval Madness (1997)", "Medieval Madness Reloaded 1.0", "Medieval Madness reloaded Skitso mod", "MedievalMadness_Upgrade(Real_Final)"],
+      "vps_ids": []
+    },
+    {
+      "id": "monopoly",
+      "name": "Monopoly (Stern 2001)",
+      "file": "monopoly.ledfx.json",
+      "version": "1",
+      "roms": ["monopoly"],
+      "tables": ["Monopoly (Stern 2001)"],
+      "vps_ids": []
+    },
+    {
+      "id": "monsterbash",
+      "name": "Monster Bash (Williams 1998)",
+      "file": "monsterbash.ledfx.json",
+      "version": "1",
+      "roms": ["mb"],
+      "tables": ["Monster Bash (Williams 1998) VPWmod v1.0", "Monster Bash X - NZ&TT 1.3", "Monster Bash1_3"],
+      "vps_ids": []
+    },
+    {
+      "id": "motu",
+      "name": "Masters of the Universe",
+      "file": "motu.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Masters of the Universe 1_0b"],
+      "vps_ids": []
+    },
+    {
+      "id": "mousin",
+      "name": "Mousin' Around! (Bally 1989)",
+      "file": "mousin.ledfx.json",
+      "version": "1",
+      "roms": ["mousn"],
+      "tables": ["Mousin' Around! (Bally 1989)"],
+      "vps_ids": []
+    },
+    {
+      "id": "mst3k",
+      "name": "MST3K Pinball Peril (2021)",
+      "file": "mst3k.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["MST3K Pinball Peril (2021)"],
+      "vps_ids": []
+    },
+    {
+      "id": "munsters",
+      "name": "The Munsters (Original 2020)",
+      "file": "munsters.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Munsters (Original 2020) 1.03a", "Munsters (Original 2020) 1.05DOFe", "Munsters (Original 2020) 1.05 (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "mustang",
+      "name": "Mustang (Stern 2014)",
+      "file": "mustang.ledfx.json",
+      "version": "1",
+      "roms": ["mt"],
+      "tables": ["Mustang (Stern 2014)LE_Siggis Mod_1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "mysterycastle",
+      "name": "Mystery Castle (Alvin G 1993)",
+      "file": "mysterycastle.ledfx.json",
+      "version": "1",
+      "roms": ["mystcas", "mystcasa", "mystcast"],
+      "tables": ["Mystery Castle (Alvin G 1993) - v1.1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "nascar",
+      "name": "NASCAR (Stern 2005)",
+      "file": "nascar.ledfx.json",
+      "version": "1",
+      "roms": ["nascar"],
+      "tables": ["Nascar (Stern 2005) 1.01_PMDsurround 1.02"],
+      "vps_ids": []
+    },
+    {
+      "id": "nbafastbreak",
+      "name": "NBA Fastbreak (Bally 1997)",
+      "file": "nbafastbreak.ledfx.json",
+      "version": "1",
+      "roms": ["nbaf"],
+      "tables": ["NBA Fastbreak (Bally 1997)-DarthMarino Mod 1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "ngg",
+      "name": "No Good Gofers (Williams 1997)",
+      "file": "ngg.ledfx.json",
+      "version": "1",
+      "roms": ["ngg"],
+      "tables": ["No Good Gofers - Rawds Edition (Williams 1997) VPW v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "nightmoves",
+      "name": "Night Moves (International Concepts 1989)",
+      "file": "nightmoves.ledfx.json",
+      "version": "1",
+      "roms": ["nmoves"],
+      "tables": ["Night Moves (International Concepts 1989)1.0.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "nineball",
+      "name": "Nine Ball (Stern 1980)",
+      "file": "nineball.ledfx.json",
+      "version": "1",
+      "roms": ["nineball", "ninebafp", "ninebalb"],
+      "tables": ["Nine Ball (Stern 1980)"],
+      "vps_ids": []
+    },
+    {
+      "id": "nofear",
+      "name": "No Fear: Dangerous Sports (Williams 1995)",
+      "file": "nofear.ledfx.json",
+      "version": "1",
+      "roms": ["nf"],
+      "tables": ["No Fear Dangerous Sports (Williams 1995)_1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "olympus",
+      "name": "JP's Wrath of Olympus",
+      "file": "olympus.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["JP's Wrath of Olympus v4"],
+      "vps_ids": []
+    },
+    {
+      "id": "pabst",
+      "name": "The Pabst Can Crusher (Stern 2016)",
+      "file": "pabst.ledfx.json",
+      "version": "1",
+      "roms": ["pabst"],
+      "tables": ["The Pabst Can Crusher (Stern 2016) v1.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "paragon",
+      "name": "Paragon (Bally 1979)",
+      "file": "paragon.ledfx.json",
+      "version": "1",
+      "roms": ["paragon"],
+      "tables": ["Paragon (Bally 1979)"],
+      "vps_ids": []
+    },
+    {
+      "id": "partyanimal",
+      "name": "Party Animal (Bally 1987)",
+      "file": "partyanimal.ledfx.json",
+      "version": "1",
+      "roms": ["prtyanim"],
+      "tables": ["Party Animal (Bally 1987)"],
+      "vps_ids": []
+    },
+    {
+      "id": "phantom",
+      "name": "The Phantom of the Opera (Data East 1990)",
+      "file": "phantom.ledfx.json",
+      "version": "1",
+      "roms": ["poto"],
+      "tables": ["The Phantom Of The Opera (Data East 1990)_Bigus(MOD)1.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "pharaoh-deadrise",
+      "name": "Pharaoh - Dead Rise",
+      "file": "pharaoh-deadrise.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Pharaoh - Dead Rise"],
+      "vps_ids": []
+    },
+    {
+      "id": "pinballmagic",
+      "name": "Pinball Magic (Capcom 1995)",
+      "file": "pinballmagic.ledfx.json",
+      "version": "1",
+      "roms": ["pmv"],
+      "tables": ["Pinball Magic (Capcom 1995) 2.0.8"],
+      "vps_ids": []
+    },
+    {
+      "id": "pinbot",
+      "name": "PinBot (Williams 1986)",
+      "file": "pinbot.ledfx.json",
+      "version": "1",
+      "roms": ["pb"],
+      "tables": ["PinBot (Williams 1986)"],
+      "vps_ids": []
+    },
+    {
+      "id": "pinkfloyd",
+      "name": "Pink Floyd - The Wall (PF079)",
+      "file": "pinkfloyd.ledfx.json",
+      "version": "1",
+      "roms": ["Pink_Floyd"],
+      "tables": ["PF079"],
+      "vps_ids": []
+    },
+    {
+      "id": "pinkpanther",
+      "name": "Pink Panther (Gottlieb 1981)",
+      "file": "pinkpanther.ledfx.json",
+      "version": "1",
+      "roms": ["pnkpnthr"],
+      "tables": ["Pink Panther (Gottlieb 1981)"],
+      "vps_ids": []
+    },
+    {
+      "id": "pizzatime",
+      "name": "Pizza Time (Original)",
+      "file": "pizzatime.ledfx.json",
+      "version": "1",
+      "roms": ["pizzatime"],
+      "tables": ["pizzatime-64", "pizzatime-65"],
+      "vps_ids": []
+    },
+    {
+      "id": "planetapes",
+      "name": "Planet of the Apes",
+      "file": "planetapes.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["PLanet Of The Apes"],
+      "vps_ids": []
+    },
+    {
+      "id": "polarexplorer",
+      "name": "Polar Explorer (Taito 1983)",
+      "file": "polarexplorer.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Polar Explorer (Taito 1983) v4", "Polar Explorer (Taito do Brasil 1983) 32assassin 1.3", "Polar Explorer (Taito do Brasil 1983) JP 1.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "popeye",
+      "name": "Popeye Saves the Earth (Bally 1994)",
+      "file": "popeye.ledfx.json",
+      "version": "1",
+      "roms": ["pop"],
+      "tables": ["Popeye saves the Earth"],
+      "vps_ids": []
+    },
+    {
+      "id": "potc",
+      "name": "Pirates of the Caribbean (Stern 2006)",
+      "file": "potc.ledfx.json",
+      "version": "1",
+      "roms": ["potc"],
+      "tables": ["Pirates of the Caribbean (Stern 2006)", "Pirates of the Caribbean Siggis Mod 1.0", "VP10-Pirates of the Caribbean-1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "primus",
+      "name": "Primus (Stern 2018)",
+      "file": "primus.ledfx.json",
+      "version": "1",
+      "roms": ["primus"],
+      "tables": ["Primus (Stern 2018) 1.4 MW Mod"],
+      "vps_ids": []
+    },
+    {
+      "id": "prospector",
+      "name": "Prospector (Sonic 1977)",
+      "file": "prospector.ledfx.json",
+      "version": "1",
+      "roms": ["Prospector_1977"],
+      "tables": ["Prospector (Sonic 1977)_1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "quicksilver",
+      "name": "Quicksilver (Stern 1980)",
+      "file": "quicksilver.ledfx.json",
+      "version": "1",
+      "roms": ["quicksil"],
+      "tables": ["Quicksilver (Stern 1980) 2.0c", "Quicksilver (Stern 1980)"],
+      "vps_ids": []
+    },
+    {
+      "id": "rab",
+      "name": "The Adventures of Rocky and Bullwinkle and Friends",
+      "file": "rab.ledfx.json",
+      "version": "1",
+      "roms": ["rab"],
+      "tables": ["Adventures of Rocky and Bullwinkle and Friends (Data East 1993)"],
+      "vps_ids": []
+    },
+    {
+      "id": "radical",
+      "name": "Radical! (Bally 1990)",
+      "file": "radical.ledfx.json",
+      "version": "1",
+      "roms": ["radcl"],
+      "tables": ["Radical (Bally 1990) Prototype 1.1.1", "Radical (Bally 1990) Prototype _VPWmod_v1.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "raven",
+      "name": "Raven (Gottlieb 1986)",
+      "file": "raven.ledfx.json",
+      "version": "1",
+      "roms": ["raven"],
+      "tables": ["Raven (Gottlieb 1986)"],
+      "vps_ids": []
+    },
+    {
+      "id": "rct",
+      "name": "RollerCoaster Tycoon (Stern 2002)",
+      "file": "rct.ledfx.json",
+      "version": "1",
+      "roms": ["rctycn"],
+      "tables": ["RollerCoaster Tycoon (Stern 2002)", "Rollercoaster Tycoon (Stern 2002) v3.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "rickmorty",
+      "name": "Rick and Morty (Original)",
+      "file": "rickmorty.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["RickMorty (Original)"],
+      "vps_ids": []
+    },
+    {
+      "id": "ripleys",
+      "name": "Ripley's Believe It or Not! (Stern 2004)",
+      "file": "ripleys.ledfx.json",
+      "version": "1",
+      "roms": ["ripleys", "ripleysf", "ripleysg", "ripleysi", "ripleysl"],
+      "tables": ["Ripley's Believe It or Not (Stern 2004)1.0.3", "Ripley's Believe It or Not (Stern 2004)1.0.3 back"],
+      "vps_ids": []
+    },
+    {
+      "id": "roadkings",
+      "name": "Road Kings (Williams 1986)",
+      "file": "roadkings.ledfx.json",
+      "version": "1",
+      "roms": ["rdkng"],
+      "tables": ["Road Kings (Williams 1986)"],
+      "vps_ids": []
+    },
+    {
+      "id": "roadshow",
+      "name": "Red and Ted's Road Show (Williams 1994)",
+      "file": "roadshow.ledfx.json",
+      "version": "1",
+      "roms": ["rs"],
+      "tables": ["Red and Ted's Road Show (Williams 1994)"],
+      "vps_ids": []
+    },
+    {
+      "id": "robocop",
+      "name": "RoboCop (Data East 1989)",
+      "file": "robocop.ledfx.json",
+      "version": "1",
+      "roms": ["robo"],
+      "tables": ["Robocop(Data East 1989)1.4", "Robocop (Data East 1989)_Bigus(MOD)2.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "rocky",
+      "name": "Rocky (Gottlieb 1982)",
+      "file": "rocky.ledfx.json",
+      "version": "1",
+      "roms": ["rocky"],
+      "tables": ["Rocky (Gottlieb 1982)1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "rollergames",
+      "name": "Rollergames (Williams 1990)",
+      "file": "rollergames.ledfx.json",
+      "version": "1",
+      "roms": ["rollr"],
+      "tables": ["RollerGames (Williams 1990) VPX 1.01a"],
+      "vps_ids": []
+    },
+    {
+      "id": "rotld",
+      "name": "The Return of the Living Dead (TBA 2020)",
+      "file": "rotld.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["The Return Of The Living Dead (TBA 2020)"],
+      "vps_ids": []
+    },
+    {
+      "id": "runninghorse",
+      "name": "Running Horse (Inder 1976)",
+      "file": "runninghorse.ledfx.json",
+      "version": "1",
+      "roms": ["runninghorse"],
+      "tables": ["Running Horse (Inder 1976)"],
+      "vps_ids": []
+    },
+    {
+      "id": "rush",
+      "name": "Rush LE (Stern 2022)",
+      "file": "rush.ledfx.json",
+      "version": "1",
+      "roms": ["rushle", "rush_le"],
+      "tables": ["Rush LE 2.0.2", "Rush LE 2.0.2 (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "safecracker",
+      "name": "Safe Cracker",
+      "file": "safecracker.ledfx.json",
+      "version": "1",
+      "roms": ["sc"],
+      "tables": ["Safe Cracker (Bally 1996) v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "scaredstiff",
+      "name": "Scared Stiff",
+      "file": "scaredstiff.ledfx.json",
+      "version": "1",
+      "roms": ["ss"],
+      "tables": ["Scared Stiff (1996)", "Scared Stiff (Pupdmd) (Bally 1996)", "Scared Stiff (Bally 1996) 1.4.3", "Scared Stiff (Bally 1996) NudeMod"],
+      "vps_ids": []
+    },
+    {
+      "id": "scoobydoo",
+      "name": "Scooby-Doo",
+      "file": "scoobydoo.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Scooby Doo, 2022 v1.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "seawitch",
+      "name": "Seawitch",
+      "file": "seawitch.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Seawitch (Stern 1980)2.0.0", "Seawitch (Stern 1980) 1.2a", "Seawitch (Stern 1980) flash 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "serioussam",
+      "name": "Serious Sam Pinball (JPSalas original)",
+      "file": "serioussam.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Serious Sam Pinball 2.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "shadow",
+      "name": "The Shadow (Bally 1994)",
+      "file": "shadow.ledfx.json",
+      "version": "1",
+      "roms": ["ts"],
+      "tables": ["The Shadow (Bally 1994) VPW Mod v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "shovelknight",
+      "name": "Shovel Knight (Original)",
+      "file": "shovelknight.ledfx.json",
+      "version": "1",
+      "roms": ["shovelknight"],
+      "tables": ["shovelknight-v104"],
+      "vps_ids": []
+    },
+    {
+      "id": "shrek",
+      "name": "Shrek (Stern 2008)",
+      "file": "shrek.ledfx.json",
+      "version": "1",
+      "roms": ["shr"],
+      "tables": ["Shrek (Stern 2008)"],
+      "vps_ids": []
+    },
+    {
+      "id": "silverslugger",
+      "name": "Silver Slugger (Gottlieb 1990)",
+      "file": "silverslugger.ledfx.json",
+      "version": "1",
+      "roms": ["silvslug"],
+      "tables": ["Silver Slugger (Gottlieb 1990)"],
+      "vps_ids": []
+    },
+    {
+      "id": "simpsons-de",
+      "name": "The Simpsons (Data East 1990)",
+      "file": "simpsons-de.ledfx.json",
+      "version": "1",
+      "roms": ["simp"],
+      "tables": ["Simpsons, The (Data East 1990)"],
+      "vps_ids": []
+    },
+    {
+      "id": "simpsonsparty",
+      "name": "The Simpsons Pinball Party (Stern 2003)",
+      "file": "simpsonsparty.ledfx.json",
+      "version": "1",
+      "roms": ["simpprty"],
+      "tables": ["Simpsons Pinball Party, The (Stern 2003)"],
+      "vps_ids": []
+    },
+    {
+      "id": "skateball",
+      "name": "Skateball (Bally 1980)",
+      "file": "skateball.ledfx.json",
+      "version": "1",
+      "roms": ["skatebll"],
+      "tables": ["Skateball 1.0.3HF", "Skateball (Bally 1978) 1.0.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "smb",
+      "name": "Super Mario Bros. (Gottlieb 1992)",
+      "file": "smb.ledfx.json",
+      "version": "1",
+      "roms": ["smb"],
+      "tables": ["Super Mario Bros (Gottlieb 1992)"],
+      "vps_ids": []
+    },
+    {
+      "id": "solarfire",
+      "name": "Solar Fire (Williams 1981)",
+      "file": "solarfire.ledfx.json",
+      "version": "1",
+      "roms": ["solar"],
+      "tables": ["Solar Fire (Williams 1981) v3.0.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "sorcerer",
+      "name": "Sorcerer (Williams 1985)",
+      "file": "sorcerer.ledfx.json",
+      "version": "1",
+      "roms": ["sorcr"],
+      "tables": ["Sorcerer 1.0.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "soulreaver",
+      "name": "Soul Reaver",
+      "file": "soulreaver.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Soul Reaver 1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "southpark-halloween",
+      "name": "South Park Halloween",
+      "file": "southpark-halloween.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["South Park - Halloween v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "southpark",
+      "name": "South Park (Sega 1999)",
+      "file": "southpark.ledfx.json",
+      "version": "1",
+      "roms": ["sprk"],
+      "tables": ["South Park(Sega)(1999)"],
+      "vps_ids": []
+    },
+    {
+      "id": "spacepatrol",
+      "name": "Space Patrol (Taito do Brasil 1978)",
+      "file": "spacepatrol.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Space Patrol (Taito do Brasil - 1978) 3.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "spaceshuttle",
+      "name": "Space Shuttle (Williams 1984)",
+      "file": "spaceshuttle.ledfx.json",
+      "version": "1",
+      "roms": ["sshtl"],
+      "tables": ["Space Shuttle (Williams 1984)"],
+      "vps_ids": []
+    },
+    {
+      "id": "spacestation",
+      "name": "Space Station (Williams 1987)",
+      "file": "spacestation.ledfx.json",
+      "version": "1",
+      "roms": ["spstn"],
+      "tables": ["Space Station (Williams 1987)"],
+      "vps_ids": []
+    },
+    {
+      "id": "spacetrain",
+      "name": "Space Train (MAC 1987)",
+      "file": "spacetrain.ledfx.json",
+      "version": "1",
+      "roms": ["spctrain"],
+      "tables": ["Space Train (MAC 1987)_1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "spanisheyes",
+      "name": "Spanish Eyes (Williams 1972)",
+      "file": "spanisheyes.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Spanish Eyes (Williams 1972)"],
+      "vps_ids": []
+    },
+    {
+      "id": "spiderman",
+      "name": "Spider-Man (Stern 2007) and Vault Edition",
+      "file": "spiderman.ledfx.json",
+      "version": "1",
+      "roms": ["sman", "smanve"],
+      "tables": ["Spider-Man Classic VE_1.2.1", "Spider-Man Classic_VPWmod_V1.0.1", "Spider-Man Vault Edition 2.1", "Spider-Man_VPX_1.1", "Spiderman Vault Edition - Siggi's Classic Mod (Stern 2016)", "JP's Spiderman_1.2.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "stardust",
+      "name": "Stardust (Williams 1971)",
+      "file": "stardust.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Stardust (Williams 1971)"],
+      "vps_ids": []
+    },
+    {
+      "id": "stargate",
+      "name": "Stargate (Gottlieb 1995)",
+      "file": "stargate.ledfx.json",
+      "version": "1",
+      "roms": ["stargat"],
+      "tables": ["Stargate ( Gottlieb 1995 )v1.3.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "starlight",
+      "name": "Star Light (Williams 1984)",
+      "file": "starlight.ledfx.json",
+      "version": "1",
+      "roms": ["strlt"],
+      "tables": ["Star Light (Williams 1984)"],
+      "vps_ids": []
+    },
+    {
+      "id": "stars",
+      "name": "Stars (Stern 1978)",
+      "file": "stars.ledfx.json",
+      "version": "1",
+      "roms": ["stars"],
+      "tables": ["Stars (Stern 1978)"],
+      "vps_ids": []
+    },
+    {
+      "id": "starshiptroopers",
+      "name": "Starship Troopers (Sega 1997)",
+      "file": "starshiptroopers.ledfx.json",
+      "version": "1",
+      "roms": ["startrp"],
+      "tables": ["Starship Troopers (SEGA 1997) VPN Edition 1.3", "Starship Troopers (Sega 1997) VPW Mod v2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "starwars-de",
+      "name": "Star Wars (Data East 1992)",
+      "file": "starwars-de.ledfx.json",
+      "version": "1",
+      "roms": ["stwr_1", "stwr_e", "stwr_g"],
+      "tables": ["Star Wars (1992)", "Star Wars (Data East 1992) VPW v1.2.2", "Star Wars DE Graphics", "Star Wars millenium edition"],
+      "vps_ids": []
+    },
+    {
+      "id": "steamboatwillie",
+      "name": "Mickey Mouse in Steamboat Willie (Original 2022)",
+      "file": "steamboatwillie.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Mickey Mouse in Steamboat Willie (Original 2022) Manbearpig"],
+      "vps_ids": []
+    },
+    {
+      "id": "stenterprise",
+      "name": "Star Trek Enterprise LE (Stern 2012)",
+      "file": "stenterprise.ledfx.json",
+      "version": "1",
+      "roms": ["st_1"],
+      "tables": ["ST Enterprise Limited Edition (Stern 2012)", "ST Enterprise Limited Edition (Stern 2012)PUP", "PUP ST Enterprise Limited Edition (Stern 2012)"],
+      "vps_ids": []
+    },
+    {
+      "id": "stingray",
+      "name": "Stingray (Stern 1977)",
+      "file": "stingray.ledfx.json",
+      "version": "1",
+      "roms": ["stingray"],
+      "tables": ["Stingray (Stern 1977)"],
+      "vps_ids": []
+    },
+    {
+      "id": "strangerthings",
+      "name": "Stranger Things (SE 1.47)",
+      "file": "strangerthings.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Stranger Things - SE 1.47_OSB"],
+      "vps_ids": []
+    },
+    {
+      "id": "strangescience",
+      "name": "Strange Science (Bally 1986)",
+      "file": "strangescience.ledfx.json",
+      "version": "1",
+      "roms": ["strngsci"],
+      "tables": ["Strange Science (Bally 1986) v1.0.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "strikerxtreme",
+      "name": "Striker Xtreme (Stern 2000)",
+      "file": "strikerxtreme.ledfx.json",
+      "version": "1",
+      "roms": ["strikext", "strxt"],
+      "tables": ["Striker Xtreme (Stern 2000)"],
+      "vps_ids": []
+    },
+    {
+      "id": "strikesnspares",
+      "name": "Strikes 'N Spares (Gottlieb 1995)",
+      "file": "strikesnspares.ledfx.json",
+      "version": "1",
+      "roms": ["snspares", "snspare"],
+      "tables": ["Strikes 'N Spares (Gottlieb 1995)"],
+      "vps_ids": []
+    },
+    {
+      "id": "sttng",
+      "name": "Star Trek: The Next Generation (Williams 1993)",
+      "file": "sttng.ledfx.json",
+      "version": "1",
+      "roms": ["sttng"],
+      "tables": ["Star Trek - The Next Generation (1993)", "Star Trek - The Next Generation (Williams 1993)_Bigus(MOD)1.0", "Star Trek The Next Generation (Williams 1993) 1.4", "Star Trek_ The Next Generation (Williams 1993)", "Star_Trek_The_Next_Generation_Williams_1993_VPW_Mod_v1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "superbowl",
+      "name": "Super Bowl (Bell Games 1984)",
+      "file": "superbowl.ledfx.json",
+      "version": "1",
+      "roms": ["suprbowl"],
+      "tables": ["Super Bowl (Bell Games 1984)"],
+      "vps_ids": []
+    },
+    {
+      "id": "superman-atari",
+      "name": "Superman (Atari 1979)",
+      "file": "superman-atari.ledfx.json",
+      "version": "1",
+      "roms": ["superman"],
+      "tables": ["Superman (Atari 1979) 1.2a"],
+      "vps_ids": []
+    },
+    {
+      "id": "swbountyhunter",
+      "name": "Star Wars Bounty Hunter (tartzani)",
+      "file": "swbountyhunter.ledfx.json",
+      "version": "1",
+      "roms": ["starwarsbh"],
+      "tables": ["StarWars BountyHunter 2.1", "StarWars BountyHunter 3.02"],
+      "vps_ids": []
+    },
+    {
+      "id": "swordsoffury",
+      "name": "Swords of Fury (Williams 1988)",
+      "file": "swordsoffury.ledfx.json",
+      "version": "1",
+      "roms": ["swrds"],
+      "tables": ["Swords of Fury (Williams 1988) v2.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "swredux",
+      "name": "Star Wars Redux (BorGlieb 2019)",
+      "file": "swredux.ledfx.json",
+      "version": "1",
+      "roms": ["StarWars_1978"],
+      "tables": ["Star Wars Redux (BorGlieb 2019)_vpw_005", "Star Wars Redux (BorGlieb 2019)"],
+      "vps_ids": []
+    },
+    {
+      "id": "swstern-le",
+      "name": "Star Wars LE (Stern 2017)",
+      "file": "swstern-le.ledfx.json",
+      "version": "1",
+      "roms": ["swars"],
+      "tables": ["Star Wars LE (Stern 2017) v0.9.1 VR TFC MOD PinMAME nFozzy"],
+      "vps_ids": []
+    },
+    {
+      "id": "swstern",
+      "name": "Star Wars (Stern 2017 layout, llyrric's SWMod)",
+      "file": "swstern.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["star wars stern layout llyrric", "star wars stern layout llyrric 25 Jul 23", "star wars stern layout llyrric 13 Jul 25 (PAD)"],
+      "vps_ids": []
+    },
+    {
+      "id": "swtrilogy",
+      "name": "Star Wars Trilogy (Sega 1997)",
+      "file": "swtrilogy.ledfx.json",
+      "version": "1",
+      "roms": ["swtril"],
+      "tables": ["Star Wars Trilogy (Sega 1997)", "VP10_Star_Wars_Trilogy1.6"],
+      "vps_ids": []
+    },
+    {
+      "id": "t2",
+      "name": "Terminator 2: Judgment Day (Williams 1991)",
+      "file": "t2.ledfx.json",
+      "version": "1",
+      "roms": ["t2"],
+      "tables": ["Terminator 2 (Williams 1991)", "Terminator 2 - Judgment Day(Williams 1991)_Bigus(MOD)1.2", "Terminator 2 - Judgment Day (Williams 1991) 32assassin 2.2.1", "Terminator 2 - Judgment Day (Williams 1991) Chrome Edition"],
+      "vps_ids": []
+    },
+    {
+      "id": "t3",
+      "name": "Terminator 3: Rise of the Machines (Stern 2003)",
+      "file": "t3.ledfx.json",
+      "version": "1",
+      "roms": ["term3"],
+      "tables": ["VP10-Terminator 3 (Stern 2003) Hanibal v1.5", "Terminator 3 - Rise of the Machines (Stern 2003) Hanibal v1.5"],
+      "vps_ids": []
+    },
+    {
+      "id": "taf",
+      "name": "The Addams Family (Bally 1992)",
+      "file": "taf.ledfx.json",
+      "version": "1",
+      "roms": ["taf"],
+      "tables": ["The Addams Family (B&W MOD)V0.2.2", "The Addams Family (Bally 1992) v2.1 uncompressed", "The Addams Family (Bally1992) v2.3.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "taxi",
+      "name": "Taxi (Williams 1988)",
+      "file": "taxi.ledfx.json",
+      "version": "1",
+      "roms": ["taxi"],
+      "tables": ["Taxi (Williams 1988) VPW v1.2.2", "Taxi (Williams 1988)1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "teedoff",
+      "name": "Tee'd Off (Gottlieb 1993)",
+      "file": "teedoff.ledfx.json",
+      "version": "1",
+      "roms": ["teedoff"],
+      "tables": ["Tee'd Off (Gottlieb 1993) 2.0.2", "Tee'd Off (Gottlieb 1993)"],
+      "vps_ids": []
+    },
+    {
+      "id": "terrificlake",
+      "name": "Terrific Lake (Sportmatic 1987)",
+      "file": "terrificlake.ledfx.json",
+      "version": "1",
+      "roms": ["terrlake"],
+      "tables": ["Terrific Lake (Sportmatic1987)"],
+      "vps_ids": []
+    },
+    {
+      "id": "tftc",
+      "name": "Tales from the Crypt (Data East 1993)",
+      "file": "tftc.ledfx.json",
+      "version": "1",
+      "roms": ["tftc"],
+      "tables": ["Tales from the Crypt (Data East 1993)", "Tales from the Crypt (Data East 1993)_VPW_V1.01"],
+      "vps_ids": []
+    },
+    {
+      "id": "tikibob",
+      "name": "Tiki Bob's Atomic Beach Party (Original 2021)",
+      "file": "tikibob.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Tiki Bob's Atomic Beach Party (Original 2021) 1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "timelord",
+      "name": "TimeLord",
+      "file": "timelord.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["TimeLord1_0_3"],
+      "vps_ids": []
+    },
+    {
+      "id": "timemachine-de",
+      "name": "Time Machine (Data East 1988)",
+      "file": "timemachine-de.ledfx.json",
+      "version": "1",
+      "roms": ["tmac"],
+      "tables": ["Time Machine (Data East 1988)  1.2 Team PP_Brian_mod"],
+      "vps_ids": []
+    },
+    {
+      "id": "tmnt",
+      "name": "Teenage Mutant Ninja Turtles (Data East 1991)",
+      "file": "tmnt.ledfx.json",
+      "version": "1",
+      "roms": ["tmnt"],
+      "tables": ["Teenage Mutant Ninja Turtles (Data East ) 1.1", "TeenageMutantNinjaTurtles_Upgrade", "VR Room - Teenage Mutant Ninja Turtles (Data East 1991) v1.2.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "tna",
+      "name": "Total Nuclear Annihilation (Spooky 2017)",
+      "file": "tna.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Total Nuclear Annihilation (Spooky 2017)"],
+      "vps_ids": []
+    },
+    {
+      "id": "tom",
+      "name": "Theatre of Magic (Bally 1995)",
+      "file": "tom.ledfx.json",
+      "version": "1",
+      "roms": ["tom"],
+      "tables": ["Theatre of Magic (1995)"],
+      "vps_ids": []
+    },
+    {
+      "id": "tomjerry",
+      "name": "Tom and Jerry",
+      "file": "tomjerry.ledfx.json",
+      "version": "1",
+      "roms": ["tomjerry"],
+      "tables": ["Tom and Jerry"],
+      "vps_ids": []
+    },
+    {
+      "id": "tommy",
+      "name": "The Who's Tommy Pinball Wizard (Data East 1994)",
+      "file": "tommy.ledfx.json",
+      "version": "1",
+      "roms": ["tomy"],
+      "tables": ["The Who's Tommy Pinball Wizard (Data East 1994) VPWMod 1.2", "Tommy_VP10_1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "topgun",
+      "name": "Top Gun",
+      "file": "topgun.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["TopGun 1.0b", "TopGun"],
+      "vps_ids": []
+    },
+    {
+      "id": "torpedoalley",
+      "name": "Torpedo Alley (Data East 1988)",
+      "file": "torpedoalley.ledfx.json",
+      "version": "1",
+      "roms": ["torp"],
+      "tables": ["Torpedo Alley (Data East 1988) Physics Sound Hybrid MOD 1.1.2"],
+      "vps_ids": []
+    },
+    {
+      "id": "totan",
+      "name": "Tales of the Arabian Nights (Williams 1996)",
+      "file": "totan.ledfx.json",
+      "version": "1",
+      "roms": ["totan"],
+      "tables": ["TOTAN4k 1.3", "TOTAN4k 1.4", "TOTAN4k 1.5", "Tales of the Arabian Nights (1996)"],
+      "vps_ids": []
+    },
+    {
+      "id": "transformers",
+      "name": "Transformers (Stern 2011)",
+      "file": "transformers.ledfx.json",
+      "version": "1",
+      "roms": ["tf"],
+      "tables": ["Transformers (Stern 2011) SG1bsoN Mod", "Transformers (Stern 2011) v1 mod 1", "Transformers Marcade Mod v1.2", "JP's Transformers 2.0.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "trek25",
+      "name": "Star Trek 25th Anniversary (Data East 1991)",
+      "file": "trek25.ledfx.json",
+      "version": "1",
+      "roms": ["trek"],
+      "tables": ["Star Trek 25th Anniversary (DataEast 1991)"],
+      "vps_ids": []
+    },
+    {
+      "id": "tronlegacy",
+      "name": "Tron: Legacy (Stern 2011)",
+      "file": "tronlegacy.ledfx.json",
+      "version": "1",
+      "roms": ["trn"],
+      "tables": ["Tron Legacy (Stern 2011) (1.6, SSF, Lightmod 1.2, NPC)", "Tron Legacy (Stern 2011) (G5K 2.2)", "Tron Legacy (Stern 2011) VPW Mod v1.0", "Tron_Legacy_(Stern_2011)-1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "twd",
+      "name": "The Walking Dead (Stern 2014)",
+      "file": "twd.ledfx.json",
+      "version": "1",
+      "roms": ["twd"],
+      "tables": ["The Walking Dead (Stern 2014) SG1bsoN Mod", "The Walking Dead Siggis mod", "The Walking Dead_TWDMod", "VP10-The Walking Dead 1.2", "JP's The Walking Dead 1.02 christmas"],
+      "vps_ids": []
+    },
+    {
+      "id": "twenty4",
+      "name": "24",
+      "file": "twenty4.ledfx.json",
+      "version": "1",
+      "roms": ["twenty4"],
+      "tables": ["24 (Stern 2009)"],
+      "vps_ids": []
+    },
+    {
+      "id": "twilightzone",
+      "name": "Twilight Zone (Bally 1993)",
+      "file": "twilightzone.ledfx.json",
+      "version": "1",
+      "roms": ["tz"],
+      "tables": ["Twilight Zone (1993)", "Twilight Zone Skitso mod 2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "twister",
+      "name": "Twister (Sega 1996)",
+      "file": "twister.ledfx.json",
+      "version": "1",
+      "roms": ["twst"],
+      "tables": ["Twister (Sega 1996)"],
+      "vps_ids": []
+    },
+    {
+      "id": "txsector",
+      "name": "TX-Sector (Gottlieb 1988)",
+      "file": "txsector.ledfx.json",
+      "version": "1",
+      "roms": ["txsector"],
+      "tables": ["TX-Sector (Gottlieb 1988) SG1bsoN Mod V1.1", "tx-sector (Gottlieb 1988) v1.31"],
+      "vps_ids": []
+    },
+    {
+      "id": "ufoes",
+      "name": "U-FOES (Rosve 2019)",
+      "file": "ufoes.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["U-FOES"],
+      "vps_ids": []
+    },
+    {
+      "id": "ut99",
+      "name": "Unreal Tournament 99 Capture the Flag (Godlike Edition)",
+      "file": "ut99.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["UT99ctfGE2.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "victory",
+      "name": "Victory (Gottlieb 1987)",
+      "file": "victory.ledfx.json",
+      "version": "1",
+      "roms": ["victory"],
+      "tables": ["Victory (Gottlieb 1987) 1.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "viking",
+      "name": "Viking (Bally 1980)",
+      "file": "viking.ledfx.json",
+      "version": "1",
+      "roms": ["vikingb"],
+      "tables": ["Viking (Bally 1980)"],
+      "vps_ids": []
+    },
+    {
+      "id": "voodoo",
+      "name": "Voodoo's Carnival",
+      "file": "voodoo.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["VoodoosCarnivalPinball"],
+      "vps_ids": []
+    },
+    {
+      "id": "waynesworld",
+      "name": "Wayne's World",
+      "file": "waynesworld.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Wayne's World 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "wcs94",
+      "name": "World Cup Soccer (Bally 1994)",
+      "file": "wcs94.ledfx.json",
+      "version": "1",
+      "roms": ["wcs"],
+      "tables": ["WorldCupSoccer 1.3"],
+      "vps_ids": []
+    },
+    {
+      "id": "whirlwind",
+      "name": "Whirlwind (Williams 1990)",
+      "file": "whirlwind.ledfx.json",
+      "version": "1",
+      "roms": ["whirl"],
+      "tables": ["Whirlwind 4K 1.1", "Whirlwind Siggis Mod_1.0", "Whirlwind VPX 1.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "whitewater",
+      "name": "White Water (Williams 1993)",
+      "file": "whitewater.ledfx.json",
+      "version": "1",
+      "roms": ["ww"],
+      "tables": ["White Water (Williams 1993)"],
+      "vps_ids": []
+    },
+    {
+      "id": "whoanellie",
+      "name": "Whoa Nellie! Big Juicy Melons (Stern 2015)",
+      "file": "whoanellie.ledfx.json",
+      "version": "1",
+      "roms": ["wnbjm"],
+      "tables": ["Whoa Nellie! Big Juicy Melons (Stern 2015) v2.1.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "whodunnit",
+      "name": "WhoDunnit (Bally 1995)",
+      "file": "whodunnit.ledfx.json",
+      "version": "1",
+      "roms": ["wd"],
+      "tables": ["WhoDunnit_1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "whodunnit1947",
+      "name": "Who Dunnit 1947 (WhoDunnit retheme)",
+      "file": "whodunnit1947.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Who Dunnit 1947 (Bally 2021)"],
+      "vps_ids": []
+    },
+    {
+      "id": "willyswonderland",
+      "name": "Willy's Wonderland",
+      "file": "willyswonderland.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["Willy's Wonderland 2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "willywonka",
+      "name": "Willy Wonka (marty, original)",
+      "file": "willywonka.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["willy wonka original", "willy wonka"],
+      "vps_ids": []
+    },
+    {
+      "id": "wipeout",
+      "name": "Wipe Out (Premier 1993)",
+      "file": "wipeout.ledfx.json",
+      "version": "1",
+      "roms": ["wipeout"],
+      "tables": ["Wipe Out (Premier 1993)"],
+      "vps_ids": []
+    },
+    {
+      "id": "witcher",
+      "name": "The Witcher",
+      "file": "witcher.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["The Witcher 1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "wof",
+      "name": "Wheel of Fortune (Stern 2007)",
+      "file": "wof.ledfx.json",
+      "version": "1",
+      "roms": ["wof"],
+      "tables": ["Wheel of Fortune (Stern 2007) v1.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "worldchallengesoccer",
+      "name": "World Challenge Soccer (Premier 1994)",
+      "file": "worldchallengesoccer.ledfx.json",
+      "version": "1",
+      "roms": ["wcsoccer", "wcsoccd2"],
+      "tables": ["World Challenge Soccer (Premier 1994) v2.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "woz",
+      "name": "WoZ (Original 2018)",
+      "file": "woz.ledfx.json",
+      "version": "1",
+      "roms": ["woz_original"],
+      "tables": ["WoZ (Original 2018)"],
+      "vps_ids": []
+    },
+    {
+      "id": "wpt",
+      "name": "World Poker Tour (Stern 2006)",
+      "file": "wpt.ledfx.json",
+      "version": "1",
+      "roms": ["wpt"],
+      "tables": ["World Poker Tour (Stern 2006)"],
+      "vps_ids": []
+    },
+    {
+      "id": "wwfrr",
+      "name": "WWF Royal Rumble (Data East 1994)",
+      "file": "wwfrr.ledfx.json",
+      "version": "1",
+      "roms": ["wwfr"],
+      "tables": ["WWF Royal Rumble (Data East 1994) 2.0.2 VR", "WWF Royal Rumble (Data East 1994)_Bigus(MOD)1.0"],
+      "vps_ids": []
+    },
+    {
+      "id": "xenon",
+      "name": "Xenon (Bally 1980)",
+      "file": "xenon.ledfx.json",
+      "version": "1",
+      "roms": ["xenon"],
+      "tables": ["Xenon (Bally 1980) 1.2.4"],
+      "vps_ids": []
+    },
+    {
+      "id": "xfiles",
+      "name": "The X-Files (Sega 1997)",
+      "file": "xfiles.ledfx.json",
+      "version": "1",
+      "roms": ["xfiles"],
+      "tables": ["The X Files (Sega 1997)", "X-Files Balutito"],
+      "vps_ids": []
+    },
+    {
+      "id": "xmen",
+      "name": "X-Men LE (Stern 2012)",
+      "file": "xmen.ledfx.json",
+      "version": "1",
+      "roms": ["xmn"],
+      "tables": ["X-Men LE (2012)", "X-Men LE (Stern 2012) VPW v1.0", "X-Men LE (Stern 2012) v2.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "zarza",
+      "name": "Zarza (Taito do Brasil 1982)",
+      "file": "zarza.ledfx.json",
+      "version": "1",
+      "roms": ["zarza"],
+      "tables": ["Zarza (Taito do Brasil - 1982) v4", "Zarza (Taito do Brasil 1982) 1.0.1"],
       "vps_ids": []
     }
   ]

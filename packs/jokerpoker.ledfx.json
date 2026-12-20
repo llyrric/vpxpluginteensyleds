@@ -1,0 +1,71 @@
+{
+  "$schema": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/ledfx.schema.json",
+  "format": "ledfx",
+  "format_version": 1,
+  "name": "Joker Poker (Gottlieb 1978)",
+  "author": "TeensyFX",
+  "version": "1",
+  "description": "All TeensyFX effects for the solid state Joker Poker (rom jokrpokr), in place of the DOF config's (directoutputconfig30.ini version 5573). The EM version has its own file. Each card bank has its own color: blue jacks, pink queens, gold kings, red aces. Back matrix: glows where each card drops, a card bank reset sweeps in its color, purple and green joker arcs on the top right target, gold glows on the A-B-C lanes, red bursts on the bumpers, gold sparks on a 1000 chime, fireworks on a replay, red rain on a drain. Rails: a rush up both rails on a new ball, comets for the lanes and rebounds, glows beside the targets and bumpers, fireworks on a replay. Attract: a shuffle of cards, the title, the deal, JOKERS WILD - ROYAL FLUSH, joker lightning and fireworks.",
+  "match": {
+    "roms": ["jokrpokr"],
+    "tables": ["Joker Poker (Gottlieb 1978) 1.0"]
+  },
+  "palette": {
+    "primary": "#ff1828",
+    "secondary": "#ffd020",
+    "accent": "#20c8ff",
+    "highlight": "#ff2080"
+  },
+  "legacy": {
+    "enabled": false
+  },
+  "effects": [
+    { "id": "attract 1: the shuffle", "type": "rain", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "colors": ["#ff1828", "#ffffff", "#ffd020"], "color_loop": true, "color_ms": 1200, "params": { "direction": "left", "density": 1.4, "speed": 0.8, "length": 0.2 } },
+    { "id": "attract 1: the shuffle (sparks)", "type": "sparkle", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "color": "#ffd020", "color2": "#ff1828", "params": { "density": 0.04, "rate_hz": 3 } },
+    { "id": "attract 1: the shuffle (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "rails", "colors": ["#ff1828", "#ffd020"], "color_loop": true, "color_ms": 1200, "color2": "#200000", "opacity": 0.8, "params": { "count": 3, "length": 0.25, "period_ms": 2600 } },
+    { "id": "attract 2: title", "type": "text", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 14000], "zones": "pf_back", "colors": ["#ff1828", "#ffd020", "#ffffff", "#20c8ff"], "color_loop": true, "color_ms": 1200, "params": { "text": "JOKER POKER", "speed": 22 } },
+    { "id": "attract 2: title (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 14000], "zones": "rails", "colors": ["#ff1828", "#ffd020", "#20c8ff"], "color_loop": true, "color_ms": 700, "color2": "#200008", "params": { "count": 2, "length": 0.3, "period_ms": 2000 } },
+    { "id": "attract 3: the deal", "type": "rain", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [14000, 19500], "zones": "pf_back", "colors": ["#ffffff", "#ff1828", "#20c8ff"], "color_loop": true, "color_ms": 700, "params": { "direction": "right", "density": 5, "speed": 6, "length": 0.4 } },
+    { "id": "attract 3: the deal (rails)", "type": "rain", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [14000, 19500], "zones": "rails", "colors": ["#ff1828", "#ffffff"], "color_loop": true, "color_ms": 800, "params": { "direction": "up", "density": 8, "speed": 7, "length": 0.3 } },
+    { "id": "attract 4: jokers wild, royal flush", "type": "text", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "pf_back", "color": "#ffd020", "color2": "#ff1828", "params": { "text": "JOKERS WILD - ROYAL FLUSH", "speed": 28 } },
+    { "id": "attract 4: jokers wild, royal flush (rails)", "type": "scanner", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "rails", "color": "#ffd020", "color2": "#401000", "params": { "mode": "sweep", "period_ms": 2200, "length": 0.25 } },
+    { "id": "attract 5: the joker", "type": "lightning", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "pf_back", "colors": ["#a020ff", "#20ff60"], "color_loop": true, "color_ms": 1000, "opacity": 0.8, "params": { "from": "center", "arcs": 2, "flicker_ms": 70 } },
+    { "id": "attract 5: the joker (rings)", "type": "shockwave", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "pf_back", "color": "#ff2080", "color2": "#ffffff", "opacity": 0.6, "params": { "space": "zone", "center": [0.5, 0.5], "radius": 0.9, "width": 0.12, "period_ms": 900 } },
+    { "id": "attract 5: the joker (rails)", "type": "sparkle", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "rails", "color": "#a020ff", "color2": "#20ff60", "params": { "density": 0.12, "rate_hz": 8 } },
+    { "id": "attract 6: finale", "type": "fireworks", "trigger": { "mode": "idle", "events": "W*", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [32500, 36000], "zones": "all", "colors": ["#ff1828", "#ffffff", "#ffd020", "#20c8ff", "#ff2080"], "params": { "rockets": 5, "interval_ms": 300 } },
+
+    { "id": "matrix: jacks drop", "type": "burst", "trigger": "W21|W22|W23", "zones": "pf_back", "color": "#2060ff", "color2": "#ffffff", "duration_ms": 400, "fade_out_ms": 300, "params": { "radius": 0.05, "grow": 1, "reach": 3 } },
+    { "id": "matrix: queens drop", "type": "burst", "trigger": "W31|W32|W33", "zones": "pf_back", "color": "#ff2080", "color2": "#ffffff", "duration_ms": 400, "fade_out_ms": 300, "params": { "radius": 0.05, "grow": 1, "reach": 3 } },
+    { "id": "matrix: kings drop", "type": "burst", "trigger": "W41|W42|W43|W44", "zones": "pf_back", "color": "#ffd020", "color2": "#ffffff", "duration_ms": 400, "fade_out_ms": 300, "params": { "radius": 0.05, "grow": 1, "reach": 3 } },
+    { "id": "matrix: aces drop", "type": "burst", "trigger": "W50|W51|W52|W53|W54", "zones": "pf_back", "color": "#ff1828", "color2": "#ffffff", "duration_ms": 400, "fade_out_ms": 300, "params": { "radius": 0.05, "grow": 1, "reach": 3 } },
+    { "id": "matrix: jacks reset", "type": "scanner", "trigger": "S6", "zones": "pf_back", "colors": ["#ffffff", "#2060ff"], "duration_ms": 600, "cooldown_ms": 800, "params": { "mode": "diverge", "length": 0.3 } },
+    { "id": "matrix: queens reset", "type": "scanner", "trigger": "S7", "zones": "pf_back", "colors": ["#ffffff", "#ff2080"], "duration_ms": 600, "cooldown_ms": 800, "params": { "mode": "diverge", "length": 0.3 } },
+    { "id": "matrix: kings reset", "type": "scanner", "trigger": "L17", "zones": "pf_back", "colors": ["#ffffff", "#ffd020"], "duration_ms": 600, "cooldown_ms": 800, "params": { "mode": "diverge", "length": 0.3 } },
+    { "id": "matrix: aces reset", "type": "scanner", "trigger": "S8", "zones": "pf_back", "colors": ["#ffffff", "#ff1828"], "duration_ms": 600, "cooldown_ms": 800, "params": { "mode": "diverge", "length": 0.3 } },
+    { "id": "matrix: top right target - arcs", "type": "lightning", "trigger": "W20", "zones": "pf_back", "colors": ["#a020ff", "#20ff60", "#ffffff"], "duration_ms": 1100, "fade_out_ms": 350, "retrigger": "restart", "cooldown_ms": 300, "params": { "from": "right", "arcs": 2, "amplitude": 0.45 } },
+    { "id": "matrix: right lane", "type": "burst", "trigger": "W30", "zones": "pf_back", "color": "#ff1828", "color2": "#ffd020", "duration_ms": 500, "fade_out_ms": 300, "params": { "radius": 0.06, "grow": 1, "reach": 3 } },
+    { "id": "matrix: A-B-C lanes", "type": "burst", "trigger": "W11|W12|W13", "zones": "pf_back", "color": "#ffd020", "color2": "#ffffff", "duration_ms": 350, "fade_out_ms": 250, "params": { "radius": 0.05, "grow": 0.8, "reach": 3 } },
+    { "id": "matrix: bumpers", "type": "burst", "trigger": "W10", "zones": "pf_back", "color": "#ff1828", "color2": "#ffffff", "duration_ms": 220, "fade_out_ms": 180, "cooldown_ms": 60, "params": { "radius": 0.04, "grow": 1.2, "core": 0.4, "reach": 3 } },
+    { "id": "matrix: rebounds and sling", "type": "burst", "trigger": "W40", "zones": "pf_back", "color": "#20c8ff", "color2": "#002040", "duration_ms": 200, "fade_out_ms": 150, "cooldown_ms": 100, "opacity": 0.7, "params": { "radius": 0.04, "grow": 0.8, "reach": 3 } },
+    { "id": "matrix: 1000 points", "type": "sparkle", "trigger": "S5", "zones": "pf_back", "color": "#ffd020", "color2": "#ff1828", "duration_ms": 350, "fade_out_ms": 200, "cooldown_ms": 150, "opacity": 0.6, "params": { "density": 0.08, "rate_hz": 10 } },
+    { "id": "matrix: new ball", "type": "rain", "trigger": "S1", "zones": "pf_back", "colors": ["#ffffff", "#ffd020"], "duration_ms": 800, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "direction": "up", "density": 3, "speed": 2.5, "length": 0.4 } },
+    { "id": "matrix: replay - fireworks", "type": "fireworks", "trigger": "S2", "zones": "pf_back", "colors": ["#ff1828", "#ffffff", "#ffd020", "#20c8ff"], "duration_ms": 3000, "fade_out_ms": 400, "cooldown_ms": 1500, "params": { "rockets": 4, "interval_ms": 300 } },
+    { "id": "matrix: drain", "type": "rain", "trigger": "W66", "zones": "pf_back", "colors": ["#ff1828", "#600000"], "duration_ms": 1000, "fade_out_ms": 500, "cooldown_ms": 500, "params": { "direction": "down", "density": 3, "speed": 1.4, "length": 0.5 } },
+
+    { "id": "rails: new ball", "type": "rain", "trigger": "S1", "zones": "rails", "colors": ["#ffffff", "#ff1828"], "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "direction": "up", "density": 6, "speed": 6, "length": 0.25 } },
+    { "id": "rails: jacks", "type": "burst", "trigger": "W21|W22|W23", "zones": "rails", "color": "#2060ff", "color2": "#000830", "duration_ms": 350, "fade_out_ms": 250, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: queens", "type": "burst", "trigger": "W31|W32|W33", "zones": "rails", "color": "#ff2080", "color2": "#300010", "duration_ms": 350, "fade_out_ms": 250, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: kings", "type": "burst", "trigger": "W41|W42|W43|W44", "zones": "rails", "color": "#ffd020", "color2": "#301000", "duration_ms": 350, "fade_out_ms": 250, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: aces", "type": "burst", "trigger": "W50|W51|W52|W53|W54", "zones": "rails", "color": "#ff1828", "color2": "#300000", "duration_ms": 350, "fade_out_ms": 250, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: card bank reset", "type": "scanner", "trigger": "S6|S7|S8|L17", "zones": "rails", "color": "#ffffff", "color2": "#ffd020", "duration_ms": 600, "cooldown_ms": 800, "params": { "mode": "converge", "length": 0.3 } },
+    { "id": "rails: top right target", "type": "lightning", "trigger": "W20", "zones": "pf_right", "colors": ["#a020ff", "#20ff60"], "duration_ms": 800, "cooldown_ms": 300 },
+    { "id": "rails: right lane", "type": "comet", "trigger": "W30", "zones": "pf_right", "color": "#ff1828", "color2": "#ffd020", "duration_ms": 600, "fade_out_ms": 200, "params": { "from": 0.9, "to": 0.2, "length": 0.35 } },
+    { "id": "rails: A lane", "type": "comet", "trigger": "W11", "zones": "pf_left", "color": "#ffd020", "color2": "#ff1828", "duration_ms": 450, "params": { "from": 0, "to": 1, "length": 0.3 } },
+    { "id": "rails: B lane", "type": "comet", "trigger": "W12", "zones": "rails", "color": "#ffd020", "color2": "#ff1828", "duration_ms": 450, "params": { "from": 0, "to": 1, "length": 0.3 } },
+    { "id": "rails: C lane", "type": "comet", "trigger": "W13", "zones": "pf_right", "color": "#ffd020", "color2": "#ff1828", "duration_ms": 450, "params": { "from": 0, "to": 1, "length": 0.3 } },
+    { "id": "rails: bumpers", "type": "burst", "trigger": "W10", "zones": "rails", "color": "#ff1828", "color2": "#300000", "duration_ms": 250, "fade_out_ms": 200, "cooldown_ms": 60, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: rebounds and sling", "type": "comet", "trigger": "W40", "zones": "pf_left", "color": "#ffffff", "color2": "#20c8ff", "duration_ms": 300, "cooldown_ms": 120, "params": { "from": 0, "to": 0.6, "length": 0.3 } },
+    { "id": "rails: replay", "type": "fireworks", "trigger": "S2", "zones": "rails", "colors": ["#ff1828", "#ffffff", "#ffd020", "#20c8ff"], "duration_ms": 3000, "fade_out_ms": 400, "cooldown_ms": 1500, "params": { "rockets": 3, "interval_ms": 300 } },
+    { "id": "rails: drain", "type": "comet", "trigger": "W66", "zones": "rails", "color": "#ff1828", "color2": "#400000", "duration_ms": 600, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "from": 0.3, "to": 0, "length": 0.4 } }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/ledfx.schema.json",
+  "format": "ledfx",
+  "format_version": 1,
+  "name": "Kings and Queens",
+  "author": "TeensyFX",
+  "version": "1",
+  "description": "Kings and Queens (Gottlieb 1965), electro-mechanical (no rom): all TeensyFX effects from the table's own DOF calls (E events), in place of DOF's (KingsAndQueens_1965, directoutputconfig30.ini version 5573). The attract waits on the slings, bumpers, drain, ball lift and launch, not on switches. Back matrix: the card letter (A, K, Q, J) for each card rollover it is sure of, a glow for every card lit, bursts where the five bumpers are, comets for the slings, a royal launch, red rain on a drain. Rails: comets for the launch and the slings, glows beside the bumpers, sparkles for the cards, rising rain for a new ball.",
+  "match": {
+    "tables": ["Kings and Queens (Gottlieb 1965)", "Kings & Queens (Gottlieb 1965) Loserman76 1.0"]
+  },
+  "palette": {
+    "primary": "#ffc020",
+    "secondary": "#ff1030",
+    "accent": "#6030ff",
+    "highlight": "#ffffff"
+  },
+  "legacy": {
+    "enabled": false
+  },
+  "effects": [
+    { "id": "attract 1: the royal court", "type": "rain", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "color": "#ffc020", "color2": "#200040", "params": { "density": 1.2, "speed": 0.8, "length": 0.4 } },
+    { "id": "attract 1: the royal court (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "rails", "color": "#6030ff", "color2": "#100020", "params": { "count": 3, "length": 0.25, "period_ms": 2600 } },
+    { "id": "attract 2: title", "type": "text", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 15000], "zones": "pf_back", "colors": ["#ffc020", "#ff1030", "#ffffff"], "color_loop": true, "color_ms": 1500, "params": { "text": "KINGS AND QUEENS", "speed": 24 } },
+    { "id": "attract 2: title (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 15000], "zones": "rails", "color": "#ffc020", "color2": "#401000", "params": { "count": 2, "length": 0.3, "period_ms": 2000 } },
+    { "id": "attract 3: shuffle", "type": "plasma", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [15000, 20000], "zones": "pf_back", "color": "#ff1030", "color2": "#200040", "opacity": 0.8, "speed": 2, "params": { "scale": 2, "space": "zone" } },
+    { "id": "attract 3: shuffle (rails)", "type": "sparkle", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [15000, 20000], "zones": "rails", "color": "#ff1030", "color2": "#ffffff", "params": { "density": 0.1, "rate_hz": 8 } },
+    { "id": "attract 4: the cards", "type": "text", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [20000, 27500], "zones": "pf_back", "color": "#ffffff", "color2": "#ff1030", "params": { "text": "ACE  KING  QUEEN  JACK", "speed": 26 } },
+    { "id": "attract 4: the cards (rails)", "type": "scanner", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [20000, 27500], "zones": "rails", "color": "#ff1030", "color2": "#300008", "params": { "mode": "sweep", "period_ms": 2400, "length": 0.25 } },
+    { "id": "attract 5: crowns", "type": "lightning", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "pf_back", "colors": ["#ffc020", "#6030ff"], "color_loop": true, "color_ms": 1100, "opacity": 0.8, "params": { "from": "center", "arcs": 2, "flicker_ms": 70 } },
+    { "id": "attract 5: crowns (rails)", "type": "scanner", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "rails", "color": "#ffc020", "color2": "#6030ff", "params": { "mode": "converge", "period_ms": 900, "length": 0.3 } },
+    { "id": "attract 6: fireworks", "type": "fireworks", "trigger": { "mode": "idle", "events": "E103|E104|E105|E106|E107|E108|E110|E112|E116|E118|E136|E145", "after_ms": 20000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [32500, 36000], "zones": "all", "colors": ["#ffc020", "#ff1030", "#6030ff", "#ffffff"], "params": { "rockets": 5, "interval_ms": 300 } },
+
+    { "id": "matrix: new ball", "type": "rain", "trigger": "E136", "zones": "pf_back", "colors": ["#ffffff", "#ffc020"], "duration_ms": 1000, "fade_out_ms": 400, "cooldown_ms": 500, "params": { "direction": "up", "density": 3, "speed": 2.5, "length": 0.35 } },
+    { "id": "matrix: launch", "type": "rain", "trigger": "E145", "zones": "pf_back", "colors": ["#ffffff", "#6030ff"], "duration_ms": 800, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "direction": "right", "density": 3, "speed": 4, "length": 0.4 } },
+    { "id": "matrix: drain", "type": "rain", "trigger": "E107", "zones": "pf_back", "colors": ["#ff1030", "#600000"], "duration_ms": 1200, "fade_out_ms": 600, "cooldown_ms": 500, "params": { "direction": "down", "density": 3, "speed": 1.4, "length": 0.5 } },
+    { "id": "matrix: bumpers", "type": "burst", "trigger": "E109|E111|E113|E117|E119", "zones": "pf_back", "color": "#ffc020", "color2": "#ffffff", "duration_ms": 220, "fade_out_ms": 180, "cooldown_ms": 60, "params": { "radius": 0.04, "grow": 1.2, "core": 0.4, "reach": 3 } },
+    { "id": "matrix: left sling", "type": "comet", "trigger": "E104", "zones": "pf_back", "color": "#ff1030", "color2": "#300008", "duration_ms": 300, "cooldown_ms": 120, "params": { "from": 0, "to": 0.45, "length": 0.2 } },
+    { "id": "matrix: right sling", "type": "comet", "trigger": "E106", "zones": "pf_back", "color": "#ff1030", "color2": "#300008", "duration_ms": 300, "cooldown_ms": 120, "params": { "from": 1, "to": 0.55, "length": 0.2 } },
+    { "id": "matrix: card lit - glow", "type": "burst", "trigger": "E120|E121|E122|E123|E124|E125|E126|E127|E128|E129|E130|E131|E132|E133|E134|E135", "zones": "pf_back", "color": "#ffffff", "color2": "#6030ff", "duration_ms": 600, "fade_out_ms": 350, "cooldown_ms": 150, "opacity": 0.6, "params": { "radius": 0.06, "grow": 1, "reach": 3 } },
+    { "id": "matrix: card A", "type": "text", "trigger": "E122|E123", "zones": "pf_back", "blend": "normal", "color": "#ffffff", "color2": "#ff1030", "duration_ms": 800, "fade_out_ms": 250, "retrigger": "restart", "params": { "text": "A", "mode": "center" } },
+    { "id": "matrix: card K", "type": "text", "trigger": "E124|E125|E126|E127", "zones": "pf_back", "blend": "normal", "color": "#ffc020", "color2": "#ff1030", "duration_ms": 800, "fade_out_ms": 250, "retrigger": "restart", "params": { "text": "K", "mode": "center" } },
+    { "id": "matrix: card Q", "type": "text", "trigger": "E128|E129|E130|E131", "zones": "pf_back", "blend": "normal", "color": "#ff40c0", "color2": "#6030ff", "duration_ms": 800, "fade_out_ms": 250, "retrigger": "restart", "params": { "text": "Q", "mode": "center" } },
+    { "id": "matrix: card J", "type": "text", "trigger": "E132", "zones": "pf_back", "blend": "normal", "color": "#40a0ff", "color2": "#6030ff", "duration_ms": 800, "fade_out_ms": 250, "retrigger": "restart", "params": { "text": "J", "mode": "center" } },
+
+    { "id": "rails: launch", "type": "comet", "trigger": "E145", "zones": "pf_right", "color": "#ffffff", "color2": "#6030ff", "duration_ms": 450, "cooldown_ms": 300, "params": { "from": 0, "to": 1, "length": 0.4 } },
+    { "id": "rails: new ball", "type": "rain", "trigger": "E136", "zones": "rails", "colors": ["#ffffff", "#ffc020"], "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "direction": "up", "density": 6, "speed": 6, "length": 0.25 } },
+    { "id": "rails: drain", "type": "comet", "trigger": "E107", "zones": "rails", "color": "#ff1030", "color2": "#400000", "duration_ms": 900, "fade_out_ms": 300, "cooldown_ms": 500, "params": { "from": 1, "to": 0, "length": 0.4 } },
+    { "id": "rails: left sling", "type": "comet", "trigger": "E104", "zones": "pf_left", "color": "#ffffff", "color2": "#ff1030", "duration_ms": 300, "cooldown_ms": 100, "params": { "from": 0, "to": 0.8, "length": 0.3 } },
+    { "id": "rails: right sling", "type": "comet", "trigger": "E106", "zones": "pf_right", "color": "#ffffff", "color2": "#ff1030", "duration_ms": 300, "cooldown_ms": 100, "params": { "from": 0, "to": 0.8, "length": 0.3 } },
+    { "id": "rails: bumpers", "type": "burst", "trigger": "E109|E111|E113|E117|E119", "zones": "rails", "color": "#ffc020", "color2": "#301000", "duration_ms": 250, "fade_out_ms": 200, "cooldown_ms": 60, "params": { "radius": 0.06, "grow": 0.8, "reach": 0.6 } },
+    { "id": "rails: card lit", "type": "sparkle", "trigger": "E120|E121|E122|E123|E124|E125|E126|E127|E128|E129|E130|E131|E132|E133|E134|E135", "zones": "rails", "color": "#ffc020", "color2": "#6030ff", "duration_ms": 500, "fade_out_ms": 250, "cooldown_ms": 200, "params": { "density": 0.1, "rate_hz": 10 } }
+  ]
+}

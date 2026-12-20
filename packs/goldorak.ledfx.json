@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/llyrric/vpxpluginteensyleds/main/schema/ledfx.schema.json",
+  "format": "ledfx",
+  "format_version": 1,
+  "name": "Goldorak (Original)",
+  "author": "TeensyFX",
+  "version": "1",
+  "description": "Goldorak (an original table, no rom); matched by table name. Its script sends very little: E1 when a game starts and ends, and E2 / E3 when the backglass switches pictures (E2: the Actarus kicker and one lane; E3: the Golgoth rotate trigger, the HAND BEAM lane and one more lane). It makes no DOF calls for the slings, bumpers or flippers (the DOF config's E103, E104 and E129 never fire), so the file reacts to those few events and to big changes on the DMD. Back matrix: GOLDORAK GO! and a launch of gold streaks when a game starts, gold arcs and a punch of streaks on E2, blue arcs and a ring on E3, a ring on a white DMD flash, a slow fall when the game ends. Rails: rushes up both rails at the start, comets on E2 and E3, a short sweep on a DMD scene change. The attract waits 2 minutes without E1, E2 or E3 (there are no switch events to tell play from idle); in the front end it starts right away. Attract: space, the title, Fulguro Poing, FULGURO POING!, the fight and fireworks.",
+  "match": {
+    "tables": ["Goldorak_1.00", "Goldorak"]
+  },
+  "palette": {
+    "primary": "#ffc020",
+    "secondary": "#2a5bff",
+    "accent": "#ff1a10",
+    "highlight": "#ffffff"
+  },
+  "legacy": {
+    "enabled": false
+  },
+  "effects": [
+    { "id": "attract 1: space", "type": "rain", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "color": "#ffffff", "color2": "#0a2a80", "params": { "direction": "left", "density": 1, "speed": 0.6, "length": 0.15 } },
+    { "id": "attract 1: space (stars)", "type": "sparkle", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "pf_back", "color": "#ffc020", "color2": "#2a5bff", "params": { "density": 0.04, "rate_hz": 3 } },
+    { "id": "attract 1: space (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [0, 7500], "zones": "rails", "color": "#2a5bff", "color2": "#000820", "opacity": 0.8, "params": { "count": 3, "length": 0.25, "period_ms": 2800 } },
+    { "id": "attract 2: title", "type": "text", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 14000], "zones": "pf_back", "colors": ["#ffc020", "#ff1a10", "#ffffff", "#2a5bff"], "color_loop": true, "color_ms": 1200, "params": { "text": "GOLDORAK", "speed": 22 } },
+    { "id": "attract 2: title (rails)", "type": "comet", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [7500, 14000], "zones": "rails", "color": "#ffc020", "color2": "#301800", "params": { "count": 2, "length": 0.3, "period_ms": 2000 } },
+    { "id": "attract 3: fulguro poing", "type": "rain", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [14000, 19500], "zones": "pf_back", "colors": ["#ffc020", "#ff1a10", "#ffffff"], "color_loop": true, "color_ms": 900, "params": { "direction": "right", "density": 5, "speed": 5, "length": 0.45 } },
+    { "id": "attract 3: fulguro poing (rails)", "type": "rain", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [14000, 19500], "zones": "rails", "colors": ["#ffc020", "#ff1a10"], "color_loop": true, "color_ms": 900, "params": { "direction": "up", "density": 8, "speed": 7, "length": 0.3 } },
+    { "id": "attract 4: words - sweep", "type": "scanner", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "pf_back", "color": "#2a5bff", "color2": "#000830", "opacity": 0.35, "params": { "mode": "sweep", "period_ms": 2000, "length": 0.3 } },
+    { "id": "attract 4: fulguro poing!", "type": "text", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "pf_back", "blend": "normal", "color": "#ffc020", "color2": "#ff1a10", "params": { "text": "FULGURO POING!", "speed": 22 } },
+    { "id": "attract 4: words (rails)", "type": "scanner", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [19500, 27500], "zones": "rails", "color": "#ff1a10", "color2": "#300000", "params": { "mode": "sweep", "period_ms": 2000, "length": 0.25 } },
+    { "id": "attract 5: the fight", "type": "lightning", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "pf_back", "colors": ["#ffc020", "#2a5bff"], "color_loop": true, "color_ms": 900, "opacity": 0.8, "params": { "from": "center", "arcs": 2, "flicker_ms": 70 } },
+    { "id": "attract 5: the fight (ring)", "type": "shockwave", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "pf_back", "color": "#ff1a10", "color2": "#ffffff", "opacity": 0.6, "params": { "space": "zone", "center": [0.5, 0.5], "radius": 0.9, "width": 0.12, "period_ms": 900 } },
+    { "id": "attract 5: the fight (rails)", "type": "scanner", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [27500, 32500], "zones": "rails", "color": "#ffc020", "color2": "#2a5bff", "params": { "mode": "converge", "period_ms": 900, "length": 0.3 } },
+    { "id": "attract 6: fireworks", "type": "fireworks", "trigger": { "mode": "idle", "events": "E1|E2|E3", "after_ms": 120000 }, "fade_in_ms": 2000, "fade_out_ms": 400, "repeat_ms": 36000, "window_ms": [32500, 36000], "zones": "all", "colors": ["#ffc020", "#2a5bff", "#ff1a10", "#ffffff"], "params": { "rockets": 5, "interval_ms": 300 } },
+
+    { "id": "matrix: game starts - launch", "type": "rain", "trigger": "E1", "zones": "pf_back", "colors": ["#ffc020", "#ffffff", "#2a5bff"], "duration_ms": 2500, "fade_out_ms": 400, "cooldown_ms": 3000, "opacity": 0.35, "params": { "direction": "up", "density": 5, "speed": 4, "length": 0.45 } },
+    { "id": "matrix: game starts - text", "type": "text", "trigger": "E1", "zones": "pf_back", "blend": "normal", "colors": ["#ffc020", "#ffffff", "#ff1a10"], "color_ms": 1200, "duration_ms": 5000, "fade_in_ms": 100, "fade_out_ms": 300, "cooldown_ms": 5000, "params": { "text": "GOLDORAK GO!", "speed": 26 } },
+    { "id": "matrix: game ends", "type": "rain", "trigger": { "events": "E1", "mode": "fall" }, "zones": "pf_back", "colors": ["#2a5bff", "#ff1a10"], "duration_ms": 2000, "fade_out_ms": 800, "cooldown_ms": 3000, "params": { "direction": "down", "density": 3, "speed": 1.2, "length": 0.5 } },
+    { "id": "matrix: E2 - gold arcs", "type": "lightning", "trigger": "E2", "zones": "pf_back", "colors": ["#ffc020", "#ffffff"], "duration_ms": 1000, "fade_out_ms": 300, "cooldown_ms": 500, "retrigger": "restart", "params": { "from": "left", "arcs": 2, "amplitude": 0.4 } },
+    { "id": "matrix: E2 - punch", "type": "rain", "trigger": "E2", "zones": "pf_back", "colors": ["#ffc020", "#ff1a10"], "duration_ms": 800, "fade_out_ms": 300, "cooldown_ms": 500, "opacity": 0.5, "params": { "direction": "right", "density": 4, "speed": 5, "length": 0.4 } },
+    { "id": "matrix: E3 - blue arcs", "type": "lightning", "trigger": "E3", "zones": "pf_back", "colors": ["#2a5bff", "#ffffff"], "duration_ms": 1000, "fade_out_ms": 300, "cooldown_ms": 500, "retrigger": "restart", "params": { "from": "right", "arcs": 2, "amplitude": 0.4 } },
+    { "id": "matrix: E3 - ring", "type": "shockwave", "trigger": "E3", "zones": "pf_back", "color": "#2a5bff", "color2": "#ffffff", "duration_ms": 800, "fade_out_ms": 300, "cooldown_ms": 500, "opacity": 0.7, "params": { "space": "zone", "center": [0.62, 0.5], "radius": 1, "width": 0.14 } },
+    { "id": "matrix: DMD flash", "type": "shockwave", "trigger": "dmd_flash", "zones": "pf_back", "color": "#ffffff", "color2": "#ffc020", "duration_ms": 600, "fade_out_ms": 250, "cooldown_ms": 1000, "opacity": 0.7, "params": { "space": "zone", "center": [0.5, 0.5], "radius": 0.8, "width": 0.12 } },
+
+    { "id": "rails: game starts", "type": "rain", "trigger": "E1", "zones": "rails", "colors": ["#ffc020", "#ffffff", "#2a5bff"], "duration_ms": 1600, "fade_out_ms": 400, "cooldown_ms": 3000, "params": { "direction": "up", "density": 8, "speed": 7, "length": 0.3 } },
+    { "id": "rails: game ends", "type": "comet", "trigger": { "events": "E1", "mode": "fall" }, "zones": "rails", "color": "#ff1a10", "color2": "#2a5bff", "duration_ms": 1200, "fade_out_ms": 400, "cooldown_ms": 3000, "params": { "from": 1, "to": 0, "length": 0.5 } },
+    { "id": "rails: E2", "type": "comet", "trigger": "E2", "zones": "rails", "color": "#ffc020", "color2": "#ff1a10", "duration_ms": 600, "cooldown_ms": 500, "params": { "from": 0, "to": 1, "length": 0.3, "count": 2 } },
+    { "id": "rails: E3", "type": "comet", "trigger": "E3", "zones": "rails", "color": "#2a5bff", "color2": "#ffffff", "duration_ms": 600, "cooldown_ms": 500, "params": { "from": 1, "to": 0, "length": 0.3, "count": 2 } },
+    { "id": "rails: DMD scene change", "type": "scanner", "trigger": "dmd_scene", "zones": "rails", "color": "#ffc020", "color2": "#301800", "duration_ms": 500, "cooldown_ms": 1500, "opacity": 0.7, "params": { "mode": "converge", "length": 0.25 } }
+  ]
+}

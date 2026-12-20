@@ -115,9 +115,9 @@
       "id": "aerosmith",
       "name": "Aerosmith (Original 2021)",
       "file": "aerosmith.ledfx.json",
-      "version": "1",
+      "version": "2",
       "roms": ["aerosmith"],
-      "tables": ["Aerosmith (Original 2021) 1.02 with VR"],
+      "tables": ["Aerosmith (Original 2021) 1.02 with VR", "Aerosmith Pro Sterntribute 2017 v1.02zip with VR (PAD)"],
       "vps_ids": []
     },
     {
@@ -304,9 +304,9 @@
       "id": "batman66",
       "name": "Batman 66 (Original)",
       "file": "batman66.ledfx.json",
-      "version": "1",
+      "version": "2",
       "roms": ["b66_orig"],
-      "tables": ["Batman66_1.1.0"],
+      "tables": ["Batman66_1.1.0", "Batman 66 1.1.0 (PAD)"],
       "vps_ids": []
     },
     {
@@ -1132,9 +1132,9 @@
       "id": "goonies-vpw",
       "name": "The Goonies Never Say Die Pinball (VPW 2021)",
       "file": "goonies-vpw.ledfx.json",
-      "version": "1",
+      "version": "2",
       "roms": [],
-      "tables": ["The Goonies Never Say Die Pinball (VPW 2021)v1.3"],
+      "tables": ["The Goonies Never Say Die Pinball (VPW 2021)v1.3", "The Goonies Never Say Die Pinball (VPW 2021)v1.2"],
       "vps_ids": []
     },
     {
@@ -1267,9 +1267,9 @@
       "id": "hpgof",
       "name": "Harry Potter and the Goblet of Fire (original)",
       "file": "hpgof.ledfx.json",
-      "version": "1",
+      "version": "2",
       "roms": ["hpgof"],
-      "tables": ["hpgf-052-DOF"],
+      "tables": ["hpgf-052-DOF", "harry potter-049-DOF"],
       "vps_ids": []
     },
     {

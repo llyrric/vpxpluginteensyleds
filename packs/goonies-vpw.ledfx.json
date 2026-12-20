@@ -4,10 +4,10 @@
   "format_version": 1,
   "name": "The Goonies Never Say Die Pinball (VPW 2021)",
   "author": "TeensyFX",
-  "version": "1",
+  "version": "2",
   "description": "All TeensyFX effects, in place of the DOF config's (goonies). An original table that sends only DOF E events; matched by table name, because the other Goonies table (an FP conversion) uses the same game name with different events. Rails: a lantern burning while the ball waits in the shooter lane, a shot up the right rail on the launch, comets for the slings, lanes, orbits and spinners, a red fall down the outlanes, bone-white lightning when the ball drops into the bone organ, gold rain on the jackpots, fireworks on the knocker. Back matrix: the sea rolling across on a new ball, bone glows on the organ targets, Sloth and Data target glows on their side, the organ's arcs, One-Eyed Willy's gold raining on the jackpots, MULTIBALL when the multiball starts, SUPER JACKPOT with fireworks, a red fall on a drain. Attract: the sea cave, the title, the treasure, GOONIES NEVER SAY DIE!, booby traps, fireworks.",
   "match": {
-    "tables": ["The Goonies Never Say Die Pinball (VPW 2021)v1.3"]
+    "tables": ["The Goonies Never Say Die Pinball (VPW 2021)v1.3", "The Goonies Never Say Die Pinball (VPW 2021)v1.2"]
   },
   "palette": {
     "primary": "#ffb000",

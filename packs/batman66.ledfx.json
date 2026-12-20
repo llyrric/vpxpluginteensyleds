@@ -4,11 +4,11 @@
   "format_version": 1,
   "name": "Batman 66 (Original)",
   "author": "TeensyFX",
-  "version": "1",
+  "version": "2",
   "description": "All TeensyFX effects, in place of the DOF config's (b66_orig), for the full-code Batman 66 original, which sends only DOF E events. Back matrix: the show's own fight words when the table shows them in multiball and villain escapes (CRUNCH! OUCH! SOCK! THWACK! ZOK! CRASH! KAPOW! KLONK! POWIE! POW! EEEYOW! KRUNCH!) over comic starbursts, JACKPOT! and SUPER JACKPOT with fireworks, BAT TURN! with the Batmobile tearing across, BATCAVE, the Bat Computer and crime analyzer twinkling, Joker arcs, Riddler green orbits, the theme song's BATMAN! beats as rings. Rails: the Batmobile's afterburner in the shooter lane, comets for slings, lanes, orbits and ramps, the beacon sweeping when it lights, lightning for the Bat Phone, the Joker and the crane, rising storms for jackpots and villains caught. The attract waits on flippers, slings, bumpers and lanes, as the table has no switches to wait on.",
   "match": {
     "roms": ["b66_orig"],
-    "tables": ["Batman66_1.1.0"]
+    "tables": ["Batman66_1.1.0", "Batman 66 1.1.0 (PAD)"]
   },
   "palette": {
     "primary": "#ffe000",

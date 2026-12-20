@@ -4,11 +4,11 @@
   "format_version": 1,
   "name": "Harry Potter and the Goblet of Fire (original)",
   "author": "TeensyFX",
-  "version": "1",
+  "version": "2",
   "description": "All TeensyFX effects, in place of the DOF config's (hpgof, directoutputconfig30.ini version 5573). An original table with no rom: it sends DOF E events, so the attract waits on the flippers, slings, bumpers and launch. Rails: blue flames while the ball waits in the shooter lane and a comet up the right rail on the launch, blue fire when the goblet lights, red dragon fire rising up both rails, comets for the slings and lanes, glows beside the bumpers and the POTTER targets, a red fall on a drain. Back matrix: the goblet's blue fire, the dragon's red fire with a shockwave, DRAGON MULTIBALL, JACKPOT and SUPER JACKPOT, SKILL SHOT and EXTRA BALL, rising bubbles for the merpeople, a green poof for the potion, gold bursts where the POTTER targets are, colored flasher glows, fireworks for a special or a high score. Attract: the goblet's blue fire, the title, the dragon, THE GOBLET OF FIRE, a wand duel and fireworks.",
   "match": {
     "roms": ["hpgof"],
-    "tables": ["hpgf-052-DOF"]
+    "tables": ["hpgf-052-DOF", "harry potter-049-DOF"]
   },
   "palette": {
     "primary": "#2090ff",

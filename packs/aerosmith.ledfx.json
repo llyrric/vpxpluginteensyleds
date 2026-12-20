@@ -4,11 +4,11 @@
   "format_version": 1,
   "name": "Aerosmith (Original 2021)",
   "author": "TeensyFX",
-  "version": "1",
+  "version": "2",
   "description": "Aerosmith (original 2021, no rom). All TeensyFX effects, in place of the DOF config's (aerosmith, directoutputconfig30.ini version 5573). This table only sends a few DOF events (E1xx/E2xx calls in its script; most of the events in DOF's config for it are never sent), so the file is built on those: the autoplunger launch, the skill shot, a mode shot scored, the four flasher domes the script flashes after each scored shot (left shots start on the left, right shots on the right) and while the ball is in the scoop, extra ball, extra game, and the lights going out for a video. Matrix: SKILL SHOT! over purple arcs, a shockwave on each scored shot, sweeps from the side the shot was on, EXTRA BALL and EXTRA GAME with fireworks. Rails: launch comets, lightning on the skill shot, a converge on each scored shot. The attract waits for 20 s without any DOF event (E*), since the table sends no switch events.",
   "match": {
     "roms": ["aerosmith"],
-    "tables": ["Aerosmith (Original 2021) 1.02 with VR"]
+    "tables": ["Aerosmith (Original 2021) 1.02 with VR", "Aerosmith Pro Sterntribute 2017 v1.02zip with VR (PAD)"]
   },
   "palette": {
     "primary": "#ffb035",

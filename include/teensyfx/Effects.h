@@ -16,6 +16,14 @@
 //   sparkle         random twinkling pixels
 //   plasma          animated color field between color and color2
 //   rainbow         moving hue cycle
+//   burst           glow around the event's place on the table
+//   fire            flames rising from the bottom / front end
+//   meter           a bar filled to a level (fixed, event value, or how many lamps are on)
+//   scanner         sweep / converge / diverge / bounce
+//   lightning       jagged bolt with re-strikes
+//   text            5x7 pixel text on a matrix, scrolling or still
+//   fireworks       rockets bursting into falling sparks
+//   rain            falling (or rising) drops
 #pragma once
 
 #include "teensyfx/Color.h"
@@ -60,6 +68,7 @@ struct EffectFrame
    float t = 0.f;                  // seconds since the instance started (scaled by speed)
    float progress = 0.f;           // 0..1 over the duration, 0 for endless instances
    float envelope = 1.f;           // fade in/out * trigger intensity
+   float level = 1.f;              // the trigger's intensity alone (event value for "follow" triggers)
    Color color;                    // resolved colors
    Color color2;
    uint32_t seed = 0;              // per instance random seed
@@ -95,6 +104,8 @@ public:
    virtual void Configure(const JsonValue& params, std::vector<std::string>& warnings) { (void)params; (void)warnings; }
    // Returns the intensity (0..1, coverage) and color for a pixel. Return alpha 0 to leave the pixel untouched.
    virtual float Shade(const RenderContext& ctx, const EffectFrame& f, const PixelInfo& p, Color& out) const = 0;
+   // True when the effect draws the trigger level itself (a meter): its opacity then leaves the level out
+   [[nodiscard]] virtual bool UsesLevel() const { return false; }
 };
 
 // Creates an effect by type name, nullptr if unknown

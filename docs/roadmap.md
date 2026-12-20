@@ -70,6 +70,7 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
 | 5 | Community pack downloads (manifest, daily, F12 switch) | Done, cfbbc35, live download tested |
 | 6 | Hardware: test patterns (outputs with pins, blocks of 64 LEDs, one zone at a time), layout `corrections`, `test --sweep`, recovery of a Teensy stuck in a frame, no resend of unchanged frames (stopped the matrix flicker) | Done, checked on the cabinet |
 | 7 | Old DOF effects or TeensyFX files: F12 "Effects" + per-table choice, `teensyfx-cli convert` (area effects, frame-by-frame check against DOF: all 1375 convertible tables of the config identical), area effects in the format and schema | Done, checked on the cabinet with Fish Tales |
+| 8 | Back matrix 56 wide (all 448 LEDs), shared `packs_folder` for both VPX installs, new effects: fire, meter, scanner, lightning, text (5x7 font), fireworks, rain; `effects-demo` pack | Done, checked on the cabinet (meter, matrix lightning and fireworks to polish) |
 
 ## Still to do
 
@@ -77,10 +78,7 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
   but nothing feeds it yet. Decided (2026-12-19): game sound only (PinMAME / AltSound streams on the VPX
   audio bus), a visualizer in attract mode and a soft glow under the events during play (to re-check now that
   the generic effects have no steady light).
-- **Back matrix width**: 32x8 + three 8x8 panels = 448 LEDs (56 wide), the layout drives 432 (54 wide);
-  the last 16 LEDs get no data. Check if those 2 columns are visible.
 - **Layer 0 smoothing / decay**: packs can set `legacy.smoothing_ms`; it is read but not applied yet.
-- **Particles** effect for Layer 2 (comets, shockwaves, plasma and the others exist).
 - **VPS ID matching**: packs and the manifest accept `vps_ids`, but the plugin does not know the table's VPS ID yet.
 - **More packs** in the repository beyond AFM.
 - **Cross-platform**: the code has a POSIX serial port, but only the Windows build has been built and tested.

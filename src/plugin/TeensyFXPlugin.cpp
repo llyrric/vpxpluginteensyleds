@@ -354,15 +354,21 @@ static void SelectPack()
                LOGW("TeensyFX file "s + teensyfx::PathToUtf8(beside) + ": " + w);
          }
       }
-      // 2. Plugin packs folder (files made by teensyfx-cli convert), then the downloaded community packs,
-      //    matched by rom, else by the table's DOF config name (tablemappings.xml) or file name
+      // 2. The shared packs folder (packs_folder in cabinet_layout.json), the plugin packs folder, then the downloaded
+      //    community packs, matched by rom, else by the table's DOF config name (tablemappings.xml) or file name
       if (!pack)
       {
          const std::string configName = currentRom.empty() ? dofCache.ConfigName(currentLayout.dof, "", table.name) : currentRom;
-         for (const char* folder : { "packs", "cache" })
+         // the shared packs folder of the layout (both VPX installs), the plugin's own packs, then the downloads
+         std::vector<std::filesystem::path> folders;
+         if (!currentLayout.packsFolder.empty())
+            folders.push_back(PluginFolder() / teensyfx::PathFromUtf8(currentLayout.packsFolder)); // an absolute path replaces the plugin folder
+         folders.push_back(PluginFolder() / "packs");
+         folders.push_back(PluginFolder() / "cache");
+         for (const auto& folder : folders)
          {
             teensyfx::PackLibrary lib;
-            lib.ScanFolder(teensyfx::PathToUtf8(PluginFolder() / folder));
+            lib.ScanFolder(teensyfx::PathToUtf8(folder));
             pack = lib.FindBest(configName, table.name, "");
             if (pack)
                break;

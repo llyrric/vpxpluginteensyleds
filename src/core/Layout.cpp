@@ -416,6 +416,8 @@ bool CabinetLayout::LoadJson(const JsonValue& root, std::string& error)
       }
    }
 
+   packsFolder = root["packs_folder"].AsString("");
+
    // "corrections": [ { "output": 1, "leds": "1-128", "gain": 1.6, "rgb": [1, 1.1, 1.2] } ]
    for (const JsonValue& jc : root["corrections"].Items())
    {

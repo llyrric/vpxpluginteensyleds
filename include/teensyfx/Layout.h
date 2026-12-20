@@ -116,6 +116,7 @@ public:
    std::vector<Zone> zones;
    DofLink dof;                            // optional link to DOF table configs
    std::vector<LedCorrection> corrections; // per LED range brightness / color fixes
+   std::string packsFolder;                // TeensyFX files shared by several VPX installs (absolute, or relative to the layout file); empty = none
 
    bool LoadFile(const std::string& path, std::string& error);
    bool LoadJson(const JsonValue& root, std::string& error);

@@ -269,6 +269,7 @@ void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
       f.t = static_cast<float>(elapsedMs / 1000.0) * s.speed;
       f.progress = s.durationMs > 0 ? static_cast<float>(std::clamp(elapsedMs / s.durationMs, 0.0, 1.0)) : 0.f;
       f.envelope = envelope * intensity;
+      f.level = intensity;
       const Color* eventColor = it->hasEventColor ? &it->eventColor : nullptr;
       f.color = s.color.Resolve(*ctx.palette, eventColor);
       f.color2 = s.color2.Resolve(*ctx.palette, eventColor);
@@ -277,7 +278,7 @@ void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
       f.spotY = it->spotY;
       f.placed = it->placed;
       f.acrossMin = it->acrossMin;
-      const float opacity = s.opacity * mix * f.envelope;
+      const float opacity = s.opacity * mix * (p.effect->UsesLevel() ? envelope : f.envelope);
       if (opacity > 0.f)
       {
          for (int idx : p.pixels)

@@ -73,7 +73,8 @@ int Usage()
       "                                          run the table's DOF config effects (layer 0) with simulated events\n"
       "  convert <layout.json> <rom or table>... [--out DIR] [--force] [--seconds N]\n"
       "                                          write a TeensyFX file per table from its DOF config (one \"area\"\n"
-      "                                          effect per DOF setting; default DIR: packs beside the layout), then\n"
+      "                                          effect per DOF setting; default DIR: the layout's packs_folder, else packs\n"
+      "                                          beside the layout), then\n"
       "                                          check it lights the LEDs like DOF (N s of random events, default 120).\n"
       "                                          An existing file is kept unless --force.\n"
       "  dof-check <layout.json> [rom]           load every table (or one) of the DOF configs and report what\n"
@@ -679,7 +680,10 @@ int main(int argc, char** argv)
       CabinetLayout layout;
       if (!LoadLayout(pos[0], layout))
          return 1;
-      const std::filesystem::path outDir = opts.count("out") ? PathFromUtf8(opts["out"]) : PathFromUtf8(pos[0]).parent_path() / "packs";
+      // default: the layout's shared packs folder, else "packs" beside the layout
+      const std::filesystem::path layoutDir = PathFromUtf8(pos[0]).parent_path();
+      const std::filesystem::path outDir = opts.count("out") ? PathFromUtf8(opts["out"])
+         : layoutDir / (layout.packsFolder.empty() ? std::filesystem::path("packs") : PathFromUtf8(layout.packsFolder));
       std::error_code ec;
       std::filesystem::create_directories(outDir, ec);
       dof::ConfigCache cache;

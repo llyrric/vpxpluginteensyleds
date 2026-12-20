@@ -55,6 +55,10 @@
         "additionalProperties": false
       }
     },
+    "packs_folder": {
+      "description": "Folder of TeensyFX table files shared by several VPX installs (absolute, or relative to this file). Searched before the plugin's own packs folder; teensyfx-cli convert writes there.",
+      "type": "string"
+    },
     "corrections": {
       "description": "Brightness / color fixes for ranges of LEDs on an output, e.g. matrix panels of another LED type that look dimmer in the same chain",
       "type": "array",

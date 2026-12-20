@@ -3,7 +3,7 @@
   "controller": {
     "type": "teensy",
     "port": "COM3",
-    "outputs": [432, 144, 144]
+    "outputs": [448, 144, 144]
   },
   "zones": [
     {
@@ -12,7 +12,7 @@
       "tags": ["strip", "right_rail", "rails", "right"],
       "type": "strip",
       "count": 144,
-      "first_led": 433,
+      "first_led": 449,
       "arrangement": "TopDownLeftRight",
       "color_order": "GRB",
       "brightness": 0.0627451,
@@ -24,7 +24,7 @@
       "tags": ["strip", "left_rail", "rails", "left"],
       "type": "strip",
       "count": 144,
-      "first_led": 577,
+      "first_led": 593,
       "arrangement": "TopDownLeftRight",
       "color_order": "GRB",
       "brightness": 0.0627451,
@@ -35,7 +35,7 @@
       "name": "PF Back",
       "tags": ["matrix", "backboard", "back"],
       "type": "matrix",
-      "width": 54,
+      "width": 56,
       "height": 8,
       "first_led": 1,
       "arrangement": "BottomUpAlternateRightLeft",
@@ -44,9 +44,10 @@
       "placement": { "x0": 0, "y0": 1, "x1": 1, "y1": 1 }
     }
   ],
+  "packs_folder": "E:\\pinball files\\TeensyFX packs",
   "corrections": [
     { "output": 1, "leds": "1-128", "gain": 4.5 },
-    { "output": 1, "leds": "385-432", "gain": 4.5 }
+    { "output": 1, "leds": "385-448", "gain": 4.5 }
   ],
   "dof": {
     "config_dir": "E:\\DOF\\Config",

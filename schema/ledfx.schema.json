@@ -75,7 +75,7 @@
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "type": { "enum": ["solid", "flash", "pulse", "breathe", "strobe", "gradient", "wipe", "comet", "chase", "shockwave", "sparkle", "plasma", "rainbow", "burst"] },
+        "type": { "enum": ["solid", "flash", "pulse", "breathe", "strobe", "gradient", "wipe", "comet", "chase", "shockwave", "sparkle", "plasma", "rainbow", "burst", "fire", "meter", "scanner", "lightning", "text", "fireworks", "rain"] },
         "trigger": { "$ref": "#/$defs/trigger" },
         "zones": { "$ref": "#/$defs/stringOrList" },
         "color": { "$ref": "#/$defs/color" },

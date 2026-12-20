@@ -15,9 +15,11 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 ## Where packs are found
 
 1. `<table file name>.ledfx.json` next to the table's `.vpx` (always used for that table)
-2. `packs/` in the plugin folder, matched by `match` (best score wins)
-3. `cache/` in the plugin folder: community packs, downloaded from this repository's `packs/` folder (see
-   [Community packs](#community-packs)). Your own packs in `packs/` win over them for the same table.
+2. The shared packs folder, `packs_folder` in `cabinet_layout.json` (absolute, or relative to the layout): one
+   folder for several VPX installs, matched by `match` (best score wins)
+3. `packs/` in the plugin folder, matched the same way
+4. `cache/` in the plugin folder: community packs, downloaded from this repository's `packs/` folder (see
+   [Community packs](#community-packs)). Your own packs win over them for the same table.
 
 ## Old DOF effects or TeensyFX files
 
@@ -33,7 +35,7 @@ Start a table's file from its DOF config:
 teensyfx-cli convert cabinet_layout.json ft_l5
 ```
 
-It writes `packs/ft.ledfx.json` beside the layout (the plugin folder when you give the installed layout), with
+It writes `ft.ledfx.json` into the layout's `packs_folder` (else `packs/` beside the layout), with
 one [area effect](#area-effects) per DOF setting, then checks that the file lights the LEDs exactly like the DOF
 config: two minutes of random table events, compared frame by frame. Give several roms or table names at once;
 `--out DIR` writes elsewhere. An existing file is never replaced unless you add `--force` (your changes would be
@@ -134,6 +136,13 @@ TeensyFX's own events have names: `dmd_scene` and `dmd_flash` (see [DMD reaction
 | `plasma` | Animated field between `color` and `color2`; `scale` (2), `space` (`cabinet` or `zone`) |
 | `rainbow` | Hue cycle along `axis`; `scale` (1), `speed_hz` (0.3), `saturation` (1) |
 | `burst` | Glow around a spot, from `color2` at the edge to `color` at the core; `radius` (0.1), `grow` (0.5, radius growth over the duration), `core` (0.25), `reach` (0.5). The spot is where the event happens on the table when TeensyFX could place it (see [Event positions](#event-positions)): along each LED line at that height or left/right position, full on the line nearest to it and fading out over `reach` on lines farther away. Events it could not place always light the same pixel of the effect (picked from the event number); other triggers a random one |
+| `fire` | Flames rising from the bottom of a matrix or the front end of a strip: `color2` (embers, default a darker `color`) to `color` to yellow-white; `height` (0.7 of the zone), `speed` (1.2), `scale` (1, size of the flicker) |
+| `meter` | A bar filled along `axis` up to `level`: a number 0-1, `"value"` (default: the trigger's value, for `"mode": "follow"` triggers), or `"count"` (the share of `events`, e.g. `"L41\|L42\|L43"`, that are on: progress lamps); `color` to `color2` along the bar, `fill_ms` (300, fills up when it starts), `track` (0, dim level of the empty part), `softness` (0.02) |
+| `scanner` | `mode`: `sweep` (back and forth), `converge` (from both ends to the middle), `diverge` (from the middle to the ends), `bounce` (a dropped ball bouncing to rest at the front end / left); `period_ms` (1500, `bounce`: 600 = the first fall), `length` (0.15, tail), `head` (0.02), `elasticity` (0.6, `bounce`); tail tinted by `color2` |
+| `lightning` | A jagged bolt with re-strikes and an afterglow: on a strip a random stretch of `length` (0.6), on a matrix top to bottom; `strikes` (3), `glow_ms` (250), `flash` (0.15, dim flash of the whole zone) |
+| `text` | Matrix only: `text` in a 5x7 font (A-Z, 0-9, `! ? . , : - + ' " / * # % = < > ( ) & $`); `mode` `scroll` (default, right to left; endless instances repeat after `gap` (8) columns) or `center`; `speed` (24 columns/s), `row` (top row, default centered), `spacing` (1), `blink_hz` (0); `color2` shades the letters top to bottom |
+| `fireworks` | Rockets that rise and burst into falling sparks (on a strip: up the strip, sparks along it); `rockets` (3), `interval_ms` (450), `sparks` (14), `rise_ms` (550), `burst_ms` (1200), `size` (1), `colors` (`random`, or `palette`: `color` / `color2`) |
+| `rain` | Drops falling down each matrix column and strip; `direction` (`down`, or `up` for rising sparks / bubbles), `density` (1.5 drops per second per column), `speed` (1), `length` (0.3, tail); `color2` tints the tail |
 
 ### Area effects
 

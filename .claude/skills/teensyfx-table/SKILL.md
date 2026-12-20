@@ -94,3 +94,8 @@ Once the user is happy with it:
 - Rails need more than you'd think: rain on a rail looked sparse until density 6-8 and speed 6-7.
 - Flashing a whole rail for a small event (a red strobe for an outlane) is too heavy. Use a short streak where it happened instead.
 - `rain` with `direction` `left` or `right` on the matrix streaks along the rows: warp, hyperspace, speed. On a rail, `left`/`right` mean down/up.
+- A table with no rom (an original, or an EM) sends only DOF `E` events. Its attract can't wait on `W*`, or it would start during play. Wait on the events that happen all the time in a game instead (flippers, slings, bumpers, launch), for example `"events": "E101|E102|E103|E104|E105"`.
+- A table whose script never starts a controller (no `LoadVPM` / `LoadEM` / `LoadController` call, or `B2SOn` stays false) sends nothing at all. Skip it and tell the user what would fix it.
+- A rom match is a prefix that must be followed by `_` or a digit, so `cc` matches `cc_13` but not `ccc`. When a rom is shared with another game (a retheme on an old rom), match by table names only.
+- Only write a word like "MULTIBALL" or "JACKPOT" on an event you're sure means that. A solenoid that releases locked balls may also fire in a ball search. When unsure, use a strong effect without the word.
+- Look in the Tables folder for other versions of the same table (mods, VPW versions, renamed copies) and put every file name in `match.tables`.

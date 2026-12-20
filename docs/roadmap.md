@@ -48,6 +48,8 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
   this table" overrides it, saved in `table-settings.json` next to the plugin. Files start from the DOF config
   with `teensyfx-cli convert` (CLI only, one table at a time), as DOF style "area" effects to improve on.
 - Packs live in github.com/llyrric/vpxpluginteensyleds under `packs/` with `packs/manifest.json`.
+- No generic PUP effects (2026-12-19): PUP-driven lighting goes in each table's TeensyFX file. PUP fires on
+  the same controller events TeensyFX already gets (S, W, L, G, and E for DOF calls).
 - No DMD mirroring: the back matrix (PF Back) is only for effects (2026-12-19). The DMD gives colors, and
   `dmd_scene` / `dmd_flash` triggers for packs.
 - The generic effects light the LEDs only when something happens (solenoids, switches, DOF calls); no steady
@@ -75,8 +77,6 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
   but nothing feeds it yet. Decided (2026-12-19): game sound only (PinMAME / AltSound streams on the VPX
   audio bus), a visualizer in attract mode and a soft glow under the events during play (to re-check now that
   the generic effects have no steady light).
-- **PUP calls as triggers**: the user wants PUP calls to count as table events. VPX's PUP plugin does not
-  load on the cabinet yet (`Plugin PUP failed to load library`).
 - **Back matrix width**: 32x8 + three 8x8 panels = 448 LEDs (56 wide), the layout drives 432 (54 wide);
   the last 16 LEDs get no data. Check if those 2 columns are visible.
 - **Layer 0 smoothing / decay**: packs can set `legacy.smoothing_ms`; it is read but not applied yet.

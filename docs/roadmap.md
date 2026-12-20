@@ -71,7 +71,8 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
 | 6 | Hardware: test patterns (outputs with pins, blocks of 64 LEDs, one zone at a time), layout `corrections`, `test --sweep`, recovery of a Teensy stuck in a frame, no resend of unchanged frames (stopped the matrix flicker) | Done, checked on the cabinet |
 | 7 | Old DOF effects or TeensyFX files: F12 "Effects" + per-table choice, `teensyfx-cli convert` (area effects, frame-by-frame check against DOF: all 1375 convertible tables of the config identical), area effects in the format and schema | Done, checked on the cabinet with Fish Tales |
 | 8 | Back matrix 56 wide (all 448 LEDs), shared `packs_folder` for both VPX installs, new effects: fire, meter, scanner, lightning, text (5x7 font), fireworks, rain; `effects-demo` pack | Done, checked on the cabinet |
-| 9 | `colors` lists (fade through several colors) for every effect; matrix fireworks and lightning reworked; meter tip and full flash; `play --every` | Done, checked on the cabinet (matrix lightning still only OK) |
+| 9 | `colors` lists (fade through several colors) for every effect; matrix fireworks and lightning reworked; meter tip and full flash; `play --every` | Done, checked on the cabinet |
+| 10 | Lightning `arc` mode: a jagged bolt crackling side to side across the matrix (default on a matrix; the top-down bolt is `mode: strike`) | Done, checked on the cabinet |
 
 ## Still to do
 

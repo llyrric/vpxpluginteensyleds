@@ -598,7 +598,7 @@ private:
 class LightningEffect : public Effect
 {
 public:
-   void Configure(const JsonValue& p, std::vector<std::string>&) override
+   void Configure(const JsonValue& p, std::vector<std::string>& w) override
    {
       m_strikes = std::clamp(p["strikes"].AsInt(3), 1, 8);
       m_glowMs = std::max(10.f, Param(p, "glow_ms", 250.f));
@@ -606,11 +606,25 @@ public:
       m_flash = p.Has("flash") ? std::clamp(Param(p, "flash", 0.15f), 0.f, 1.f) : -1.f;
       m_bolts = std::clamp(p["bolts"].AsInt(1), 1, 4);
       m_branches = std::clamp(p["branches"].AsInt(2), 0, 4);
+      const std::string mode = ToLower(p["mode"].AsString("arc"));
+      m_arc = mode != "strike";
+      if (m_arc && mode != "arc")
+         w.push_back("lightning: mode must be arc or strike");
+      m_flickerMs = std::max(10.f, Param(p, "flicker_ms", 50.f));
+      m_growMs = std::max(0.f, Param(p, "grow_ms", 120.f));
+      const std::string from = ToLower(p["from"].AsString("left"));
+      m_from = from == "right" ? 1 : from == "center" ? 2 : 0;
+      m_arcs = std::clamp(p["arcs"].AsInt(1), 1, 4);
+      m_amplitude = std::clamp(Param(p, "amplitude", 0.4f), 0.f, 1.f);
+      m_row = p.Has("row") ? std::clamp(Param(p, "row", 0.5f), 0.f, 1.f) : -1.f;
+      m_core = std::clamp(Param(p, "core", 0.5f), 0.f, 1.f);
    }
    float Shade(const RenderContext& ctx, const EffectFrame& f, const PixelInfo& p, Color& out) const override
    {
       const Zone& z = ctx.layout->zones[p.zone];
-      return z.IsMatrix() ? ShadeMatrix(z, f, p, out) : ShadeStrip(z, f, p, out);
+      if (!z.IsMatrix())
+         return ShadeStrip(z, f, p, out);
+      return m_arc ? ShadeArc(z, f, p, out) : ShadeMatrix(z, f, p, out);
    }
 
 private:
@@ -722,6 +736,81 @@ private:
       return v;
    }
 
+   // Arc: a jagged bolt across the matrix from side to side, in `color` with a white core. It shoots across,
+   // then crackles: the path jumps to a new shape every `flicker_ms`, with forks and brightness flicker.
+   [[nodiscard]] float ArcY(const Zone& z, const EffectFrame& f, uint32_t frame, int arc, int x) const
+   {
+      const float H = static_cast<float>(z.height - 1);
+      const uint32_t s = f.seed * 7u + frame * 0x9E37u + static_cast<uint32_t>(arc) * 0x51EDu;
+      const float center = m_row >= 0.f ? m_row * H : H * 0.5f;
+      const float amp = m_amplitude * H;
+      // control points every 3-5 columns joined by straight lines: sharp zigzag corners
+      const int seg = 4;
+      const int i = x / seg;
+      const float k = static_cast<float>(x - i * seg) / static_cast<float>(seg);
+      const auto point = [&](int n) {
+         return center + (Hash01(s, static_cast<uint32_t>(n), 81u) * 2.f - 1.f) * amp;
+      };
+      float y = point(i) * (1.f - k) + point(i + 1) * k;
+      // a little crackle per column
+      y += (Hash01(s, static_cast<uint32_t>(x), 82u) - 0.5f) * 0.9f;
+      return std::clamp(y, 0.f, H);
+   }
+
+   float ShadeArc(const Zone& z, const EffectFrame& f, const PixelInfo& p, Color& out) const
+   {
+      const float tMs = f.t * 1000.f;
+      const int W = z.width;
+      const int px = p.px;
+      const float py = static_cast<float>(p.py);
+      // shooting across first
+      const float grow = m_growMs > 0.f ? std::min(1.f, tMs / m_growMs) : 1.f;
+      bool reached;
+      if (m_from == 1) reached = static_cast<float>(W - 1 - px) <= grow * static_cast<float>(W);
+      else if (m_from == 2) reached = std::abs(static_cast<float>(px) - static_cast<float>(W - 1) * 0.5f) <= grow * static_cast<float>(W) * 0.5f;
+      else reached = static_cast<float>(px) <= grow * static_cast<float>(W);
+      if (!reached)
+         return 0.f;
+      const uint32_t frame = static_cast<uint32_t>(tMs / m_flickerMs);
+      // brightness flicker, with short dropouts
+      const float fl = Hash01(f.seed, frame, 90u);
+      const float level = grow < 1.f ? 1.f : fl < 0.1f ? 0.15f : 0.7f + 0.3f * fl;
+      float best = 0.f, core = 0.f;
+      for (int a = 0; a < m_arcs; a++)
+      {
+         const float y = ArcY(z, f, frame, a, px);
+         const float yl = px > 0 ? ArcY(z, f, frame, a, px - 1) : y;
+         const float yr = px < W - 1 ? ArcY(z, f, frame, a, px + 1) : y;
+         // the column covers the rows from its own y to halfway to its neighbors, so the line stays connected
+         const float lo = std::min({ y, (y + yl) * 0.5f, (y + yr) * 0.5f });
+         const float hi = std::max({ y, (y + yl) * 0.5f, (y + yr) * 0.5f });
+         const float d = py < lo - 0.5f ? lo - 0.5f - py : py > hi + 0.5f ? py - hi - 0.5f : 0.f;
+         float v = d <= 0.f ? 1.f : std::exp(-d * d / 0.35f) * 0.45f;
+         if (d <= 0.f)
+            core = std::max(core, 1.f);
+         // forks: short diagonal offshoots
+         for (int b = 0; b < m_branches; b++)
+         {
+            const uint32_t bs = f.seed + frame * 131u + static_cast<uint32_t>(a) * 17u + static_cast<uint32_t>(b) * 5u;
+            const int cx = static_cast<int>(Hash01(bs, 1u, 83u) * static_cast<float>(W - 1));
+            const int dirY = Hash01(bs, 2u, 83u) < 0.5f ? -1 : 1;
+            const int dirX = Hash01(bs, 3u, 83u) < 0.5f ? -1 : 1;
+            const int len = 2 + static_cast<int>(Hash01(bs, 4u, 83u) * 2.f);
+            const int steps = (px - cx) * dirX;
+            if (steps < 1 || steps > len)
+               continue;
+            const float by = ArcY(z, f, frame, a, cx) + static_cast<float>(dirY * steps);
+            if (std::abs(py - by) < 0.6f)
+               v = std::max(v, 0.6f * (1.f - 0.2f * static_cast<float>(steps)));
+         }
+         best = std::max(best, v);
+      }
+      if (best <= 0.f)
+         return 0.f;
+      out = core > 0.f ? Lerp(f.color, Color(1.f, 1.f, 1.f), m_core) : f.color;
+      return best * level;
+   }
+
    float ShadeMatrix(const Zone& z, const EffectFrame& f, const PixelInfo& p, Color& out) const
    {
       const float tMs = f.t * 1000.f;
@@ -763,6 +852,9 @@ private:
 
    static constexpr float kLeaderMs = 60.f;
    int m_strikes = 3, m_bolts = 1, m_branches = 2;
+   bool m_arc = true;
+   int m_from = 0, m_arcs = 1;
+   float m_flickerMs = 50.f, m_growMs = 120.f, m_amplitude = 0.4f, m_row = -1.f, m_core = 0.5f;
    float m_glowMs = 250.f, m_length = 0.6f, m_flash = -1.f;
 };
 

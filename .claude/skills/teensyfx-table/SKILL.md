@@ -83,7 +83,7 @@ The paths below are the pincab's. On another PC (no `E:\pinball files\VPX 10.9`)
 
 Once the user is happy with it:
 - Put the file in `packs/` in the repo.
-- Add or update its entry in `packs/manifest.json`. Raise the `version` of the file and of its manifest entry together whenever an existing file changes, so other cabinets download it again.
+- Add its entry to `packs/manifest.json` with `scripts/add-manifest.ps1 -Repo <repo> -Ids <id>,<id>` (it keeps the file's formatting; PowerShell's own JSON writer reformats the whole file). Raise the `version` of the file and of its manifest entry together whenever an existing file changes, so other cabinets download it again.
 - Add a line to `docs/roadmap.md`.
 - Commit. Ask the user before pushing to GitHub.
 

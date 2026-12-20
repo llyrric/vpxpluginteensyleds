@@ -12,6 +12,9 @@
 #include "teensyfx/PackUpdater.h"
 #include "teensyfx/VpxTable.h"
 #include "teensyfx/Util.h"
+#include "teensyfx/Dmd.h"
+
+#include "stb_image.h"
 
 #include <algorithm>
 #include <array>
@@ -55,7 +58,7 @@ int Usage()
       "  layout <layout.json>                    show a layout summary\n"
       "  validate <file.ledfx.json|layout.json>  check a pack or layout file\n"
       "  probe <layout.json> [--port P]          connect to the Teensy, show its info, clear the LEDs\n"
-      "  test <layout.json> <zones|chase|rgb|white> [--seconds N] [--port P]\n"
+      "  test <layout.json> <zones|chase|rgb|white|outputs|blocks|zone-by-zone> [--seconds N] [--port P] [--sweep \"1.6,2,3\"]\n"
       "                                          show a test pattern\n"
       "  play <layout.json> <pack.ledfx.json> [--events \"S1@0.5 L45=1@1 L45=0@3\"] [--seconds N] [--dry] [--port P]\n"
       "                                          run a pack with simulated events (KEY@t pulses 100 ms,\n"
@@ -73,6 +76,9 @@ int Usage()
       "  table-map <table.vpx> [--script]        show where the table's switches, solenoids, lamps and DOF events are\n"
       "  table-map --summary <tables.vpx...>     placed events per table\n"
       "  palette <tables.vpx...> [--html F]      automatic palette of each table from its art (F: swatches page)\n"
+      "  dmd <frames.png...> [--ms N] [--mono] [--colorizer]\n"
+      "                                          run the DMD analysis on a sequence of pictures (each shown N ms,\n"
+      "                                          default 100): reactions and live colors\n"
       "  packs update [--url U] [--cache DIR]    download / update the community packs (default: TeensyFX repository,\n"
       "                                          cache folder next to teensyfx-cli). U may be a local manifest file.\n"
       "  packs list [--cache DIR]                show the downloaded packs\n"
@@ -92,7 +98,7 @@ std::map<std::string, std::string> Options(int argc, char** argv, int first, std
       if (a.rfind("--", 0) == 0)
       {
          const std::string key = a.substr(2);
-         if (key == "dry" || key == "per-output" || key == "summary" || key == "script" || key == "rgb" || key == "no-auto-colors" || key == "force")
+         if (key == "dry" || key == "per-output" || key == "summary" || key == "script" || key == "rgb" || key == "no-auto-colors" || key == "force" || key == "mono" || key == "colorizer")
             opts[key] = "1";
          else if (i + 1 < argc)
             opts[key] = argv[++i];
@@ -543,6 +549,72 @@ int main(int argc, char** argv)
       return 0;
    }
 
+   if (cmd == "dmd" && !pos.empty())
+   {
+      // feeds pictures as display frames, ticking at 60 Hz like the engine
+      const double holdMs = opts.count("ms") ? std::max(1.0, std::atof(opts["ms"].c_str())) : 100.0;
+      const bool mono = opts.count("mono") != 0;
+      auto hex = [](const Color& c) {
+         char b[8];
+         std::snprintf(b, sizeof(b), "#%02x%02x%02x", static_cast<int>(std::clamp(c.r, 0.f, 1.f) * 255 + 0.5f), static_cast<int>(std::clamp(c.g, 0.f, 1.f) * 255 + 0.5f),
+            static_cast<int>(std::clamp(c.b, 0.f, 1.f) * 255 + 0.5f));
+         return std::string(b);
+      };
+      DmdAnalyzer dmd;
+      double now = 0.0;
+      unsigned int frameId = 0;
+      for (const std::string& file : pos)
+      {
+         std::ifstream in(PathFromUtf8(file), std::ios::binary);
+         const std::string bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+         int w = 0, h = 0, n = 0;
+         stbi_uc* px = bytes.empty() ? nullptr : stbi_load_from_memory(reinterpret_cast<const stbi_uc*>(bytes.data()), static_cast<int>(bytes.size()), &w, &h, &n, 3);
+         if (px == nullptr)
+         {
+            std::fprintf(stderr, "%s: cannot read the picture\n", file.c_str());
+            return 1;
+         }
+         std::vector<float> lum;
+         DmdFrameView view;
+         view.width = static_cast<unsigned int>(w);
+         view.height = static_cast<unsigned int>(h);
+         view.frameId = ++frameId;
+         view.sourceId = 1;
+         view.colorizer = opts.count("colorizer") != 0;
+         if (mono)
+         {
+            lum.resize(static_cast<size_t>(w) * h);
+            for (size_t i = 0; i < lum.size(); i++)
+               lum[i] = Color::FromRGB8(px[i * 3], px[i * 3 + 1], px[i * 3 + 2]).Luma();
+            view.format = DmdFormat::Lum32F;
+            view.data = lum.data();
+         }
+         else
+         {
+            view.format = DmdFormat::Srgb888;
+            view.data = px;
+         }
+         std::string reactions;
+         const double end = now + holdMs / 1000.0;
+         for (; now < end; now += 1.0 / 60.0)
+         {
+            dmd.Feed(view, now);
+            std::vector<std::pair<EventKey, int>> events;
+            dmd.Tick(now, events);
+            for (const auto& [key, value] : events)
+               if (value != 0)
+                  reactions += " " + EventKeyName(key) + "(" + std::to_string(value) + ")";
+         }
+         stbi_image_free(px);
+         std::printf("%-32s main %s second %s weight %.2f%s\n", PathToUtf8(PathFromUtf8(file).filename()).substr(0, 32).c_str(), hex(dmd.MainColor()).c_str(),
+            hex(dmd.SecondColor()).c_str(), dmd.ColorWeight(), reactions.c_str());
+      }
+      const DmdStats& s = dmd.Stats();
+      std::printf("%llu frames, %llu scene changes, %llu flashes, colors %s\n", static_cast<unsigned long long>(s.frames), static_cast<unsigned long long>(s.scenes),
+         static_cast<unsigned long long>(s.flashes), s.colorized ? "used" : "none");
+      return 0;
+   }
+
    if (cmd == "table-map" && !pos.empty())
    {
       // one table: every placed event; several: coverage summary per table
@@ -633,7 +705,7 @@ int main(int argc, char** argv)
       std::vector<ScriptEvent> script;
       if (cmd == "test")
       {
-         static const std::map<std::string, int> patterns = { { "zones", 1 }, { "chase", 2 }, { "rgb", 3 }, { "white", 4 } };
+         static const std::map<std::string, int> patterns = { { "zones", 1 }, { "chase", 2 }, { "rgb", 3 }, { "white", 4 }, { "outputs", 5 }, { "blocks", 6 }, { "zone-by-zone", 7 } };
          const std::string name = pos.size() > 1 ? pos[1] : "zones";
          if (!patterns.count(name))
             return Usage();
@@ -720,6 +792,36 @@ int main(int argc, char** argv)
             std::fprintf(stderr, "Bad --events syntax\n");
             return 1;
          }
+      }
+      if (cmd == "test" && opts.count("sweep"))
+      {
+         // Tries several gains for the layout's corrections, to find the one that matches the other LEDs
+         if (layout.corrections.empty())
+         {
+            std::fprintf(stderr, "--sweep needs a \"corrections\" section in the layout\n");
+            return 1;
+         }
+         const double step = opts.count("seconds") ? seconds : 5.0;
+         for (const std::string& v : Split(opts["sweep"], ','))
+         {
+            const float gain = static_cast<float>(std::atof(Trim(v).c_str()));
+            if (gain <= 0.f)
+               continue;
+            CabinetLayout tuned = layout;
+            for (LedCorrection& c : tuned.corrections)
+               c.gain = gain;
+            if (!engine.Start(tuned, port, dry) && !dry)
+            {
+               std::fprintf(stderr, "Could not connect, see above\n");
+               engine.Stop();
+               return 1;
+            }
+            std::printf(">>> corrections gain %.2f\n", gain);
+            std::fflush(stdout);
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(step * 1000)));
+         }
+         engine.Stop();
+         return 0;
       }
       if (!engine.Start(layout, port, dry) && !dry)
       {

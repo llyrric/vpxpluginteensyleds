@@ -116,10 +116,24 @@ private:
 class TestPatternLayer : public Layer
 {
 public:
-   enum class Pattern { Off = 0, ZoneColors = 1, Chase = 2, Rgb = 3, White = 4 };
+   enum class Pattern { Off = 0, ZoneColors = 1, Chase = 2, Rgb = 3, White = 4, Outputs = 5, Blocks = 6, ZoneByZone = 7 };
+   static constexpr int kPatternCount = 8;
+   static constexpr int kBlockSize = 64;       // Blocks: LEDs per block along the wire (one 8x8 panel)
+   static constexpr double kZoneSeconds = 3.0; // ZoneByZone: time per zone
    [[nodiscard]] const char* Name() const override { return "test"; }
    void Render(const RenderContext& ctx, Canvas& canvas) override;
    Pattern pattern = Pattern::Off;
+
+   // Teensy pin of each output (OctoWS2811) and the color the Outputs pattern gives it
+   static int OutputPin(int output);
+   static Color OutputColor(int output);
+   static const char* OutputColorName(int output);
+   static Color BlockColor(int block);
+   static const char* BlockColorName(int block);
+   // ZoneByZone: the zone lit at a time
+   static size_t CycleZone(double time, size_t zoneCount);
+   // What a pattern shows on this layout, for the log (one line per output / zone)
+   static std::vector<std::string> Legend(Pattern pattern, const CabinetLayout& layout);
 };
 
 class Compositor

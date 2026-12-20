@@ -1,7 +1,7 @@
 # TeensyFX plan and status
 
 The full plan for the plugin: the original specification (2026-12-15), the decisions made while
-building it, and where each part stands. Updated 2026-12-19, after commit cfbbc35.
+building it, and where each part stands. Updated 2026-12-19, with the DMD colors and hardware tests.
 
 ## Original specification
 
@@ -44,6 +44,13 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
 - "Generic effects" is chosen per table in F12 (Always is saved in the table's own .ini). The global
   default stays "tables without a pack or DOF effects".
 - Packs live in github.com/llyrric/vpxpluginteensyleds under `packs/` with `packs/manifest.json`.
+- No DMD mirroring: the back matrix (PF Back) is only for effects (2026-12-19). The DMD gives colors, and
+  `dmd_scene` / `dmd_flash` triggers for packs.
+- The generic effects light the LEDs only when something happens (solenoids, switches, DOF calls); no steady
+  GI glow and no DMD pulses (2026-12-19). The colorized DMD colors the switch sparks (`accent`) and burst edges
+  (`highlight`); the table art keeps the other slots.
+- The 8x8 panels of the back matrix are dimmer than the 32x8: the layout boosts them with `corrections`
+  (gain 4.5 on output 1, LEDs 1-128 and 385-432), above the 0.063 cap for those LEDs only.
 
 ## Milestones
 
@@ -53,15 +60,20 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
 | 2 | Layer 0: the DOF configs re-implemented (`dof`, `dof-check`) | Done, d8839ac, checked in VPX with AFM |
 | 3 | Layer 1 generic effects (built-in pack, `S*` wildcards, `idle`, `cooldown_ms`, `burst`) and event positions from the table file | Done, 680c8dc, checked on Grand Lizard |
 | 4a | Automatic colors from the backglass and playfield art, `$event` colors | Done, 7affdbc, checked on Grand Lizard |
+| 4b | Live colors from colorized DMD frames (Serum / VNI / any color display), `dmd_scene` / `dmd_flash` triggers, `teensyfx-cli dmd`; backglass found in folder-per-table layouts | Done, checked on Fish Tales (VNI) |
 | 5 | Community pack downloads (manifest, daily, F12 switch) | Done, cfbbc35, live download tested |
+| 6 | Hardware: test patterns (outputs with pins, blocks of 64 LEDs, one zone at a time), layout `corrections`, `test --sweep`, recovery of a Teensy stuck in a frame, no resend of unchanged frames (stopped the matrix flicker) | Done, checked on the cabinet |
 
 ## Still to do
 
-- **Colors from colorized DMD frames** (Serum / VNI): subscribe to the display frames and feed the palette.
-- **DMD mirroring** on the back matrix (PF Back, 54x8, output 1). The matrix hardware was fixed by the
-  user and works (2026-12-19).
 - **Audio-reactive effects**: the engine already polls an audio level (`Engine::SetAudioLevelProvider`),
-  but nothing feeds it yet; the plugin needs an audio energy source. Then audio for the Layer 1 attract mode.
+  but nothing feeds it yet. Decided (2026-12-19): game sound only (PinMAME / AltSound streams on the VPX
+  audio bus), a visualizer in attract mode and a soft glow under the events during play (to re-check now that
+  the generic effects have no steady light).
+- **PUP calls as triggers**: the user wants PUP calls to count as table events. VPX's PUP plugin does not
+  load on the cabinet yet (`Plugin PUP failed to load library`).
+- **Back matrix width**: 32x8 + three 8x8 panels = 448 LEDs (56 wide), the layout drives 432 (54 wide);
+  the last 16 LEDs get no data. Check if those 2 columns are visible.
 - **Layer 0 smoothing / decay**: packs can set `legacy.smoothing_ms`; it is read but not applied yet.
 - **Particles** effect for Layer 2 (comets, shockwaves, plasma and the others exist).
 - **VPS ID matching**: packs and the manifest accept `vps_ids`, but the plugin does not know the table's VPS ID yet.

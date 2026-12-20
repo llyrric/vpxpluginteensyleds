@@ -55,6 +55,21 @@
         "additionalProperties": false
       }
     },
+    "corrections": {
+      "description": "Brightness / color fixes for ranges of LEDs on an output, e.g. matrix panels of another LED type that look dimmer in the same chain",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "output": { "type": "integer", "minimum": 1, "maximum": 8, "description": "Controller output (1-8)" },
+          "leds": { "type": "string", "pattern": "^\\s*[0-9]+\\s*(-\\s*[0-9]+\\s*)?$", "description": "LED numbers on the output, 1 = first LED on the wire: \"1-128\"" },
+          "gain": { "type": "number", "minimum": 0, "description": "Brightness factor (1 = unchanged)" },
+          "rgb": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 3, "maxItems": 3, "description": "Red, green, blue factors to fix a tint" }
+        },
+        "required": ["output", "leds"],
+        "additionalProperties": false
+      }
+    },
     "dof": {
       "description": "Layer 0: runs the table effects of the DOF config files (directoutputconfig<N>.ini) on these zones. Written by import-dof from the cabinet's LedWizEquivalent toys.",
       "type": "object",

@@ -196,7 +196,9 @@ void EffectLayer::Update(const RenderContext& ctx, const std::vector<GameEvent>&
          switch (p.spec.trigger.mode)
          {
          case Mode::Rise:
-            if (rising && cooledDown()) Start(i, ctx.time, 1.f, false, e.key);
+            // TeensyFX's own events (dmd_scene...) carry their strength in the value
+            if (rising && cooledDown())
+               Start(i, ctx.time, EventKeyType(e.key) == 'X' ? std::clamp(e.value / 255.f, 0.f, 1.f) : 1.f, false, e.key);
             break;
          case Mode::Fall:
             if (falling && cooledDown()) Start(i, ctx.time, 1.f, false, e.key);
@@ -293,6 +295,78 @@ void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
 // ---------------------------------------------------------------------------
 // TestPatternLayer
 
+namespace {
+const int kOutputPins[8] = { 2, 14, 7, 8, 6, 20, 21, 5 }; // OctoWS2811 outputs 1-8
+const Color kTestColors[8] = { { 1.f, 0.f, 0.f }, { 0.f, 1.f, 0.f }, { 0.f, 0.f, 1.f }, { 1.f, 0.8f, 0.f }, { 0.f, 1.f, 1.f }, { 1.f, 0.f, 1.f }, { 1.f, 0.35f, 0.f },
+   { 0.5f, 0.f, 1.f } };
+const char* const kTestColorNames[8] = { "red", "green", "blue", "yellow", "cyan", "magenta", "orange", "purple" };
+}
+
+int TestPatternLayer::OutputPin(int output) { return output >= 0 && output < 8 ? kOutputPins[output] : -1; }
+Color TestPatternLayer::OutputColor(int output) { return kTestColors[((output % 8) + 8) % 8]; }
+const char* TestPatternLayer::OutputColorName(int output) { return kTestColorNames[((output % 8) + 8) % 8]; }
+// blocks cycle through 6 colors (no orange / purple: too close to red / blue on LEDs)
+Color TestPatternLayer::BlockColor(int block) { return kTestColors[block % 6]; }
+const char* TestPatternLayer::BlockColorName(int block) { return kTestColorNames[block % 6]; }
+
+size_t TestPatternLayer::CycleZone(double time, size_t zoneCount)
+{
+   return zoneCount == 0 ? 0 : static_cast<size_t>(time / kZoneSeconds) % zoneCount;
+}
+
+std::vector<std::string> TestPatternLayer::Legend(Pattern pattern, const CabinetLayout& layout)
+{
+   std::vector<std::string> lines;
+   const auto zonesOn = [&](int output) {
+      std::string names;
+      for (const Zone& z : layout.zones)
+         for (const PixelInfo& p : layout.Pixels())
+            if (&layout.zones[p.zone] == &z && p.output == output)
+            {
+               names += (names.empty() ? "" : ", ") + z.name;
+               break;
+            }
+      return names.empty() ? std::string("no zone") : names;
+   };
+   switch (pattern)
+   {
+   case Pattern::Outputs:
+      for (int o = 0; o < 8; o++)
+         if (layout.outputLengths[static_cast<size_t>(o)] > 0)
+            lines.push_back("output " + std::to_string(o + 1) + " (Teensy pin " + std::to_string(OutputPin(o)) + "): " + OutputColorName(o) + ", "
+               + std::to_string(layout.outputLengths[static_cast<size_t>(o)]) + " LEDs (" + zonesOn(o) + "), first LED white");
+      break;
+   case Pattern::Blocks:
+      for (int o = 0; o < 8; o++)
+      {
+         const int len = layout.outputLengths[static_cast<size_t>(o)];
+         if (len <= 0)
+            continue;
+         std::string line = "output " + std::to_string(o + 1) + " (pin " + std::to_string(OutputPin(o)) + "), blocks of " + std::to_string(kBlockSize) + " LEDs:";
+         for (int b = 0; b * kBlockSize < len; b++)
+            line += " " + std::to_string(b * kBlockSize + 1) + "-" + std::to_string(std::min(len, (b + 1) * kBlockSize)) + " " + BlockColorName(b);
+         lines.push_back(line + " (first LED of each block white)");
+      }
+      break;
+   case Pattern::ZoneByZone:
+      for (size_t i = 0; i < layout.zones.size(); i++)
+      {
+         const Zone& z = layout.zones[i];
+         int output = -1;
+         for (const PixelInfo& p : layout.Pixels())
+            if (p.zone == i)
+            {
+               output = p.output;
+               break;
+            }
+         lines.push_back("zone " + std::to_string(i + 1) + ": " + z.name + " (output " + std::to_string(output + 1) + ", pin " + std::to_string(OutputPin(output)) + ")");
+      }
+      break;
+   default: break;
+   }
+   return lines;
+}
+
 void TestPatternLayer::Render(const RenderContext& ctx, Canvas& canvas)
 {
    const auto& pixels = ctx.layout->Pixels();
@@ -335,6 +409,18 @@ void TestPatternLayer::Render(const RenderContext& ctx, Canvas& canvas)
          break;
       }
       case Pattern::White: c = Color(0.3f, 0.3f, 0.3f); break;
+      case Pattern::Outputs:
+         // one color per Teensy output (pin), in wiring order; the first LED of the output is white
+         c = p.offset == 0 ? Color::White() : OutputColor(p.output) * 0.6f;
+         break;
+      case Pattern::Blocks:
+         // the color changes every 64 LEDs along the wire (one 8x8 panel); the first LED of each block is white
+         c = p.offset % kBlockSize == 0 ? Color::White() : BlockColor(p.offset / kBlockSize) * 0.6f;
+         break;
+      case Pattern::ZoneByZone:
+         // one zone at a time, all in the same white, to compare them
+         c = p.zone == CycleZone(ctx.time, zones.size()) ? Color(0.5f, 0.5f, 0.5f) : Color::Black();
+         break;
       case Pattern::Off: default: break;
       }
       canvas.pixels[i] = c;
@@ -424,7 +510,8 @@ void LegacyDofLayer::Update(const RenderContext& ctx, const std::vector<GameEven
    if (!m_runtime)
       return;
    for (const GameEvent& e : events)
-      m_runtime->SetElement(EventKeyType(e.key), EventKeyIndex(e.key), e.value, e.time * 1000.0);
+      if (EventKeyType(e.key) != 'X') // TeensyFX's own events mean nothing to DOF
+         m_runtime->SetElement(EventKeyType(e.key), EventKeyIndex(e.key), e.value, e.time * 1000.0);
    m_runtime->Update(ctx.time * 1000.0);
 }
 

@@ -358,8 +358,26 @@ bool TablePalette(const std::filesystem::path& tablePath, const VpxTable& table,
    std::vector<std::string> used, problems;
    std::vector<uint8_t> b2s;
    std::string error;
+   // "<table>.directb2s", else "<folder>.directb2s" (folder per table layout), else the folder's only backglass
    std::filesystem::path b2sPath = tablePath;
    b2sPath.replace_extension(".directb2s");
+   std::error_code ec;
+   if (!std::filesystem::exists(b2sPath, ec))
+   {
+      const std::filesystem::path folder = tablePath.parent_path();
+      const std::filesystem::path named = folder / (folder.filename().native() + std::filesystem::path(".directb2s").native());
+      if (std::filesystem::exists(named, ec))
+         b2sPath = named;
+      else
+      {
+         std::vector<std::filesystem::path> found;
+         for (const auto& entry : std::filesystem::directory_iterator(folder, ec))
+            if (entry.is_regular_file(ec) && IEquals(PathToUtf8(entry.path().extension()), ".directb2s"))
+               found.push_back(entry.path());
+         if (found.size() == 1)
+            b2sPath = found.front();
+      }
+   }
    if (ReadBackglassImage(b2sPath, b2s, error))
    {
       if (art.AddImage(b2s.data(), b2s.size(), 1.f, &error))

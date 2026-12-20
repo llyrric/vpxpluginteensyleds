@@ -44,6 +44,7 @@ add_library(teensyfx_core STATIC
    src/core/TableMap.cpp
    src/core/AutoPalette.cpp
    src/core/PackUpdater.cpp
+   src/core/Dmd.cpp
 )
 if(WIN32)
    target_sources(teensyfx_core PRIVATE src/platform/SerialPortWin32.cpp)
@@ -84,4 +85,5 @@ endif()
 if(TEENSYFX_BUILD_CLI)
    add_executable(teensyfx-cli src/tools/teensyfx_cli.cpp)
    target_link_libraries(teensyfx-cli PRIVATE teensyfx_core)
+   target_include_directories(teensyfx-cli PRIVATE third_party/stb)
 endif()

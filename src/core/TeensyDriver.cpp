@@ -131,8 +131,31 @@ bool TeensyDriver::Handshake()
       }
       if (b >= 0)
          Resync();
+      else if (attempt == 2 && FlushStuckRead())
+         return true;
    }
    Fail("no answer from the controller (is it a Teensy running the TeensyStripController firmware?)");
+   return false;
+}
+
+// A firmware left inside a pixel read (the host stopped in the middle of a frame) stays silent: it waits
+// for up to stride x outputs x 3 bytes. Zeros complete the read (black pixels), then each zero gets an answer.
+bool TeensyDriver::FlushStuckRead()
+{
+   const std::vector<uint8_t> zeros(1000, 0);
+   for (int chunk = 0; chunk < 40; chunk++) // 40000 bytes: more than the largest read (1100 LEDs x 8 outputs x 3)
+   {
+      if (!m_port->Write(zeros, 1000))
+         return false;
+      const int b = m_port->ReadByte(30);
+      if (b == 'A' || b == 'N')
+      {
+         LogInfo("Teensy " + m_portName + ": the controller was stuck in an unfinished frame, recovered");
+         std::this_thread::sleep_for(50ms);
+         m_port->Flush();
+         return true;
+      }
+   }
    return false;
 }
 
@@ -202,7 +225,15 @@ bool TeensyDriver::SendFrame(const std::array<std::vector<uint8_t>, kOutputs>& d
          lastChanged = i;
       }
    }
-   if (firstChanged >= 0 && m_perOutput)
+   // Nothing changed: no 'O' either. Each 'O' makes the firmware send the whole chain again, and on long chains
+   // (matrix panels) every resend is a chance for a corrupted bit, which shows as flicker on a still picture.
+   // DOF also only sends on changes.
+   if (firstChanged < 0)
+   {
+      m_lastFrameMs = 0.0;
+      return true;
+   }
+   if (m_perOutput)
    {
       for (int i = firstChanged; i <= lastChanged; i++)
       {
@@ -225,7 +256,7 @@ bool TeensyDriver::SendFrame(const std::array<std::vector<uint8_t>, kOutputs>& d
          }
       }
    }
-   else if (firstChanged >= 0)
+   else
    {
       const int first = firstChanged * m_info.stride;
       const int count = (lastChanged - firstChanged) * m_info.stride + m_lengths[lastChanged];

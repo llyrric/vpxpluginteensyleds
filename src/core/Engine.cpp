@@ -2,7 +2,9 @@
 #include "teensyfx/Engine.h"
 #include "teensyfx/Log.h"
 
+#include <algorithm>
 #include <chrono>
+#include <cstdio>
 
 namespace teensyfx {
 
@@ -38,6 +40,13 @@ bool Engine::Start(const CabinetLayout& layout, const std::string& portOverride,
    m_compositor.Reset();
    m_state.Reset();
    m_events.Clear();
+   m_dmd.Reset();
+   m_announcedPattern = TestPatternLayer::Pattern::Off;
+   m_announcedZone = SIZE_MAX;
+   m_loggedFallback = -1;
+   m_dmdColorLogTime = -10.0;
+   m_dmdLoggedMain = m_dmdLoggedSecond = Color(-1.f, -1.f, -1.f);
+   m_liveApplied = false;
    {
       // effects are prepared for the layout: reload the packs on the first frame
       std::lock_guard lock(m_packMutex);
@@ -115,6 +124,91 @@ void Engine::SetAudioLevelProvider(std::function<float()> provider)
 {
    std::lock_guard lock(m_audioMutex);
    m_audioProvider = std::move(provider);
+}
+
+void Engine::SetDmdProvider(DmdProvider provider)
+{
+   std::lock_guard lock(m_dmdMutex);
+   m_dmdProvider = std::move(provider);
+}
+
+DmdStats Engine::DmdStatistics() const
+{
+   std::lock_guard lock(m_statusMutex);
+   return m_dmdStats;
+}
+
+// Live display colors replace the palette's accent and highlight, unless a pack set them itself
+void Engine::ApplyDmdColors(double now)
+{
+   const float w = m_settings.autoColors ? m_dmd.ColorWeight() : 0.f;
+   // log the live colors when they change (at most every 5 s), to check them against the DMD
+   if (w > 0.5f && now - m_dmdColorLogTime >= 5.0)
+   {
+      const Color main = m_dmd.MainColor(), second = m_dmd.SecondColor();
+      const Color d = main - m_dmdLoggedMain, d2 = second - m_dmdLoggedSecond;
+      if (std::max({ std::abs(d.r), std::abs(d.g), std::abs(d.b), std::abs(d2.r), std::abs(d2.g), std::abs(d2.b) }) > 0.15f)
+      {
+         auto hex = [](const Color& c) {
+            char b[8];
+            std::snprintf(b, sizeof(b), "#%02x%02x%02x", static_cast<int>(std::clamp(c.r, 0.f, 1.f) * 255.f + 0.5f), static_cast<int>(std::clamp(c.g, 0.f, 1.f) * 255.f + 0.5f),
+               static_cast<int>(std::clamp(c.b, 0.f, 1.f) * 255.f + 0.5f));
+            return std::string(b);
+         };
+         LogInfo("DMD colors: main " + hex(main) + ", second " + hex(second) + (m_settings.autoColors ? "" : " (not used: colors from the table art are off)"));
+         m_dmdLoggedMain = main;
+         m_dmdLoggedSecond = second;
+         m_dmdColorLogTime = now;
+      }
+   }
+   if (w <= 0.f && !m_liveApplied)
+      return;
+   m_palette = m_basePalette;
+   m_liveApplied = w > 0.f;
+   if (!m_liveApplied)
+      return;
+   for (const std::string& slot : m_liveSlots)
+   {
+      // the DMD's main color goes to accent (switch sparks), the second one to highlight (edges of solenoid bursts)
+      const Color live = slot == "accent" ? m_dmd.MainColor() : m_dmd.SecondColor();
+      const Color base = m_basePalette.Get(slot);
+      m_palette.Set(slot, base + (live - base) * w);
+   }
+}
+
+// Test patterns that identify hardware say what is where (log, and on screen through the notifier)
+void Engine::AnnounceTestPattern(double now)
+{
+   using Pattern = TestPatternLayer::Pattern;
+   const Pattern pattern = m_testLayer->pattern;
+   if (pattern != m_announcedPattern)
+   {
+      m_announcedPattern = pattern;
+      m_announcedZone = SIZE_MAX;
+      for (const std::string& line : TestPatternLayer::Legend(pattern, m_layout))
+         LogInfo("Test pattern: " + line);
+      if (pattern == Pattern::Outputs && m_notifier)
+      {
+         std::string msg = "TeensyFX outputs:";
+         for (int o = 0; o < 8; o++)
+            if (m_layout.outputLengths[static_cast<size_t>(o)] > 0)
+               msg += " " + std::to_string(o + 1) + "=pin " + std::to_string(TestPatternLayer::OutputPin(o)) + " " + TestPatternLayer::OutputColorName(o) + ",";
+         msg.pop_back();
+         m_notifier(msg);
+      }
+   }
+   if (pattern == Pattern::ZoneByZone && !m_layout.zones.empty())
+   {
+      const size_t zone = TestPatternLayer::CycleZone(now, m_layout.zones.size());
+      if (zone != m_announcedZone)
+      {
+         m_announcedZone = zone;
+         const std::string msg = "TeensyFX test: " + m_layout.zones[zone].name;
+         LogInfo(msg);
+         if (m_notifier)
+            m_notifier(msg);
+      }
+   }
 }
 
 EngineStatus Engine::Status() const
@@ -198,6 +292,18 @@ void Engine::ApplyPack(const RenderContext& ctx)
    for (const std::string& w : warnings)
       LogWarn("Pack: " + w);
    m_legacyLayer->enabled = !pack || pack->legacy.enabled;
+   // slots the live display colors may change: not the ones a pack sets itself (unless it asks for "auto")
+   m_basePalette = m_palette;
+   m_liveApplied = false;
+   m_liveSlots.clear();
+   for (const char* slot : { "accent", "highlight" })
+   {
+      const bool fallbackSets = fallback && fallback->palette.Find(slot);
+      const bool packSets = pack && pack->palette.Find(slot)
+         && std::find(pack->autoSlots.begin(), pack->autoSlots.end(), slot) == pack->autoSlots.end();
+      if (!fallbackSets && !packSets)
+         m_liveSlots.emplace_back(slot);
+   }
    (void)ctx;
 }
 
@@ -281,6 +387,17 @@ void Engine::Run()
       }
 
       m_events.Drain(events);
+      // the display: reactions (dmd_scene / dmd_flash events) and live colors
+      {
+         std::lock_guard lock(m_dmdMutex);
+         if (m_dmdProvider)
+            m_dmdProvider(m_dmd, now);
+      }
+      m_dmdEvents.clear();
+      m_dmd.Tick(now, m_dmdEvents);
+      for (const auto& [key, value] : m_dmdEvents)
+         events.push_back({ key, value, now });
+      ApplyDmdColors(now);
       for (const GameEvent& e : events)
          m_state.Apply(e);
 
@@ -296,10 +413,18 @@ void Engine::Run()
          case FallbackMode::NoPackNoDof: on = on || (!currentPack && !m_legacyLayer->HasRuntime()); break;
          case FallbackMode::Off: break;
          }
+         if (on != m_fallbackLayer->enabled || m_loggedFallback < 0)
+         {
+            static const char* const why[] = { "off in the settings", "on for tables without a pack or DOF effects", "on for tables without a pack", "always on" };
+            LogInfo(std::string("Generic effects: ") + (on ? "ON" : "OFF") + " - setting: " + why[std::clamp(m_settings.fallbackMode.load(), 0, 3)]
+               + (currentPack ? ", table has a pack" : "") + (m_legacyLayer->HasRuntime() ? ", table has DOF effects" : ""));
+            m_loggedFallback = on ? 1 : 0;
+         }
          m_fallbackLayer->enabled = on;
       }
       m_effectsLayer->mix = std::clamp(m_settings.effectsMix.load(), 0.f, 4.f);
-      m_testLayer->pattern = static_cast<TestPatternLayer::Pattern>(std::clamp(m_settings.testPattern.load(), 0, 4));
+      m_testLayer->pattern = static_cast<TestPatternLayer::Pattern>(std::clamp(m_settings.testPattern.load(), 0, TestPatternLayer::kPatternCount - 1));
+      AnnounceTestPattern(now);
 
       m_compositor.Update(ctx, events);
       const Canvas& canvas = m_compositor.Render(ctx);
@@ -354,6 +479,10 @@ void Engine::Run()
       if (next < t - period * 4) // we fell far behind (slow serial / debugger): resync the schedule
          next = t;
       std::this_thread::sleep_until(next);
+   }
+   {
+      std::lock_guard lock(m_statusMutex);
+      m_dmdStats = m_dmd.Stats();
    }
    m_running = false;
 }

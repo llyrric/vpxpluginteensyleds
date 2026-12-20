@@ -415,6 +415,34 @@ bool CabinetLayout::LoadJson(const JsonValue& root, std::string& error)
             dof.devices.push_back(std::move(d));
       }
    }
+
+   // "corrections": [ { "output": 1, "leds": "1-128", "gain": 1.6, "rgb": [1, 1.1, 1.2] } ]
+   for (const JsonValue& jc : root["corrections"].Items())
+   {
+      LedCorrection c;
+      c.output = jc["output"].AsInt(0) - 1;
+      if (c.output < 0 || c.output >= 8 || outputLengths[static_cast<size_t>(c.output)] <= 0)
+      {
+         error = "corrections: output must be an output with LEDs (1-8)";
+         return false;
+      }
+      const std::string leds = Trim(jc["leds"].AsString(""));
+      const size_t dash = leds.find('-');
+      const int a = std::atoi(leds.substr(0, dash).c_str());
+      const int b = dash == std::string::npos ? a : std::atoi(leds.substr(dash + 1).c_str());
+      if (leds.empty() || a < 1 || b < a)
+      {
+         error = "corrections: leds must be a range of LED numbers on the output, like \"1-128\" (got \"" + leds + "\")";
+         return false;
+      }
+      c.first = a - 1;
+      c.last = b - 1;
+      c.gain = std::clamp(static_cast<float>(jc["gain"].AsNumber(1.0)), 0.f, 16.f);
+      const JsonValue& rgb = jc["rgb"];
+      if (rgb.IsArray() && rgb.Size() == 3)
+         c.rgb = Color(static_cast<float>(rgb[0].AsNumber(1.0)), static_cast<float>(rgb[1].AsNumber(1.0)), static_cast<float>(rgb[2].AsNumber(1.0)));
+      corrections.push_back(c);
+   }
    return true;
 }
 

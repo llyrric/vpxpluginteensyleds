@@ -7,7 +7,7 @@
 
 namespace teensyfx {
 
-// Uses events every table sends: PinMAME GI / solenoids / switches, and the DOF calls (E events) of tables
+// Uses events every table sends: PinMAME solenoids / switches, and the DOF calls (E events) of tables
 // without a rom, which have no switch events. The spots of "burst" effects come from the event numbers,
 // so a given solenoid or switch always lights the same place.
 const char* DefaultFallbackJson()
@@ -18,19 +18,9 @@ const char* DefaultFallbackJson()
   "format_version": 1,
   "name": "TeensyFX generic effects",
   "author": "TeensyFX",
-  "version": "1.0",
-  "description": "Layer 1: effects for any table, driven by GI, solenoids, switches and DOF calls (E events of tables without a rom). Copy to fallback.ledfx.json next to the plugin to change it.",
+  "version": "1.2",
+  "description": "Layer 1: effects for any table, only when something happens: solenoids, switches and DOF calls (E events of tables without a rom); attract mode when no switch moves. Colors from the table art and a colorized DMD. Copy to fallback.ledfx.json next to the plugin to change it.",
   "effects": [
-    {
-      "id": "gi_glow",
-      "type": "solid",
-      "trigger": { "events": "G*", "mode": "follow" },
-      "zones": "all",
-      "color": "$palette.highlight",
-      "opacity": 0.25,
-      "fade_in_ms": 400,
-      "fade_out_ms": 600
-    },
     {
       "id": "solenoid_burst",
       "type": "burst",

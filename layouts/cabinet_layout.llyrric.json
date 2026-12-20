@@ -44,6 +44,10 @@
       "placement": { "x0": 0, "y0": 1, "x1": 1, "y1": 1 }
     }
   ],
+  "corrections": [
+    { "output": 1, "leds": "1-128", "gain": 4.5 },
+    { "output": 1, "leds": "385-432", "gain": 4.5 }
+  ],
   "dof": {
     "config_dir": "E:\\DOF\\Config",
     "ledwiz": [

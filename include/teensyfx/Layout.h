@@ -97,6 +97,15 @@ struct DofLink
    [[nodiscard]] bool Empty() const { return devices.empty(); }
 };
 
+// Brightness / color correction of a range of LEDs on one output (panels of another type in a chain)
+struct LedCorrection
+{
+   int output = 0;                 // 0-based controller output
+   int first = 0, last = 0;        // 0-based LED offsets on the output, inclusive
+   float gain = 1.f;               // brightness factor
+   Color rgb { 1.f, 1.f, 1.f };    // per channel factors (tint fix)
+};
+
 class CabinetLayout
 {
 public:
@@ -106,6 +115,7 @@ public:
    std::array<int, 8> outputLengths {};    // LEDs per controller output
    std::vector<Zone> zones;
    DofLink dof;                            // optional link to DOF table configs
+   std::vector<LedCorrection> corrections; // per LED range brightness / color fixes
 
    bool LoadFile(const std::string& path, std::string& error);
    bool LoadJson(const JsonValue& root, std::string& error);
@@ -138,7 +148,7 @@ public:
    void Map(const std::vector<Color>& canvas, std::array<std::vector<uint8_t>, 8>& out) const;
 
 private:
-   struct Target { int output; int byteOffset; ColorOrder order; float trim; };
+   struct Target { int output; int byteOffset; ColorOrder order; Color trim; };
    std::vector<Target> m_targets;          // per pixel
    std::array<int, 8> m_outputLengths {};
    std::array<uint8_t, 4096> m_lut {};     // linear 0..1 (12 bit) -> output byte

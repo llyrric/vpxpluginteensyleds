@@ -69,6 +69,7 @@ private:
    bool Command(const std::vector<uint8_t>& bytes, std::vector<uint8_t>* reply, size_t replySize);
    bool ExpectAck(const char* what);
    void Resync();
+   bool FlushStuckRead();
    void Fail(const std::string& error);
 
    std::unique_ptr<SerialPort> m_port;

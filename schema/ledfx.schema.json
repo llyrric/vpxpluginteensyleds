@@ -53,8 +53,8 @@
     },
     "eventList": {
       "type": "string",
-      "description": "DOF/B2S event names, combined with |: S12, W43|W44, L56, G1, E101; a letter and * for any of a type: S*",
-      "pattern": "^\\s*[A-Za-z]([0-9]+|\\*)\\s*(\\|\\s*[A-Za-z]([0-9]+|\\*)\\s*)*$"
+      "description": "DOF/B2S event names, combined with |: S12, W43|W44, L56, G1, E101; a letter and * for any of a type: S*; TeensyFX events: dmd_scene, dmd_flash",
+      "pattern": "^\\s*([A-Za-z]([0-9]+|\\*)|dmd_scene|dmd_flash)\\s*(\\|\\s*([A-Za-z]([0-9]+|\\*)|dmd_scene|dmd_flash)\\s*)*$"
     },
     "trigger": {
       "anyOf": [

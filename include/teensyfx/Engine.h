@@ -3,6 +3,7 @@
 #pragma once
 
 #include "teensyfx/Compositor.h"
+#include "teensyfx/Dmd.h"
 #include "teensyfx/Events.h"
 #include "teensyfx/Fallback.h"
 #include "teensyfx/Layout.h"
@@ -11,6 +12,7 @@
 #include "teensyfx/TableMap.h"
 
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -27,7 +29,7 @@ struct EngineSettings
    std::atomic<float> legacyMix { 1.f };
    std::atomic<float> fallbackMix { 1.f };
    std::atomic<int> fallbackMode { 1 };    // FallbackMode: when layer 1 runs
-   std::atomic<bool> autoColors { true };  // palette from the table art (SetAutoPalette)
+   std::atomic<bool> autoColors { true };  // palette from the table art (SetAutoPalette) and live colorized DMD colors
    std::atomic<float> effectsMix { 1.f };
    std::atomic<int> fps { 60 };
    std::atomic<int> testPattern { 0 };     // TestPatternLayer::Pattern
@@ -73,6 +75,12 @@ public:
    void SetNotifier(Notifier notifier) { m_notifier = std::move(notifier); }
    // Optional audio energy provider (0..1), polled each frame
    void SetAudioLevelProvider(std::function<float()> provider);
+   // Optional display provider, called each frame on the render thread: it feeds the current frame of the
+   // display to analyze (if any) to the analyzer (DmdAnalyzer::Feed)
+   using DmdProvider = std::function<void(DmdAnalyzer& analyzer, double now)>;
+   void SetDmdProvider(DmdProvider provider);
+   // DMD statistics of the last game (read after Stop)
+   [[nodiscard]] DmdStats DmdStatistics() const;
    // Dry run inspection: last composited canvas (copied)
    [[nodiscard]] std::vector<Color> SnapshotCanvas() const;
 
@@ -111,6 +119,24 @@ private:
 
    std::function<float()> m_audioProvider;
    std::mutex m_audioMutex;
+
+   void AnnounceTestPattern(double now);
+   int m_loggedFallback = -1; // render thread: generic effects state last logged
+   TestPatternLayer::Pattern m_announcedPattern = TestPatternLayer::Pattern::Off; // render thread
+   size_t m_announcedZone = SIZE_MAX;
+
+   // Display analysis (render thread) and the palette slots its live colors may replace
+   void ApplyDmdColors(double now);
+   double m_dmdColorLogTime = -10.0;
+   Color m_dmdLoggedMain { -1.f, -1.f, -1.f }, m_dmdLoggedSecond { -1.f, -1.f, -1.f };
+   DmdProvider m_dmdProvider;
+   std::mutex m_dmdMutex;
+   DmdAnalyzer m_dmd;
+   DmdStats m_dmdStats;
+   Palette m_basePalette;               // palette without the live colors
+   std::vector<std::string> m_liveSlots; // slots the display colors may change ("accent", "highlight")
+   bool m_liveApplied = false;
+   std::vector<std::pair<EventKey, int>> m_dmdEvents;
 
    std::thread m_thread;
    std::atomic<bool> m_running { false };

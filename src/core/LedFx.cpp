@@ -88,7 +88,7 @@ bool ParseTrigger(const JsonValue& v, TriggerSpec& out, const std::string& where
       const auto key = ParseEventKey(e);
       if (!key)
       {
-         report.error = where + ": invalid event '" + e + "' (expected a letter and a number, like S12, W43, L56, E101, or a letter and * for any: S*)";
+         report.error = where + ": invalid event '" + e + "' (expected a letter and a number, like S12, W43, L56, E101, a letter and * for any: S*, or dmd_scene / dmd_flash)";
          return false;
       }
       out.events.push_back(*key);

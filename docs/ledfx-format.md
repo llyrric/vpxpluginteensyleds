@@ -74,6 +74,7 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 Events use the DOF / B2S names: `S` solenoid, `W` switch, `L` lamp, `G` GI string, `E` B2S
 data (`B2SSetData`), `N` mech, `D` display. Several events can be combined with `|`, and a letter with
 `*` means any event of that type (`"S*"`: every solenoid). GI strings are levels 0-8 (`follow` scales them).
+TeensyFX's own events have names: `dmd_scene` and `dmd_flash` (see [DMD reactions](#dmd-reactions)).
 
 | Trigger | Meaning |
 |---|---|
@@ -129,7 +130,7 @@ Packs should target these tags so they work on any cabinet (the cabinet layout a
 TeensyFX paints three layers, in this order, onto the LEDs:
 
 0. **legacy**: the table's DOF config effects, re-implemented
-1. **fallback**: generic effects for any table: GI glow, solenoid bursts, switch sparks and an attract
+1. **fallback**: generic effects for any table: solenoid bursts (and DOF calls), switch sparks and an attract
    mode after 20 s without switch activity. Built in; `teensyfx-cli fallback --export fallback.ledfx.json`
    writes them as a pack to customize, used when placed next to the plugin. They run, per the "Generic
    effects" setting, for tables with neither a pack nor DOF effects (default), tables without a pack,
@@ -173,6 +174,30 @@ Layering: default colors < automatic colors < the generic effects pack < the tab
 a pack sets to `"auto"`. The "Colors from the table art" setting turns it off. Art with too little color
 (black and white, no image) keeps the default colors. `teensyfx-cli palette <tables.vpx...> --html swatches.html`
 shows what each table gets.
+
+### Colors from a colorized DMD
+
+While the table runs, TeensyFX also reads the display VPX shows (the PinMAME DMD, or the Serum / VNI
+colorized version when there is one; FlexDMD and LCD displays too). When it is in color, its main hue
+replaces `accent` (the generic switch sparks use it) and its second hue `highlight` (a neighbouring
+hue when the DMD shows one color), fading over about a second when the scene changes; the art keeps
+`primary`, `secondary`, `dominant` and `background`. When the display goes monochrome or stops, the art
+colors fade back. A pack that sets `accent` or `highlight` itself keeps its color (unless it sets them to
+`"auto"`). Monochrome DMDs give no colors (but still give the reactions below). The "Colors from the table
+art" setting turns this off too.
+
+## DMD reactions
+
+TeensyFX makes two events from the display, usable as triggers in any pack:
+
+| Event | When | Value |
+|---|---|---|
+| `dmd_scene` | The picture changes a lot: a cut or a fast fade to another scene (scrolling text and small animations don't count) | strength 1-255 |
+| `dmd_flash` | The picture suddenly gets much brighter (a white flash) | strength 1-255 |
+
+Effects they start are as strong as the event (a small scene change gives a dim pulse). The generic effects
+do not use them (they light the LEDs only for table events and DOF calls). `teensyfx-cli dmd <pictures...>`
+runs the detection on a sequence of pictures.
 
 ## Community packs
 

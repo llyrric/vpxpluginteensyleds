@@ -35,6 +35,7 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include <tuple>
 
 using namespace std::string_literals;
 
@@ -89,19 +90,19 @@ static void SetFps(int v) { Live().fps = v; }
 static int GetTestPattern() { return Live().testPattern; }
 static void SetTestPattern(int v) { Live().testPattern = v; }
 
-static const char* testPatternNames[] = { "Off", "Zone colors", "Chase (orientation)", "Red / green / blue", "White" };
+static const char* testPatternNames[] = { "Off", "Zone colors", "Chase (orientation)", "Red / green / blue", "White", "Teensy outputs (pins)", "Blocks of 64 LEDs (panels)", "One zone at a time" };
 static const char* fallbackModeNames[] = { "Off", "Tables without a pack or DOF effects", "Tables without a pack", "Always" };
 
 MSGPI_FLOAT_SETTING(brightnessProp, "Brightness", "Brightness", "Overall LED brightness", true, 0.f, 1.f, 0.05f, 1.f, GetBrightness, SetBrightness);
 MSGPI_FLOAT_SETTING(gammaProp, "Gamma", "Gamma", "Output gamma: 1 = linear like DOF, higher makes dim colors darker", true, 1.f, 3.f, 0.1f, 1.f, GetGamma, SetGamma);
 MSGPI_FLOAT_SETTING(legacyMixProp, "LegacyMix", "Legacy DOF effects", "Strength of the table's DOF config effects (layer 0)", true, 0.f, 1.f, 0.05f, 1.f, GetLegacyMix, SetLegacyMix);
-MSGPI_ENUM_SETTING(fallbackModeProp, "GenericEffects", "Generic effects", "When the generic effects (layer 1: GI glow, solenoid bursts, attract mode) run", true, 0, 4, fallbackModeNames, 1, GetFallbackMode, SetFallbackMode);
-MSGPI_BOOL_SETTING(autoColorsProp, "AutoColors", "Colors from the table art", "Effect colors picked from the backglass and playfield art (packs can keep their own)", true, true, GetAutoColors, SetAutoColors);
+MSGPI_ENUM_SETTING(fallbackModeProp, "GenericEffects", "Generic effects", "When the generic effects (layer 1: solenoid bursts, switch sparks, attract mode) run", true, 0, 4, fallbackModeNames, 1, GetFallbackMode, SetFallbackMode);
+MSGPI_BOOL_SETTING(autoColorsProp, "AutoColors", "Colors from the table art", "Effect colors picked from the backglass and playfield art, with live accent colors from a colorized DMD (packs can keep their own)", true, true, GetAutoColors, SetAutoColors);
 MSGPI_BOOL_SETTING(downloadPacksProp, "DownloadPacks", "Download community packs", "Once a day when VPX starts, download new and updated effect packs from the TeensyFX repository", true, true, GetDownloadPacks, SetDownloadPacks);
 MSGPI_FLOAT_SETTING(fallbackMixProp, "FallbackMix", "Generic effects strength", "Strength of the generic effects (layer 1)", true, 0.f, 1.f, 0.05f, 1.f, GetFallbackMix, SetFallbackMix);
 MSGPI_FLOAT_SETTING(effectsMixProp, "EffectsMix", "Pack effects", "Strength of the table's .ledfx pack effects (layer 2)", true, 0.f, 2.f, 0.05f, 1.f, GetEffectsMix, SetEffectsMix);
 MSGPI_INT_SETTING(fpsProp, "FPS", "Frame rate", "LED updates per second", true, 30, 120, 60, GetFps, SetFps);
-MSGPI_ENUM_SETTING(testPatternProp, "TestPattern", "Test pattern", "Hardware test patterns (replace all effects while active)", true, 0, 5, testPatternNames, 0, GetTestPattern, SetTestPattern);
+MSGPI_ENUM_SETTING(testPatternProp, "TestPattern", "Test pattern", "Hardware test patterns (replace all effects while active)", true, 0, 8, testPatternNames, 0, GetTestPattern, SetTestPattern);
 MSGPI_STRING_VAL_SETTING(portProp, "ComPort", "COM port", "Teensy serial port, empty = use cabinet_layout.json", true, "", 64);
 
 static MsgSettingDef* const allProps[] = { &brightnessProp, &gammaProp, &legacyMixProp, &fallbackModeProp, &autoColorsProp, &downloadPacksProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
@@ -288,6 +289,72 @@ static void SelectPack()
 static std::unique_ptr<PinballPlugin::Controller::CtrlItemConsumer<ControllerDef>> controllers;
 static std::unique_ptr<B2SPluginEventStream> eventStream;
 
+///////////////////////////////////////////////////////////////////////////////
+// Display (DMD) frames: analyzed on the render thread for reactions and live colors
+
+static std::unique_ptr<PinballPlugin::Controller::CtrlItemConsumer<DisplaySrcId>> displays;
+static uint64_t loggedDisplay = 0; // render thread
+
+// The display to analyze: one no other source replaces (a Serum / VNI colorization replaces the PinMAME DMD),
+// in color if possible, else the largest
+static const DisplaySrcId* PickDisplay(const std::vector<DisplaySrcId>& items)
+{
+   const DisplaySrcId* best = nullptr;
+   auto rank = [](const DisplaySrcId& d) {
+      const bool color = d.frameFormat == CTLPI_DISPLAY_FORMAT_SRGB888 || d.frameFormat == CTLPI_DISPLAY_FORMAT_SRGB565;
+      return std::make_tuple(color ? 1 : 0, d.overrideId.id != 0 ? 1 : 0, static_cast<uint64_t>(d.width) * d.height);
+   };
+   for (const DisplaySrcId& d : items)
+   {
+      if (d.GetRenderFrame == nullptr || d.width < 16 || d.height < 4)
+         continue;
+      if (d.frameFormat != CTLPI_DISPLAY_FORMAT_LUM32F && d.frameFormat != CTLPI_DISPLAY_FORMAT_SRGB888 && d.frameFormat != CTLPI_DISPLAY_FORMAT_SRGB565)
+         continue;
+      bool replaced = false;
+      for (const DisplaySrcId& o : items)
+         if (&o != &d && o.overrideId.id != 0 && o.overrideId.id == d.id.id)
+            replaced = true;
+      if (replaced)
+         continue;
+      if (best == nullptr || rank(d) > rank(*best))
+         best = &d;
+   }
+   return best;
+}
+
+static void FeedDisplay(teensyfx::DmdAnalyzer& analyzer, double now)
+{
+   if (!displays)
+      return;
+   displays->With([&](const std::vector<DisplaySrcId>& items)
+      {
+         const DisplaySrcId* d = PickDisplay(items);
+         if (d == nullptr)
+            return;
+         const DisplayFrame frame = d->GetRenderFrame(d->callContext);
+         if (frame.frame == nullptr)
+            return;
+         teensyfx::DmdFrameView view;
+         view.width = d->width;
+         view.height = d->height;
+         view.format = d->frameFormat == CTLPI_DISPLAY_FORMAT_LUM32F ? teensyfx::DmdFormat::Lum32F
+            : d->frameFormat == CTLPI_DISPLAY_FORMAT_SRGB888        ? teensyfx::DmdFormat::Srgb888
+                                                                    : teensyfx::DmdFormat::Srgb565;
+         view.data = frame.frame;
+         view.frameId = frame.frameId;
+         view.sourceId = d->id.id;
+         view.colorizer = d->overrideId.id != 0;
+         if (loggedDisplay != d->id.id)
+         {
+            loggedDisplay = d->id.id;
+            LOGI("DMD: reading display "s + std::to_string(d->width) + "x" + std::to_string(d->height) + " "
+               + (view.format == teensyfx::DmdFormat::Lum32F ? "monochrome" : "color") + (view.colorizer ? ", colorized (replaces another display)" : "")
+               + " (" + std::to_string(items.size()) + " display source(s))");
+         }
+         analyzer.Feed(view, now);
+      });
+}
+
 static void SetupEvents()
 {
    eventStream = nullptr;
@@ -351,6 +418,13 @@ static void MSGPIAPI OnGameEnd(const unsigned int, void*, void*)
    if (engine)
    {
       engine->Stop(); // clears the LEDs
+      const teensyfx::DmdStats dmd = engine->DmdStatistics();
+      if (dmd.frames > 0)
+         LOGI("DMD: "s + std::to_string(dmd.width) + "x" + std::to_string(dmd.height) + " " + dmd.format + ", " + std::to_string(dmd.frames) + " frames, "
+            + std::to_string(dmd.scenes) + " scene changes, " + std::to_string(dmd.flashes) + " flashes, colors " + (dmd.colorized ? "used" : "none (monochrome)"));
+      else
+         LOGI("DMD: no display frames seen");
+      loggedDisplay = 0;
       engine->SetPack(nullptr);
       engine->SetLegacy(nullptr);
       engine->SetTableMap(nullptr);
@@ -414,6 +488,12 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginLoad(const uint32_t sessionId, const Ms
       []() { eventStream = nullptr; }, []() { SetupEvents(); });
    controllers->Subscribe();
 
+   // Frames are only read inside With() on the render thread, so nothing to release when the list changes
+   displays = std::make_unique<PinballPlugin::Controller::CtrlItemConsumer<DisplaySrcId>>(
+      msgApi, endpointId, CTLPI_DISPLAY_GET_SRC_MSG, CTLPI_DISPLAY_ON_SRC_CHG_MSG, nullptr, nullptr, nullptr);
+   displays->Subscribe();
+   engine->SetDmdProvider(FeedDisplay);
+
    msgApi->SubscribeMsg(endpointId, onGameStartId = msgApi->GetMsgID(VPXPI_NAMESPACE, VPXPI_EVT_ON_GAME_START), OnGameStart, nullptr);
    msgApi->SubscribeMsg(endpointId, onGameEndId = msgApi->GetMsgID(VPXPI_NAMESPACE, VPXPI_EVT_ON_GAME_END), OnGameEnd, nullptr);
    // Community packs: checked in the background, used from the next table on
@@ -449,9 +529,14 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginUnload()
    WaitLegacyLoader();
    WaitTableMapLoader();
    if (engine)
+   {
       engine->Stop();
+      engine->SetDmdProvider(nullptr);
+   }
    controllers->Unsubscribe();
    controllers = nullptr;
+   displays->Unsubscribe();
+   displays = nullptr;
    msgApi->FlushPendingCallbacks(endpointId);
    teensyfx::SetLogSink(nullptr);
    engine = nullptr;

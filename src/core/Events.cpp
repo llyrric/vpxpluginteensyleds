@@ -13,10 +13,23 @@ double NowSeconds()
    return std::chrono::duration<double>(std::chrono::steady_clock::now() - origin).count();
 }
 
+// Synthetic events made by TeensyFX itself (type 'X'), written by name in packs
+static constexpr struct { const char* name; int index; } kNamedEvents[] = {
+   { "dmd_scene", 1 },
+   { "dmd_flash", 2 },
+};
+
 std::optional<EventKey> ParseEventKey(std::string_view text)
 {
    while (!text.empty() && std::isspace(static_cast<unsigned char>(text.front()))) text.remove_prefix(1);
    while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back()))) text.remove_suffix(1);
+   for (const auto& named : kNamedEvents)
+   {
+      const std::string_view n(named.name);
+      if (text.size() == n.size()
+         && std::equal(text.begin(), text.end(), n.begin(), [](char a, char b) { return std::tolower(static_cast<unsigned char>(a)) == b; }))
+         return MakeEventKey('X', named.index);
+   }
    if (text.size() < 2 || !std::isalpha(static_cast<unsigned char>(text[0])))
       return std::nullopt;
    int index = 0;
@@ -33,6 +46,10 @@ std::optional<EventKey> ParseEventKey(std::string_view text)
 
 std::string EventKeyName(EventKey key)
 {
+   if (EventKeyType(key) == 'X')
+      for (const auto& named : kNamedEvents)
+         if (named.index == EventKeyIndex(key))
+            return named.name;
    return std::string(1, EventKeyType(key)) + std::to_string(EventKeyIndex(key));
 }
 

@@ -9,7 +9,7 @@ TeensyFX drives the Teensy directly and paints effects in layers:
 | Layer | What | Status |
 |---|---|---|
 | 0 legacy | The table's existing DOF config effects (`directoutputconfig<N>.ini` + `DirectOutputShapes.xml`), re-implemented | **working** |
-| 1 fallback | Generic effects for any table: GI glow, solenoid bursts, switch sparks, attract mode | **working** |
+| 1 fallback | Generic effects for any table, only when something happens: solenoid bursts, switch sparks, DOF calls; attract mode | **working** |
 | 2 effects | Shareable `.ledfx.json` packs: comets, shockwaves, sparkles, plasma, ... | **working** |
 
 Packs are resolution independent: they target logical zones (`rails`, `backboard`, `matrix`...) with

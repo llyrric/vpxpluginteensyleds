@@ -14,7 +14,11 @@ void ZoneMapper::Build(const CabinetLayout& layout)
    {
       const PixelInfo& p = pixels[i];
       const Zone& z = layout.zones[p.zone];
-      m_targets[i] = { p.output, p.offset * 3, z.colorOrder, z.brightness };
+      Color trim(z.brightness, z.brightness, z.brightness);
+      for (const LedCorrection& c : layout.corrections)
+         if (c.output == p.output && p.offset >= c.first && p.offset <= c.last)
+            trim = trim * c.rgb * c.gain;
+      m_targets[i] = { p.output, p.offset * 3, z.colorOrder, trim };
    }
    m_brightness = -1.f; // force LUT rebuild
 }

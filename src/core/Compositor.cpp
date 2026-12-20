@@ -265,8 +265,23 @@ void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
       if (s.trigger.mode == TriggerSpec::Mode::Follow && it->releaseAt < 0.0)
          intensity *= FollowLevel(p, *ctx.state);
 
+      // time slots: only inside the window of each cycle, with the effect's time restarting at the window
+      double localMs = elapsedMs;
+      if (s.repeatMs > 0)
+      {
+         const double c = std::fmod(elapsedMs, static_cast<double>(s.repeatMs));
+         if (c < s.windowStartMs || c >= s.windowEndMs)
+         {
+            ++it;
+            continue;
+         }
+         localMs = c - s.windowStartMs;
+         if (s.windowFadeMs > 0)
+            envelope *= static_cast<float>(std::clamp(std::min(localMs, s.windowEndMs - c) / s.windowFadeMs, 0.0, 1.0));
+      }
+
       EffectFrame f;
-      f.t = static_cast<float>(elapsedMs / 1000.0) * s.speed;
+      f.t = static_cast<float>(localMs / 1000.0) * s.speed;
       f.progress = s.durationMs > 0 ? static_cast<float>(std::clamp(elapsedMs / s.durationMs, 0.0, 1.0)) : 0.f;
       f.envelope = envelope * intensity;
       f.level = intensity;
@@ -274,9 +289,9 @@ void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
       f.color = s.color.Resolve(*ctx.palette, eventColor);
       f.color2 = s.color2.Resolve(*ctx.palette, eventColor);
       if (!s.colors.Empty())
-         f.color = s.colors.At(elapsedMs, *ctx.palette, eventColor);
+         f.color = s.colors.At(localMs, *ctx.palette, eventColor);
       if (!s.colors2.Empty())
-         f.color2 = s.colors2.At(elapsedMs, *ctx.palette, eventColor);
+         f.color2 = s.colors2.At(localMs, *ctx.palette, eventColor);
       f.colors = s.colors.Empty() ? nullptr : &s.colors;
       f.palette = ctx.palette;
       f.eventColor = eventColor;

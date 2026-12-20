@@ -86,6 +86,7 @@ A file replaces the DOF config line completely (`"legacy": { "enabled": false }`
 | `zones` | `"all"` | Zone ids or tags (string or list). Zones the cabinet does not have are skipped |
 | `color`, `color2` | white, black | `"#rrggbb"`, `"#rgb"`, `"rgb(r,g,b)"`, a color name (`red`, `orange`, `warm_white`, ...), `"$palette.<slot>"`, or `"$event"`: the color of the light or flasher where the event happened (a red flasher dome gives red), else `$palette.primary` (`"$event.<slot>"` falls back to another slot) |
 | `colors`, `colors2` | none | A list of colors to fade through over time instead of a fixed `color` / `color2`, e.g. `["red", "#ffd000", "$palette.accent"]`. Timed effects go through the list once over `duration_ms`; endless ones loop, 1 s per color. `color_ms` (time to fade from one color to the next), `color_hold_ms` (0, time each color holds before fading; set `color_ms` to 0 for hard steps), `color_loop` (true for endless effects: after the last color fade back to the first). `fireworks` gives each rocket the next color of the list |
+| `repeat_ms`, `window_ms` | none | Time slots, for sequences of scenes (attract mode): the effect shows only from `window_ms` [start, end] of every `repeat_ms` cycle of its instance, and its time (scrolling text, color lists) restarts at each window. `window_fade_ms` (500) fades it in and out at the window edges. Example: several effects with `"trigger": { "mode": "idle" }`, `"repeat_ms": 36000` and windows `[0, 8000]`, `[8000, 14500]`, ... take turns while nobody plays |
 | `blend` | `add` | `add`, `normal` (alpha over), `max`, `multiply`, `screen` |
 | `opacity` | 1 | Strength (can exceed 1 with `add`) |
 | `duration_ms` | 500, or 0 for `while`/`follow`/`always` | 0 = runs until the trigger releases |
@@ -191,6 +192,10 @@ Packs should target these tags so they work on any cabinet (the cabinet layout a
 | `strip` | Any 1D strip |
 | `undercab` | Under cabinet lighting |
 | `all` | Everything |
+
+## Attract mode in the VPX front end
+
+While the VPX 10.9 front end shows a table, TeensyFX plays the attract mode of that table's file: its effects with an `"idle"` trigger, starting right away instead of after the quiet time. VPX has no plugin event for the front end selection, so TeensyFX reads `[Frontend] LastTable` from VPinballX.ini, which VPX saves a few seconds after you stop on a table. Tables without a file, or whose file has no idle effects, stay dark. F12 "Front end attract mode" turns it off.
 
 ## Layers
 

@@ -74,6 +74,7 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
 | 9 | `colors` lists (fade through several colors) for every effect; matrix fireworks and lightning reworked; meter tip and full flash; `play --every` | Done, checked on the cabinet |
 | 10 | Lightning `arc` mode: a jagged bolt crackling side to side across the matrix (default on a matrix; the top-down bolt is `mode: strike`) | Done, checked on the cabinet |
 | 11 | First table file: Attack from Mars (DOF rail effects + 24 back-matrix effects from the table script); placed bursts are round glows on a matrix (column from left/right, row from how far back) | Done, played on the cabinet |
+| 12 | Galaxy Quest file (all TeensyFX: 20 rail + 24 matrix effects, matched by table name); attract sequences for AFM and Galaxy Quest; effect time slots (`repeat_ms` / `window_ms`); sideways rain; front end attract mode (watches [Frontend] LastTable, plays the selected table's attract effects; F12 "Front end attract mode") | Done, checked on the cabinet |
 
 ## Still to do
 

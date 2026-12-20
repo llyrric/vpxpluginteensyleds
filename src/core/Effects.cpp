@@ -1114,21 +1114,27 @@ private:
 class RainEffect : public Effect
 {
 public:
-   void Configure(const JsonValue& p, std::vector<std::string>&) override
+   void Configure(const JsonValue& p, std::vector<std::string>& w) override
    {
       m_density = std::max(0.05f, Param(p, "density", 1.5f));
       m_speed = std::max(0.05f, Param(p, "speed", 1.f));
       m_length = std::max(0.f, Param(p, "length", 0.3f));
-      m_up = IEquals(p["direction"].AsString("down"), "up");
+      const std::string dir = ToLower(p["direction"].AsString("down"));
+      m_up = dir == "up" || dir == "right";
+      m_sideways = dir == "left" || dir == "right";
+      if (dir != "up" && dir != "down" && !m_sideways)
+         w.push_back("rain: direction must be down, up, left or right");
    }
    float Shade(const RenderContext& ctx, const EffectFrame& f, const PixelInfo& p, Color& out) const override
    {
       const Zone& z = ctx.layout->zones[p.zone];
-      const float H = static_cast<float>(Rows(z) - 1);
-      const uint32_t column = static_cast<uint32_t>(p.zone) * 4096u + (z.IsMatrix() ? p.px : 0u);
+      // sideways on a matrix: streaks along the rows (left / right); on a strip left / right = down / up
+      const bool side = m_sideways && z.IsMatrix();
+      const float H = static_cast<float>((side ? z.width : Rows(z)) - 1);
+      const uint32_t column = static_cast<uint32_t>(p.zone) * 4096u + (side ? 2048u + p.py : z.IsMatrix() ? p.px : 0u);
       // a drop crosses the zone in 1/speed seconds (a strip: in LEDs / 8 per second, so long strips are not slow)
       const float crossS = (z.IsMatrix() ? 1.f : std::max(1.f, H / 24.f)) / m_speed;
-      const float h = Height(p) * H; // LEDs from the bottom
+      const float h = side ? static_cast<float>(p.px) : Height(p) * H; // LEDs from the bottom (sideways: from the left)
       const float phase = Hash01(f.seed, column, 7u);
       const float slots = f.t * m_density + phase;
       const int now = static_cast<int>(std::floor(slots));
@@ -1159,7 +1165,7 @@ public:
 
 private:
    float m_density = 1.5f, m_speed = 1.f, m_length = 0.3f;
-   bool m_up = false;
+   bool m_up = false, m_sideways = false;
 };
 
 using Factory = std::function<std::unique_ptr<Effect>()>;

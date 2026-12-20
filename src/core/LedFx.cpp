@@ -122,7 +122,7 @@ bool ParseEffect(const JsonValue& v, EffectSpec& e, const std::string& where, Pa
       report.error = where + ": an effect must be an object";
       return false;
    }
-   CheckKeys(v, { "id", "type", "trigger", "zones", "color", "color2", "blend", "opacity", "duration_ms", "fade_in_ms", "fade_out_ms", "speed", "max_instances", "retrigger", "cooldown_ms", "params", "colors", "colors2", "color_ms", "color_hold_ms", "color_loop" },
+   CheckKeys(v, { "id", "type", "trigger", "zones", "color", "color2", "blend", "opacity", "duration_ms", "fade_in_ms", "fade_out_ms", "speed", "max_instances", "retrigger", "cooldown_ms", "params", "colors", "colors2", "color_ms", "color_hold_ms", "color_loop", "repeat_ms", "window_ms", "window_fade_ms" },
       where, report);
    e.id = v["id"].AsString("");
    const std::string label = e.id.empty() ? where : where + " (" + e.id + ")";
@@ -160,6 +160,20 @@ bool ParseEffect(const JsonValue& v, EffectSpec& e, const std::string& where, Pa
    e.speed = std::clamp(v["speed"].AsFloat(1.f), 0.01f, 100.f);
    e.maxInstances = std::clamp(v["max_instances"].AsInt(8), 1, 64);
    e.cooldownMs = std::max(0, v["cooldown_ms"].AsInt(0));
+   // Time slots: "repeat_ms": 36000, "window_ms": [8000, 14000] (scenes of a sequence)
+   if (v.Has("window_ms") || v.Has("repeat_ms"))
+   {
+      const JsonValue& w = v["window_ms"];
+      e.repeatMs = std::max(0, v["repeat_ms"].AsInt(0));
+      if (!w.IsArray() || w.Size() != 2 || e.repeatMs <= 0)
+      {
+         report.error = label + ": time slots need \"repeat_ms\" (the cycle) and \"window_ms\": [start, end] within it";
+         return false;
+      }
+      e.windowStartMs = std::clamp(w[0].AsInt(0), 0, e.repeatMs);
+      e.windowEndMs = std::clamp(w[1].AsInt(e.repeatMs), e.windowStartMs, e.repeatMs);
+      e.windowFadeMs = std::max(0, v["window_fade_ms"].AsInt(500));
+   }
    // Color lists: fade through several colors
    const auto parseSequence = [&](const char* key, ColorSequence& seq) {
       const JsonValue& list = v[key];

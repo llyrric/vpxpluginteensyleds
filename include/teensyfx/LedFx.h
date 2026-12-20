@@ -60,6 +60,10 @@ struct EffectSpec
    int maxInstances = 8;
    int cooldownMs = 0;             // per event: ignore new triggers of the same event for this long
    Retrigger retrigger = Retrigger::Stack;
+   int repeatMs = 0;               // "repeat_ms" + "window_ms": shown only from windowStartMs to windowEndMs of every
+   int windowStartMs = 0;          // repeatMs of the instance (sequences: attract mode scenes), its time restarting
+   int windowEndMs = 0;            // at each window
+   int windowFadeMs = 500;         // "window_fade_ms": fade in / out at the window edges
    JsonValue params;               // effect specific parameters
 };
 

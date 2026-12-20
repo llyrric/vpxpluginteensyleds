@@ -25,6 +25,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#include <shlobj.h>
 #else
 #include <dlfcn.h>
 #endif
@@ -59,6 +60,7 @@ static std::thread tableMapLoader;
 static std::atomic<int> tableMapGeneration { 0 };
 static std::thread packUpdater;
 static bool downloadPacks = true;
+static bool frontendAttract = true;     // front end: attract mode of the selected table
 
 LPI_USE_CPP();
 #define LOGI TeensyFX::LPI_LOGI_CPP
@@ -85,6 +87,8 @@ static int GetAutoColors() { return Live().autoColors ? 1 : 0; }
 static void SetAutoColors(int v) { Live().autoColors = v != 0; }
 static int GetDownloadPacks() { return downloadPacks ? 1 : 0; }
 static void SetDownloadPacks(int v) { downloadPacks = v != 0; }
+static int GetFrontendAttract() { return frontendAttract ? 1 : 0; }
+static void SetFrontendAttract(int v) { frontendAttract = v != 0; }
 static float GetEffectsMix() { return Live().effectsMix; }
 static void SetEffectsMix(float v) { Live().effectsMix = v; }
 static int GetFps() { return Live().fps; }
@@ -99,7 +103,11 @@ static int effectsSystem = 1;          // 0 = old DOF effects, 1 = TeensyFX file
 static int tableChoice = 0;            // this table: 0 = the global setting, 1 = old DOF effects, 2 = TeensyFX file
 static std::string tableKey;           // the running table's file name
 static std::chrono::steady_clock::time_point gameStartTime;
-static void SelectPack();
+struct TableInfo;
+static void SelectPack(const TableInfo* frontendTable = nullptr);
+static std::thread frontendWatcher;
+static std::atomic<bool> frontendStop { false };
+static std::atomic<bool> inFrontend { false };
 static void SaveTableChoice();
 static int GetEffectsSystem() { return effectsSystem; }
 static void SetEffectsSystem(int v)
@@ -135,6 +143,7 @@ MSGPI_ENUM_SETTING(effectsSystemProp, "EffectsSystem", "Effects", "All tables: t
 MSGPI_ENUM_SETTING(tableChoiceProp, "ThisTable", "Effects for this table", "Overrides the Effects setting for the running table (saved in table-settings.json next to the plugin)", true, 0, 3, tableChoiceNames, 0, GetTableChoice, SetTableChoice);
 MSGPI_ENUM_SETTING(fallbackModeProp, "GenericEffects", "Generic effects", "When the generic effects (layer 1: solenoid bursts, switch sparks, attract mode) run", true, 0, 4, fallbackModeNames, 1, GetFallbackMode, SetFallbackMode);
 MSGPI_BOOL_SETTING(autoColorsProp, "AutoColors", "Colors from the table art", "Effect colors picked from the backglass and playfield art, with live accent colors from a colorized DMD (packs can keep their own)", true, true, GetAutoColors, SetAutoColors);
+MSGPI_BOOL_SETTING(frontendAttractProp, "FrontendAttract", "Front end attract mode", "While the VPX front end shows a table, play the attract mode of its TeensyFX file (starts when VPX saves the selection, a few seconds after you stop on a table)", true, true, GetFrontendAttract, SetFrontendAttract);
 MSGPI_BOOL_SETTING(downloadPacksProp, "DownloadPacks", "Download community packs", "Once a day when VPX starts, download new and updated effect packs from the TeensyFX repository", true, true, GetDownloadPacks, SetDownloadPacks);
 MSGPI_FLOAT_SETTING(fallbackMixProp, "FallbackMix", "Generic effects strength", "Strength of the generic effects (layer 1)", true, 0.f, 1.f, 0.05f, 1.f, GetFallbackMix, SetFallbackMix);
 MSGPI_FLOAT_SETTING(effectsMixProp, "EffectsMix", "Pack effects", "Strength of the table's .ledfx pack effects (layer 2)", true, 0.f, 2.f, 0.05f, 1.f, GetEffectsMix, SetEffectsMix);
@@ -142,7 +151,7 @@ MSGPI_INT_SETTING(fpsProp, "FPS", "Frame rate", "LED updates per second", true, 
 MSGPI_ENUM_SETTING(testPatternProp, "TestPattern", "Test pattern", "Hardware test patterns (replace all effects while active)", true, 0, 8, testPatternNames, 0, GetTestPattern, SetTestPattern);
 MSGPI_STRING_VAL_SETTING(portProp, "ComPort", "COM port", "Teensy serial port, empty = use cabinet_layout.json", true, "", 64);
 
-static MsgSettingDef* const allProps[] = { &effectsSystemProp, &tableChoiceProp, &brightnessProp, &gammaProp, &legacyMixProp, &fallbackModeProp, &autoColorsProp, &downloadPacksProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
+static MsgSettingDef* const allProps[] = { &effectsSystemProp, &tableChoiceProp, &brightnessProp, &gammaProp, &legacyMixProp, &fallbackModeProp, &autoColorsProp, &frontendAttractProp, &downloadPacksProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
 
 ///////////////////////////////////////////////////////////////////////////////
 // Helpers
@@ -328,9 +337,9 @@ static void SaveTableChoice()
 }
 
 // The table's effects: its TeensyFX file (a pack) when the Effects setting says so and it has one, else its DOF config
-static void SelectPack()
+static void SelectPack(const TableInfo* frontendTable)
 {
-   const TableInfo table = GetTable();
+   const TableInfo table = frontendTable ? *frontendTable : GetTable();
    const bool useFiles = tableChoice == 1 ? false : tableChoice == 2 ? true : effectsSystem == 1;
    const std::string why = tableChoice != 0 ? "setting for this table" : "Effects setting";
    std::shared_ptr<const teensyfx::LedFxPack> pack;
@@ -381,6 +390,30 @@ static void SelectPack()
    }
    else
       LOGI("Effects: old DOF effects - "s + why + ": old DOF effects");
+   if (frontendTable)
+   {
+      // Front end: only the file's attract mode ("idle" effects), starting right away instead of after the quiet time
+      std::shared_ptr<teensyfx::LedFxPack> attract;
+      if (pack)
+      {
+         attract = std::make_shared<teensyfx::LedFxPack>(*pack);
+         attract->effects.clear();
+         attract->areaEffects.clear();
+         attract->legacy.enabled = false;
+         for (const teensyfx::EffectSpec& e : pack->effects)
+            if (e.trigger.mode == teensyfx::TriggerSpec::Mode::Idle)
+            {
+               attract->effects.push_back(e);
+               attract->effects.back().trigger.idleMs = 800;
+            }
+         if (attract->effects.empty())
+            attract = nullptr;
+      }
+      LOGI("Front end: '"s + table.name + "' - " + (attract ? "attract mode of '" + pack->name + "' (" + std::to_string(attract->effects.size()) + " effects)" : "no attract mode in a TeensyFX file"));
+      engine->SetPack(attract);
+      engine->SetLegacy(nullptr);
+      return;
+   }
    engine->SetPack(pack);
    SelectLegacy(pack);
 }
@@ -477,6 +510,113 @@ static void SetupEvents()
          });
 }
 
+///////////////////////////////////////////////////////////////////////////////
+// Front end: VPX 10.9 has no plugin event for the table selected in its front end, but it saves the selection
+// as [Frontend] LastTable in VPinballX.ini a few seconds after it changes; a thread watches that file.
+
+static std::filesystem::path VpxIniPath()
+{
+#ifdef _WIN32
+   PWSTR appData = nullptr;
+   std::filesystem::path base;
+   if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &appData)))
+      base = std::filesystem::path(appData) / "VPinballX";
+   CoTaskMemFree(appData);
+   if (base.empty())
+      return {};
+   std::error_code ec;
+   if (std::filesystem::exists(base / "10.9" / "VPinballX.ini", ec))
+      return base / "10.9" / "VPinballX.ini";
+   // another version folder: the most recently written settings file
+   std::filesystem::path best;
+   std::filesystem::file_time_type bestTime {};
+   for (const auto& entry : std::filesystem::directory_iterator(base, ec))
+   {
+      const auto ini = entry.path() / "VPinballX.ini";
+      const auto t = std::filesystem::last_write_time(ini, ec);
+      if (!ec && (best.empty() || t > bestTime))
+      {
+         best = ini;
+         bestTime = t;
+      }
+   }
+   return best;
+#else
+   const char* home = std::getenv("HOME");
+   return home ? std::filesystem::path(home) / ".local" / "share" / "VPinballX" / "10.9" / "VPinballX.ini" : std::filesystem::path();
+#endif
+}
+
+// [Frontend] LastTable of the settings file, empty if none
+static std::string ReadLastTable(const std::filesystem::path& ini)
+{
+   std::ifstream file(ini, std::ios::binary);
+   std::string line;
+   bool section = false;
+   while (std::getline(file, line))
+   {
+      line = teensyfx::Trim(line);
+      if (!line.empty() && line[0] == '[')
+         section = teensyfx::IEquals(line, "[Frontend]");
+      else if (section && line.size() > 9 && teensyfx::IEquals(line.substr(0, 9), "LastTable"))
+      {
+         const size_t eq = line.find('=');
+         if (eq != std::string::npos && teensyfx::IEquals(teensyfx::Trim(line.substr(0, eq)), "LastTable"))
+            return teensyfx::Trim(line.substr(eq + 1));
+      }
+   }
+   return {};
+}
+
+static void StopFrontendWatcher()
+{
+   frontendStop = true;
+   if (frontendWatcher.joinable())
+      frontendWatcher.join();
+   inFrontend = false;
+}
+
+static void StartFrontendWatcher()
+{
+   StopFrontendWatcher();
+   const auto ini = VpxIniPath();
+   if (ini.empty())
+   {
+      LOGW("Front end: VPinballX.ini not found, no attract mode in the front end");
+      return;
+   }
+   frontendStop = false;
+   inFrontend = true;
+   LOGI("Front end: watching the selected table ([Frontend] LastTable in "s + teensyfx::PathToUtf8(ini) + ")");
+   frontendWatcher = std::thread([ini]()
+      {
+         std::filesystem::file_time_type seen {};
+         std::string current;
+         bool first = true;
+         while (!frontendStop)
+         {
+            std::error_code ec;
+            const auto t = std::filesystem::last_write_time(ini, ec);
+            if (!ec && (first || t != seen))
+            {
+               seen = t;
+               first = false;
+               const std::string path = ReadLastTable(ini);
+               if (!path.empty() && path != current)
+               {
+                  current = path;
+                  TableInfo table;
+                  table.path = path;
+                  table.name = teensyfx::PathToUtf8(teensyfx::PathFromUtf8(path).stem());
+                  SelectPack(&table);
+               }
+            }
+            for (int i = 0; i < 5 && !frontendStop; i++)
+               std::this_thread::sleep_for(std::chrono::milliseconds(100));
+         }
+      });
+}
+
 static void MSGPIAPI OnGameStart(const unsigned int, void*, void*)
 {
    gameRunning = true;
@@ -510,11 +650,14 @@ static void MSGPIAPI OnGameStart(const unsigned int, void*, void*)
    LoadTableMap();
    SelectPack();
    SetupEvents();
+   if (GetTable().path.empty() && frontendAttract)
+      StartFrontendWatcher(); // no table: the VPX front end
 }
 
 static void MSGPIAPI OnGameEnd(const unsigned int, void*, void*)
 {
    gameRunning = false;
+   StopFrontendWatcher();
    eventStream = nullptr;
    ++legacyGeneration;
    ++tableMapGeneration;
@@ -622,6 +765,7 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginLoad(const uint32_t sessionId, const Ms
 
 MSGPI_EXPORT void MSGPIAPI TeensyFXPluginUnload()
 {
+   StopFrontendWatcher();
    if (packUpdater.joinable())
       packUpdater.join();
    msgApi->UnsubscribeMsg(onGameStartId, OnGameStart, nullptr);

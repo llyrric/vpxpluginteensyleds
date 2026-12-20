@@ -30,6 +30,14 @@ inline std::string ToLower(std::string_view s)
    return out;
 }
 
+inline std::string ToUpper(std::string_view s)
+{
+   std::string r(s);
+   for (char& c : r)
+      c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+   return r;
+}
+
 inline std::string Trim(std::string_view s)
 {
    size_t a = 0, b = s.size();

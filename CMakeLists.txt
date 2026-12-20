@@ -39,6 +39,7 @@ add_library(teensyfx_core STATIC
    src/core/DofConfig.cpp
    src/core/DofEngine.cpp
    src/core/DofLoader.cpp
+   src/core/DofConvert.cpp
    src/core/Fallback.cpp
    src/core/VpxTable.cpp
    src/core/TableMap.cpp

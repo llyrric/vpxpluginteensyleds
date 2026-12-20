@@ -19,6 +19,29 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 3. `cache/` in the plugin folder: community packs, downloaded from this repository's `packs/` folder (see
    [Community packs](#community-packs)). Your own packs in `packs/` win over them for the same table.
 
+## Old DOF effects or TeensyFX files
+
+Each table runs either its **old DOF effects** (its line in the DOF config tool's `directoutputconfig<N>.ini`)
+or its **TeensyFX file** (a pack, found as above). The "Effects" setting (F12 > Plugin Settings > TeensyFX)
+chooses for all tables: "Old DOF effects", or "TeensyFX files" (the default), where a table without a file
+keeps its DOF effects. "Effects for this table" overrides it for the running table; the choice is saved in
+`table-settings.json` next to the plugin (`{ "tables": { "<table file name>": "dof" } }`, or `"teensyfx"`).
+
+Start a table's file from its DOF config:
+
+```
+teensyfx-cli convert cabinet_layout.json ft_l5
+```
+
+It writes `packs/ft.ledfx.json` beside the layout (the plugin folder when you give the installed layout), with
+one [area effect](#area-effects) per DOF setting, then checks that the file lights the LEDs exactly like the DOF
+config: two minutes of random table events, compared frame by frame. Give several roms or table names at once;
+`--out DIR` writes elsewhere. An existing file is never replaced unless you add `--force` (your changes would be
+lost). Settings DOF skips too (no color, an unknown color, a trigger like `S-2`) are left out and listed.
+
+A file replaces the DOF config line completely (`"legacy": { "enabled": false }`). A pack with
+`"legacy": { "enabled": true }` (like the AFM sample) runs its effects over the DOF config line instead.
+
 ## Top level
 
 | Key | Description |
@@ -28,9 +51,9 @@ teensyfx-cli validate my_table.ledfx.json --layout cabinet_layout.json
 | `name`, `author`, `version`, `description` | Free text |
 | `match` | `roms` (exact name or prefix: `"afm"` matches `afm_113b`), `tables` (table file names without extension), `vps_ids` (Virtual Pinball Spreadsheet ids) |
 | `palette` | Named colors: `"primary": "#20ff40"`. A slot set to `"auto"` takes the color picked from the table art (see [Automatic colors](#automatic-colors)). Standard slots: `primary`, `secondary`, `accent`, `dominant`, `background`, `highlight` |
-| `legacy` | Layer 0, the table's DOF config effects: `enabled` (default true), `mix` 0-1, `smoothing_ms` |
+| `legacy` | Layer 0, the table's DOF config line: `enabled` (default true; files made by `convert` set false), `mix` 0-1 (also scales the area effects), `smoothing_ms` |
 | `fallback` | Layer 1, generic effects: `enabled: true` runs them under this pack too (by default they only run for tables without a pack, see the "Generic effects" setting) |
-| `effects` | List of effects (layer 2), painted in order |
+| `effects` | List of effects: [area effects](#area-effects) run in layer 0 (like DOF), the others in layer 2, painted in order |
 
 ## Effects
 
@@ -112,6 +135,40 @@ TeensyFX's own events have names: `dmd_scene` and `dmd_flash` (see [DMD reaction
 | `rainbow` | Hue cycle along `axis`; `scale` (1), `speed_hz` (0.3), `saturation` (1) |
 | `burst` | Glow around a spot, from `color2` at the edge to `color` at the core; `radius` (0.1), `grow` (0.5, radius growth over the duration), `core` (0.25), `reach` (0.5). The spot is where the event happens on the table when TeensyFX could place it (see [Event positions](#event-positions)): along each LED line at that height or left/right position, full on the line nearest to it and fading out over `reach` on lines farther away. Events it could not place always light the same pixel of the effect (picked from the event number); other triggers a random one |
 
+### Area effects
+
+`"type": "area"` is a DOF style effect: what `teensyfx-cli convert` writes, one per DOF setting. It runs with
+DOF's own timing rules (the same code as the old DOF effects), on an area of one zone, so a converted file looks
+exactly like DOF until you change it. Edit the fields, remove effects, or replace them with the TeensyFX effects
+above.
+
+```json
+{ "id": "pf_back 3", "type": "area", "trigger": "S15", "zones": "pf_back", "layer": 3, "color": "#ff0000",
+  "area": { "left": 65, "top": 0, "width": 10, "height": 80 }, "fill": "flicker",
+  "flicker": { "density": 30, "min_ms": 100, "max_ms": 140 }, "duration_ms": 250, "fade_out_ms": 300 }
+```
+
+| Key | Description | DOF |
+|---|---|---|
+| `id` | Zone and DOF setting number, for the log | |
+| `trigger` | `"S14\|W45"` (table elements), `"always"`, or `{ "condition": "W13=1 and L41=1" }` | trigger, `ON`, condition |
+| `zones` | One zone id | column |
+| `layer` | Higher layers are drawn over lower ones | `L` |
+| `color`, `color2` | `#rrggbb`, `#rrggbbaa` or a color name; `color2` is the second plasma color | color, `APC` |
+| `area` | `left`, `top`, `width`, `height` in percent of the zone (default the whole zone) | `AL` `AT` `AW` `AH` |
+| `fill` | `color` (default), `shift` (a moving band: `shift` = `direction` left / right / up / down, `speed`, `acceleration`), `flicker` (`flicker` = `density`, `min_ms`, `max_ms`, `fade_ms`), `plasma` (`plasma` = `speed`, `density`), `shape` (`shape`: a name from `DirectOutputShapes.xml`), `bitmap` (`bitmap` = `file`, `left`, `top`, `width`, `height`, `frame`, and for animations `steps`, `step_size`, `frame_ms`, `direction` frames / right / down, `behaviour` loop / once) | `AD` `AS` `AA`, `AFDEN`..., `APS` `APD`, `SHP`, `ABx` `AAx` |
+| `duration_ms` | Stays on this long after the trigger | number |
+| `min_duration_ms`, `max_duration_ms` | Shortest / longest time on | `M`, `MAX` |
+| `extend_ms` | Stays on this much longer after the trigger turns off | `E` |
+| `delay_ms` | Starts this much later | `W` |
+| `fade_in_ms`, `fade_out_ms` | Fades | `FU`, `FD` |
+| `blink` | `count` (a number, or `"endless"`), `interval_ms`, `pulse_width` (percent on), `low` (0-255 level when off), `nested_interval_ms`, `nested_pulse_width` | `BLINK`, `BPW`, `BL`, `BNP`, `BNPW` |
+| `invert` | On while the trigger is off | `INVERT` |
+| `analog` | Follows the element's value (0-255) instead of on / off | `NOBOOL` |
+
+Bitmap files are looked up beside the TeensyFX file, then in the DOF config folder; shapes come from the DOF
+config folder. The "Legacy DOF effects" strength setting scales area effects too.
+
 ## Standard zone tags
 
 Packs should target these tags so they work on any cabinet (the cabinet layout assigns them):
@@ -129,7 +186,7 @@ Packs should target these tags so they work on any cabinet (the cabinet layout a
 
 TeensyFX paints three layers, in this order, onto the LEDs:
 
-0. **legacy**: the table's DOF config effects, re-implemented
+0. **legacy**: the table's DOF config effects, re-implemented, or the area effects of its TeensyFX file
 1. **fallback**: generic effects for any table: solenoid bursts (and DOF calls), switch sparks and an attract
    mode after 20 s without switch activity. Built in; `teensyfx-cli fallback --export fallback.ledfx.json`
    writes them as a pack to customize, used when placed next to the plugin. They run, per the "Generic

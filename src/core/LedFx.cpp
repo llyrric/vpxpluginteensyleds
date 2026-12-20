@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "teensyfx/LedFx.h"
+#include "teensyfx/DofConvert.h"
 #include "teensyfx/Effects.h"
 #include "teensyfx/Log.h"
 #include "teensyfx/Util.h"
@@ -283,6 +284,18 @@ bool ParseLedFx(const JsonValue& root, LedFxPack& out, ParseReport& report)
    }
    for (size_t i = 0; i < effects.Size(); i++)
    {
+      if (dof::IsAreaEffect(effects[i]))
+      {
+         dof::AreaEffect area;
+         std::string error;
+         if (!dof::AreaEffectFromJson(effects[i], area, error))
+         {
+            report.error = "effects[" + std::to_string(i) + "]" + (area.id.empty() && effects[i]["id"].IsString() ? " (" + effects[i]["id"].AsString() + ")" : "") + ": " + error;
+            return false;
+         }
+         p.areaEffects.push_back(effects[i]);
+         continue;
+      }
       EffectSpec e;
       if (!ParseEffect(effects[i], e, "effects[" + std::to_string(i) + "]", report))
          return false;

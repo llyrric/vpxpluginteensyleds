@@ -8,13 +8,17 @@ TeensyFX drives the Teensy directly and paints effects in layers:
 
 | Layer | What | Status |
 |---|---|---|
-| 0 legacy | The table's existing DOF config effects (`directoutputconfig<N>.ini` + `DirectOutputShapes.xml`), re-implemented | **working** |
+| 0 legacy | The table's old DOF config effects (`directoutputconfig<N>.ini` + `DirectOutputShapes.xml`), re-implemented, or the DOF style "area" effects of its TeensyFX file | **working** |
 | 1 fallback | Generic effects for any table, only when something happens: solenoid bursts, switch sparks, DOF calls; attract mode | **working** |
 | 2 effects | Shareable `.ledfx.json` packs: comets, shockwaves, sparkles, plasma, ... | **working** |
 
 Packs are resolution independent: they target logical zones (`rails`, `backboard`, `matrix`...) with
 normalized coordinates and `$palette.*` colors, so a pack written on one cabinet works on another.
 See [docs/ledfx-format.md](docs/ledfx-format.md).
+
+Each table runs either its old DOF effects or its TeensyFX file (F12 "Effects", with a per-table override).
+`teensyfx-cli convert cabinet_layout.json <rom>` starts a table's file from its DOF config: one editable "area"
+effect per DOF setting, checked to light the LEDs exactly like DOF.
 
 ## Status: milestone 3
 

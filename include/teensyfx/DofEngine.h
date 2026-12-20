@@ -108,6 +108,10 @@ public:
    // Builds the effects of a parsed config line for one LedWiz equivalent
    void Add(int ledWizNumber, const TableConfig& table, const IniFile& ini, const std::vector<ToyBinding>& toys, const ShapeLibrary* shapes,
       const std::filesystem::path& iniDir, BuildReport& report);
+   // Builds the effect of one setting on a toy (layer: DOF layer number). bitmapFile: the rom picture for bitmap settings
+   // (empty when there is none; bitmapName names it in warnings). Returns false when the setting gives no effect.
+   bool AddSetting(const ToyBinding& binding, const Setting& st, int layer, const std::function<bool(const std::string&, Rgba8&)>& resolveColor,
+      const ShapeLibrary* shapes, const std::filesystem::path& bitmapFile, const std::string& bitmapName, BuildReport& report, const std::string& label);
    // Starts the table: triggers the static (ON) effects
    void Start(double nowMs);
    // Sets a table element (switch, lamp, solenoid, ...). Effects only fire when the value changes.
@@ -118,6 +122,8 @@ public:
    [[nodiscard]] Toy* FindToy(const std::string& name) const;
    [[nodiscard]] int ElementValue(char type, int number) const;
    [[nodiscard]] size_t EffectCount() const { return m_chains; }
+   // The table elements the effects listen to (ElementKey values), sorted
+   [[nodiscard]] std::vector<uint64_t> Elements() const;
 
    Scheduler& Sched() { return m_scheduler; }
    std::mt19937& Rng() { return m_rng; }
@@ -140,6 +146,11 @@ private:
    std::map<std::string, Image> m_bitmaps;                         // rom bitmaps, by path
    friend class BitmapCache;
 };
+
+// A DOF color: a name from the ini's colors (ini may be null), or #RRGGBB / #RRGGBBAA
+bool ResolveDofColor(const std::string& name, const IniFile* ini, Rgba8& out);
+// <rom>.png / .gif in a folder, empty when there is none
+std::filesystem::path FindRomBitmap(const std::filesystem::path& dir, const std::string& romName);
 
 constexpr uint64_t ElementKey(char type, int number) { return (static_cast<uint64_t>(static_cast<unsigned char>(type)) << 32) | static_cast<uint32_t>(number); }
 

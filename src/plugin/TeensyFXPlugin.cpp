@@ -15,6 +15,7 @@
 #include "teensyfx/DofLoader.h"
 #include "teensyfx/Engine.h"
 #include "teensyfx/Fallback.h"
+#include "teensyfx/Json.h"
 #include "teensyfx/LedFx.h"
 #include "teensyfx/PackUpdater.h"
 #include "teensyfx/Log.h"
@@ -32,6 +33,7 @@
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <thread>
@@ -90,12 +92,47 @@ static void SetFps(int v) { Live().fps = v; }
 static int GetTestPattern() { return Live().testPattern; }
 static void SetTestPattern(int v) { Live().testPattern = v; }
 
+// Which effects a table uses: the old DOF effects (its DOF config line) or its TeensyFX file (a .ledfx.json pack;
+// tables without one keep the DOF effects). Global setting, with a per-table choice saved in table-settings.json
+// next to the plugin.
+static int effectsSystem = 1;          // 0 = old DOF effects, 1 = TeensyFX files
+static int tableChoice = 0;            // this table: 0 = the global setting, 1 = old DOF effects, 2 = TeensyFX file
+static std::string tableKey;           // the running table's file name
+static std::chrono::steady_clock::time_point gameStartTime;
+static void SelectPack();
+static void SaveTableChoice();
+static int GetEffectsSystem() { return effectsSystem; }
+static void SetEffectsSystem(int v)
+{
+   if (v == effectsSystem)
+      return;
+   effectsSystem = v;
+   if (gameRunning && engine)
+      SelectPack();
+}
+static int GetTableChoice() { return gameRunning ? tableChoice : 0; }
+static void SetTableChoice(int v)
+{
+   // Only a change made in the F12 menu during a game counts: a value VPX applies while loading the plugin or the
+   // table (the last table's choice, saved globally) must not overwrite this table's choice
+   if (!gameRunning || tableKey.empty() || v == tableChoice || std::chrono::steady_clock::now() - gameStartTime < std::chrono::seconds(3))
+      return;
+   tableChoice = v;
+   SaveTableChoice();
+   if (engine)
+      SelectPack();
+}
+
 static const char* testPatternNames[] = { "Off", "Zone colors", "Chase (orientation)", "Red / green / blue", "White", "Teensy outputs (pins)", "Blocks of 64 LEDs (panels)", "One zone at a time" };
+static const char* effectsSystemNames[] = { "Old DOF effects", "TeensyFX files (DOF when a table has none)" };
+static const char* tableChoiceNames[] = { "Use the global setting", "Old DOF effects", "TeensyFX file" };
 static const char* fallbackModeNames[] = { "Off", "Tables without a pack or DOF effects", "Tables without a pack", "Always" };
 
 MSGPI_FLOAT_SETTING(brightnessProp, "Brightness", "Brightness", "Overall LED brightness", true, 0.f, 1.f, 0.05f, 1.f, GetBrightness, SetBrightness);
 MSGPI_FLOAT_SETTING(gammaProp, "Gamma", "Gamma", "Output gamma: 1 = linear like DOF, higher makes dim colors darker", true, 1.f, 3.f, 0.1f, 1.f, GetGamma, SetGamma);
 MSGPI_FLOAT_SETTING(legacyMixProp, "LegacyMix", "Legacy DOF effects", "Strength of the table's DOF config effects (layer 0)", true, 0.f, 1.f, 0.05f, 1.f, GetLegacyMix, SetLegacyMix);
+MSGPI_ENUM_SETTING(effectsSystemProp, "EffectsSystem", "Effects", "All tables: the old DOF effects (DOF config tool), or the table's TeensyFX file (made with teensyfx-cli convert, or a community pack) when it has one", true, 0, 2, effectsSystemNames, 1, GetEffectsSystem, SetEffectsSystem);
+MSGPI_ENUM_SETTING(tableChoiceProp, "ThisTable", "Effects for this table", "Overrides the Effects setting for the running table (saved in table-settings.json next to the plugin)", true, 0, 3, tableChoiceNames, 0, GetTableChoice, SetTableChoice);
 MSGPI_ENUM_SETTING(fallbackModeProp, "GenericEffects", "Generic effects", "When the generic effects (layer 1: solenoid bursts, switch sparks, attract mode) run", true, 0, 4, fallbackModeNames, 1, GetFallbackMode, SetFallbackMode);
 MSGPI_BOOL_SETTING(autoColorsProp, "AutoColors", "Colors from the table art", "Effect colors picked from the backglass and playfield art, with live accent colors from a colorized DMD (packs can keep their own)", true, true, GetAutoColors, SetAutoColors);
 MSGPI_BOOL_SETTING(downloadPacksProp, "DownloadPacks", "Download community packs", "Once a day when VPX starts, download new and updated effect packs from the TeensyFX repository", true, true, GetDownloadPacks, SetDownloadPacks);
@@ -105,7 +142,7 @@ MSGPI_INT_SETTING(fpsProp, "FPS", "Frame rate", "LED updates per second", true, 
 MSGPI_ENUM_SETTING(testPatternProp, "TestPattern", "Test pattern", "Hardware test patterns (replace all effects while active)", true, 0, 8, testPatternNames, 0, GetTestPattern, SetTestPattern);
 MSGPI_STRING_VAL_SETTING(portProp, "ComPort", "COM port", "Teensy serial port, empty = use cabinet_layout.json", true, "", 64);
 
-static MsgSettingDef* const allProps[] = { &brightnessProp, &gammaProp, &legacyMixProp, &fallbackModeProp, &autoColorsProp, &downloadPacksProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
+static MsgSettingDef* const allProps[] = { &effectsSystemProp, &tableChoiceProp, &brightnessProp, &gammaProp, &legacyMixProp, &fallbackModeProp, &autoColorsProp, &downloadPacksProp, &fallbackMixProp, &effectsMixProp, &fpsProp, &testPatternProp, &portProp };
 
 ///////////////////////////////////////////////////////////////////////////////
 // Helpers
@@ -162,20 +199,21 @@ static void WaitLegacyLoader()
       legacyLoader.join();
 }
 
-static void SelectLegacy()
+static void SelectLegacy(std::shared_ptr<const teensyfx::LedFxPack> pack)
 {
    WaitLegacyLoader();
-   if (currentLayout.dof.Empty())
+   const bool fileEffects = pack && !pack->areaEffects.empty();
+   if (currentLayout.dof.Empty() && !fileEffects)
    {
       LOGI("DOF layer: no \"dof\" section in cabinet_layout.json, DOF table effects are off");
       engine->SetLegacy(nullptr);
       return;
    }
    const int gen = ++legacyGeneration;
-   legacyLoader = std::thread([gen, layout = currentLayout, rom = currentRom, table = GetTable().name]()
+   legacyLoader = std::thread([gen, layout = currentLayout, rom = currentRom, table = GetTable().name, pack]()
       {
          const auto start = std::chrono::steady_clock::now();
-         teensyfx::dof::LegacyResult r = dofCache.Build(layout.dof, layout, rom, table);
+         teensyfx::dof::LegacyResult r = dofCache.Build(layout.dof, layout, rom, table, pack.get());
          const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
          if (gen != legacyGeneration || !engine)
             return;
@@ -245,42 +283,100 @@ static void LoadTableMap()
       });
 }
 
+// table-settings.json next to the plugin: { "tables": { "<table file name>": "dof" | "teensyfx" } }
+static std::filesystem::path TableSettingsFile() { return PluginFolder() / "table-settings.json"; }
+
+static void LoadTableChoice()
+{
+   tableChoice = 0;
+   teensyfx::JsonValue root;
+   teensyfx::JsonError err;
+   std::error_code ec;
+   if (tableKey.empty() || !std::filesystem::exists(TableSettingsFile(), ec))
+      return;
+   if (!teensyfx::ParseJsonFile(teensyfx::PathToUtf8(TableSettingsFile()), root, err))
+   {
+      LOGW("table-settings.json: "s + err.ToString());
+      return;
+   }
+   for (const auto& [name, value] : root["tables"].Members())
+      if (teensyfx::IEquals(name, tableKey))
+         tableChoice = teensyfx::IEquals(value.AsString(""), "dof") ? 1 : teensyfx::IEquals(value.AsString(""), "teensyfx") ? 2 : 0;
+}
+
+static void SaveTableChoice()
+{
+   teensyfx::JsonValue root;
+   teensyfx::JsonError err;
+   std::error_code ec;
+   if (std::filesystem::exists(TableSettingsFile(), ec) && !teensyfx::ParseJsonFile(teensyfx::PathToUtf8(TableSettingsFile()), root, err))
+   {
+      LOGW("table-settings.json can't be read, not changed: "s + err.ToString());
+      return;
+   }
+   teensyfx::JsonValue tables = teensyfx::JsonValue::MakeObject();
+   for (const auto& [name, value] : root["tables"].Members())
+      if (!teensyfx::IEquals(name, tableKey))
+         tables.Set(name, value);
+   if (tableChoice != 0)
+      tables.Set(tableKey, teensyfx::JsonValue::MakeString(tableChoice == 1 ? "dof" : "teensyfx"));
+   teensyfx::JsonValue out = teensyfx::JsonValue::MakeObject();
+   out.Set("tables", std::move(tables));
+   std::ofstream file(TableSettingsFile(), std::ios::binary);
+   file << teensyfx::WriteJson(out, 2);
+   LOGI("Effects for table '"s + tableKey + "': " + tableChoiceNames[std::clamp(tableChoice, 0, 2)] + (file ? " (saved in table-settings.json)" : " (table-settings.json can't be written)"));
+}
+
+// The table's effects: its TeensyFX file (a pack) when the Effects setting says so and it has one, else its DOF config
 static void SelectPack()
 {
    const TableInfo table = GetTable();
+   const bool useFiles = tableChoice == 1 ? false : tableChoice == 2 ? true : effectsSystem == 1;
+   const std::string why = tableChoice != 0 ? "setting for this table" : "Effects setting";
    std::shared_ptr<const teensyfx::LedFxPack> pack;
-   // 1. "<table>.ledfx.json" next to the table
-   if (!table.path.empty())
+   if (useFiles)
    {
-      const auto beside = teensyfx::PathFromUtf8(table.path).replace_extension(".ledfx.json");
-      std::error_code ec;
-      if (std::filesystem::exists(beside, ec))
+      // 1. "<table>.ledfx.json" next to the table
+      if (!table.path.empty())
       {
-         // A pack beside the table applies regardless of its match section
-         auto p = std::make_shared<teensyfx::LedFxPack>();
-         teensyfx::ParseReport report;
-         if (teensyfx::LoadLedFxFile(teensyfx::PathToUtf8(beside), *p, report))
-            pack = p;
-         else
-            LOGW("Pack "s + teensyfx::PathToUtf8(beside) + " not loaded: " + report.error);
-         for (const std::string& w : report.warnings)
-            LOGW("Pack "s + teensyfx::PathToUtf8(beside) + ": " + w);
+         const auto beside = teensyfx::PathFromUtf8(table.path).replace_extension(".ledfx.json");
+         std::error_code ec;
+         if (std::filesystem::exists(beside, ec))
+         {
+            // A pack beside the table applies regardless of its match section
+            auto p = std::make_shared<teensyfx::LedFxPack>();
+            teensyfx::ParseReport report;
+            if (teensyfx::LoadLedFxFile(teensyfx::PathToUtf8(beside), *p, report))
+               pack = p;
+            else
+               LOGW("TeensyFX file "s + teensyfx::PathToUtf8(beside) + " not loaded: " + report.error);
+            for (const std::string& w : report.warnings)
+               LOGW("TeensyFX file "s + teensyfx::PathToUtf8(beside) + ": " + w);
+         }
       }
+      // 2. Plugin packs folder (files made by teensyfx-cli convert), then the downloaded community packs,
+      //    matched by rom, else by the table's DOF config name (tablemappings.xml) or file name
+      if (!pack)
+      {
+         const std::string configName = currentRom.empty() ? dofCache.ConfigName(currentLayout.dof, "", table.name) : currentRom;
+         for (const char* folder : { "packs", "cache" })
+         {
+            teensyfx::PackLibrary lib;
+            lib.ScanFolder(teensyfx::PathToUtf8(PluginFolder() / folder));
+            pack = lib.FindBest(configName, table.name, "");
+            if (pack)
+               break;
+         }
+      }
+      if (pack)
+         LOGI("Effects: TeensyFX file '"s + pack->name + "' (" + pack->sourcePath + ") - " + why + ": TeensyFX files");
+      else
+         LOGI("Effects: old DOF effects - no TeensyFX file for rom '"s + currentRom + "' / table '" + table.name + "'");
    }
-   // 2. Plugin packs folder, matched by rom / table name
-   if (!pack)
-   {
-      teensyfx::PackLibrary lib;
-      lib.ScanFolder(teensyfx::PathToUtf8(PluginFolder() / "packs"));
-      lib.ScanFolder(teensyfx::PathToUtf8(PluginFolder() / "cache"));
-      pack = lib.FindBest(currentRom, table.name, "");
-   }
-   if (pack)
-      LOGI("Pack for rom '"s + currentRom + "' / table '" + table.name + "': " + pack->name);
    else
-      LOGI("No pack for rom '"s + currentRom + "' / table '" + table.name + "'");
+      LOGI("Effects: old DOF effects - "s + why + ": old DOF effects");
    engine->SetPack(pack);
-   SelectLegacy();
+   SelectLegacy(pack);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -378,6 +474,9 @@ static void SetupEvents()
 static void MSGPIAPI OnGameStart(const unsigned int, void*, void*)
 {
    gameRunning = true;
+   gameStartTime = std::chrono::steady_clock::now();
+   tableKey = GetTable().name;
+   LoadTableChoice();
    currentRom.clear();
    const auto layoutPath = PluginFolder() / "cabinet_layout.json";
    teensyfx::CabinetLayout layout;

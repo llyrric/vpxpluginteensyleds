@@ -3,6 +3,8 @@
 #include "teensyfx/Util.h"
 
 #include <cctype>
+#include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
@@ -301,6 +303,113 @@ bool ParseJsonFile(const std::string& path, JsonValue& out, JsonError& error)
    std::stringstream ss;
    ss << f.rdbuf();
    return ParseJson(ss.str(), out, error);
+}
+
+} // namespace teensyfx
+
+namespace teensyfx {
+
+static void WriteJsonString(const std::string& s, std::string& out)
+{
+   out += '"';
+   for (const char ch : s)
+   {
+      const unsigned char c = static_cast<unsigned char>(ch);
+      switch (c)
+      {
+      case '"': out += "\\\""; break;
+      case '\\': out += "\\\\"; break;
+      case '\n': out += "\\n"; break;
+      case '\r': out += "\\r"; break;
+      case '\t': out += "\\t"; break;
+      default:
+         if (c < 0x20)
+         {
+            char b[8];
+            std::snprintf(b, sizeof(b), "\\u%04x", c);
+            out += b;
+         }
+         else
+            out += ch;
+      }
+   }
+   out += '"';
+}
+
+static void WriteJsonValue(const JsonValue& v, std::string& out, int depth, int prettyDepth)
+{
+   const bool pretty = depth < prettyDepth;
+   const std::string indent(static_cast<size_t>(depth + 1) * 2, ' ');
+   const std::string closeIndent(static_cast<size_t>(depth) * 2, ' ');
+   switch (v.GetType())
+   {
+   case JsonValue::Type::Null: out += "null"; break;
+   case JsonValue::Type::Bool: out += v.AsBool() ? "true" : "false"; break;
+   case JsonValue::Type::Number:
+   {
+      const double d = v.AsNumber();
+      char b[32];
+      if (d == std::floor(d) && std::abs(d) < 1e15)
+         std::snprintf(b, sizeof(b), "%.0f", d);
+      else
+         std::snprintf(b, sizeof(b), "%.6g", d);
+      out += b;
+      break;
+   }
+   case JsonValue::Type::String: WriteJsonString(v.AsString(), out); break;
+   case JsonValue::Type::Array:
+   {
+      if (v.Size() == 0)
+      {
+         out += "[]";
+         break;
+      }
+      out += pretty ? "[\n" : "[";
+      bool first = true;
+      for (const JsonValue& item : v.Items())
+      {
+         if (!first)
+            out += pretty ? ",\n" : ", ";
+         first = false;
+         if (pretty)
+            out += indent;
+         WriteJsonValue(item, out, depth + 1, prettyDepth);
+      }
+      out += pretty ? "\n" + closeIndent + "]" : "]";
+      break;
+   }
+   case JsonValue::Type::Object:
+   {
+      if (v.Size() == 0)
+      {
+         out += "{}";
+         break;
+      }
+      out += pretty ? "{\n" : "{ ";
+      bool first = true;
+      for (const auto& [key, item] : v.Members())
+      {
+         if (!first)
+            out += pretty ? ",\n" : ", ";
+         first = false;
+         if (pretty)
+            out += indent;
+         WriteJsonString(key, out);
+         out += ": ";
+         WriteJsonValue(item, out, depth + 1, prettyDepth);
+      }
+      out += pretty ? "\n" + closeIndent + "}" : " }";
+      break;
+   }
+   }
+}
+
+std::string WriteJson(const JsonValue& v, int prettyDepth)
+{
+   std::string out;
+   WriteJsonValue(v, out, 0, prettyDepth);
+   out += '\n';
+   return out;
 }
 
 } // namespace teensyfx

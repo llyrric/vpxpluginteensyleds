@@ -93,6 +93,7 @@ struct LedFxPack
    LegacyOptions legacy;
    FallbackOptions fallback;
    std::vector<EffectSpec> effects;
+   std::vector<JsonValue> areaEffects; // DOF style "area" effects (checked at load, run by the layer 0 runtime)
    std::string sourcePath;
 
    // Match score for a game: 0 = no match, higher = better (exact rom > rom prefix > table name)

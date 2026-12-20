@@ -26,6 +26,9 @@
 #include <map>
 #include <set>
 #include <thread>
+#include <random>
+#include <cstring>
+#include <cmath>
 
 using namespace teensyfx;
 
@@ -68,6 +71,11 @@ int Usage()
       "                                          (--per-output: one pixel command per output, like DOF)\n"
       "  dof <layout.json> <rom or table name> [--events ...] [--seconds N] [--dry] [--port P]\n"
       "                                          run the table's DOF config effects (layer 0) with simulated events\n"
+      "  convert <layout.json> <rom or table>... [--out DIR] [--force] [--seconds N]\n"
+      "                                          write a TeensyFX file per table from its DOF config (one \"area\"\n"
+      "                                          effect per DOF setting; default DIR: packs beside the layout), then\n"
+      "                                          check it lights the LEDs like DOF (N s of random events, default 120).\n"
+      "                                          An existing file is kept unless --force.\n"
       "  dof-check <layout.json> [rom]           load every table (or one) of the DOF configs and report what\n"
       "                                          TeensyFX can't reproduce\n"
       "  fallback <layout.json> [--events ...] [--seconds N] [--dry] [--port P]\n"
@@ -665,6 +673,140 @@ int main(int argc, char** argv)
       return 0;
    }
 
+   if (cmd == "convert" && pos.size() >= 2)
+   {
+      // A TeensyFX file per table from its DOF config line, checked against DOF frame by frame
+      CabinetLayout layout;
+      if (!LoadLayout(pos[0], layout))
+         return 1;
+      const std::filesystem::path outDir = opts.count("out") ? PathFromUtf8(opts["out"]) : PathFromUtf8(pos[0]).parent_path() / "packs";
+      std::error_code ec;
+      std::filesystem::create_directories(outDir, ec);
+      dof::ConfigCache cache;
+      int failed = 0;
+      for (size_t i = 1; i < pos.size(); i++)
+      {
+         const std::string& name = pos[i];
+         dof::ConvertResult r;
+         std::string error;
+         // a name that is no rom is looked up as a table name too (tablemappings.xml)
+         bool asTable = false;
+         if (!cache.Convert(layout.dof, layout, name, "", r, error))
+         {
+            std::string error2;
+            if (!cache.Convert(layout.dof, layout, "", name, r, error2))
+            {
+               std::fprintf(stderr, "%s: %s\n", name.c_str(), error.c_str());
+               failed++;
+               continue;
+            }
+            asTable = true;
+         }
+         std::string fileName = r.romName;
+         for (char& c : fileName)
+            if (std::strchr("<>:\"/\\|?*", c))
+               c = '_';
+         const std::filesystem::path file = outDir / PathFromUtf8(fileName + ".ledfx.json");
+         if (std::filesystem::exists(file, ec) && !opts.count("force"))
+            std::printf("%s: %s exists, kept (--force writes it again; your changes would be lost)\n", name.c_str(), PathToUtf8(file).c_str());
+         else
+         {
+            std::ofstream out(file, std::ios::binary);
+            out << WriteJson(r.pack, 2);
+            if (!out)
+            {
+               std::fprintf(stderr, "%s: cannot write %s\n", name.c_str(), PathToUtf8(file).c_str());
+               failed++;
+               continue;
+            }
+            out.close();
+            std::printf("%s: %d area effects -> %s\n", name.c_str(), r.effects, PathToUtf8(file).c_str());
+            for (const std::string& n : r.notes)
+               std::printf("  note: %s\n", n.c_str());
+         }
+
+         // Check: the file must light the LEDs exactly like the DOF config line
+         auto pack = std::make_shared<LedFxPack>();
+         ParseReport report;
+         if (!LoadLedFxFile(PathToUtf8(file), *pack, report))
+         {
+            std::fprintf(stderr, "  check: the file does not load: %s\n", report.error.c_str());
+            failed++;
+            continue;
+         }
+         const dof::LegacyResult a = asTable ? cache.Build(layout.dof, layout, "", name) : cache.Build(layout.dof, layout, name, "");
+         const dof::LegacyResult b = cache.Build(layout.dof, layout, "", "", pack.get());
+         for (const std::string& w : b.report.warnings)
+            std::printf("  file warning: %s\n", w.c_str());
+         if (!a.runtime || !b.runtime)
+         {
+            std::printf("  check: %s\n", !a.runtime ? "no DOF effects to compare with" : "the file gives no effects");
+            continue;
+         }
+         // elements a table can send (a DOF config typo like S-2 never fires)
+         std::vector<uint64_t> elements;
+         for (uint64_t k : a.runtime->Elements())
+            if (static_cast<int>(k & 0xffffffffu) >= 0)
+               elements.push_back(k);
+         for (uint64_t k : b.runtime->Elements())
+            if (static_cast<int>(k & 0xffffffffu) >= 0 && std::find(elements.begin(), elements.end(), k) == elements.end())
+               elements.push_back(k);
+         std::mt19937 rng(7);
+         const double stepMs = 1000.0 / 60.0;
+         const int steps = static_cast<int>((opts.count("seconds") ? std::atof(opts["seconds"].c_str()) : 120.0) * 60.0);
+         int changes = 0, badFrames = 0, firstBad = -1;
+         float maxDiff = 0.f;
+         std::vector<float> ra, rb;
+         a.runtime->Start(0.0);
+         b.runtime->Start(0.0);
+         for (int s = 0; s < steps && !elements.empty(); s++)
+         {
+            const double t = s * stepMs;
+            if (rng() % 6 == 0)
+            {
+               const uint64_t k = elements[rng() % elements.size()];
+               const char type = static_cast<char>(k >> 32);
+               const int number = static_cast<int>(k & 0xffffffffu);
+               const int cur = a.runtime->ElementValue(type, number);
+               const int value = rng() % 10 == 0 ? static_cast<int>(rng() % 256) : (cur ? 0 : 1);
+               a.runtime->SetElement(type, number, value, t);
+               b.runtime->SetElement(type, number, value, t);
+               changes++;
+            }
+            a.runtime->Update(t);
+            b.runtime->Update(t);
+            float diff = 0.f;
+            for (const auto& toy : a.runtime->Toys())
+            {
+               toy->Composite(ra);
+               dof::Toy* other = b.runtime->FindToy(toy->Name());
+               if (other)
+                  other->Composite(rb);
+               else
+                  rb.assign(ra.size(), 0.f);
+               for (size_t p = 0; p < ra.size() && p < rb.size(); p++)
+                  diff = std::max(diff, std::abs(ra[p] - rb[p]));
+            }
+            if (diff > 0.5f)
+            {
+               badFrames++;
+               if (firstBad < 0)
+                  firstBad = s;
+            }
+            maxDiff = std::max(maxDiff, diff);
+         }
+         if (badFrames == 0)
+            std::printf("  check: same LEDs as DOF in every frame (%d s, %d element changes, %d effects in the file, %d in DOF)\n", steps / 60, changes, b.report.effects,
+               a.report.effects);
+         else
+         {
+            std::printf("  check: DIFFERENT from DOF in %d of %d frames (first at %.2f s, largest difference %.0f / 255)\n", badFrames, steps, firstBad / 60.0, maxDiff);
+            failed++;
+         }
+      }
+      return failed ? 1 : 0;
+   }
+
    if (cmd == "fallback" && opts.count("export"))
    {
       std::ofstream out(PathFromUtf8(opts["export"]), std::ios::binary);
@@ -733,6 +875,7 @@ int main(int argc, char** argv)
             engine.Settings().fallbackMode = mode;
          }
          std::string rom = opts.count("rom") ? opts["rom"] : "";
+         std::shared_ptr<LedFxPack> playPack;
          if (cmd == "dof")
             rom = pos[1];
          else if (cmd == "play")
@@ -747,19 +890,20 @@ int main(int argc, char** argv)
             for (const std::string& w : report.warnings)
                std::printf("warning: %s\n", w.c_str());
             engine.SetPack(pack);
+            playPack = pack;
          }
-         if (!rom.empty())
+         if (!rom.empty() || (playPack && !playPack->areaEffects.empty()))
          {
-            if (layout.dof.Empty())
+            if (layout.dof.Empty() && !rom.empty())
             {
                std::fprintf(stderr, "The layout has no \"dof\" section (make it again with import-dof)\n");
                return 1;
             }
             dof::ConfigCache cache;
             // a name that is no rom is looked up as a table name too (tablemappings.xml)
-            dof::LegacyResult r = cache.Build(layout.dof, layout, rom, "");
+            dof::LegacyResult r = cache.Build(layout.dof, layout, rom, "", playPack.get());
             if (!r.runtime)
-               r = cache.Build(layout.dof, layout, "", rom);
+               r = cache.Build(layout.dof, layout, "", rom, playPack.get());
             for (const std::string& line : r.info)
                std::printf("DOF: %s\n", line.c_str());
             for (const std::string& w : r.report.warnings)

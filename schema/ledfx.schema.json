@@ -38,7 +38,7 @@
       "properties": { "enabled": { "type": "boolean" } },
       "additionalProperties": false
     },
-    "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }
+    "effects": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/effect" }, { "$ref": "#/$defs/areaEffect" }] } }
   },
   "required": ["format"],
   "$defs": {
@@ -92,6 +92,85 @@
         "params": { "type": "object" }
       },
       "required": ["type", "trigger"],
+      "additionalProperties": false
+    },
+    "areaEffect": {
+      "description": "A DOF style effect (what teensyfx-cli convert writes, one per DOF setting): runs with DOF's timing on an area of one zone",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "area" },
+        "trigger": {
+          "anyOf": [
+            { "type": "string", "description": "\"always\", or table elements like \"S14|W45|L3\"" },
+            { "type": "object", "properties": { "condition": { "type": "string", "description": "DOF condition, e.g. \"W13=1 and L41=1\"" } }, "required": ["condition"], "additionalProperties": false }
+          ]
+        },
+        "zones": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 1 }] },
+        "layer": { "type": "integer", "description": "DOF layer: higher layers are drawn over lower ones" },
+        "color": { "type": "string", "description": "#rrggbb, #rrggbbaa or a color name" },
+        "color2": { "type": "string", "description": "second plasma color" },
+        "area": {
+          "type": "object",
+          "properties": {
+            "left": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "top": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "width": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "height": { "type": "integer", "minimum": 0, "maximum": 100 }
+          },
+          "additionalProperties": false
+        },
+        "fill": { "enum": ["color", "shift", "flicker", "plasma", "shape", "bitmap"] },
+        "shift": {
+          "type": "object",
+          "properties": { "direction": { "enum": ["left", "right", "up", "down"] }, "speed": { "type": "integer", "minimum": 1 }, "acceleration": { "type": "integer" } },
+          "required": ["direction"],
+          "additionalProperties": false
+        },
+        "flicker": {
+          "type": "object",
+          "properties": { "density": { "type": "integer", "minimum": 1 }, "min_ms": { "type": "integer", "minimum": 0 }, "max_ms": { "type": "integer", "minimum": 0 }, "fade_ms": { "type": "integer", "minimum": 0 } },
+          "additionalProperties": false
+        },
+        "plasma": {
+          "type": "object",
+          "properties": { "speed": { "type": "integer" }, "density": { "type": "integer" } },
+          "additionalProperties": false
+        },
+        "shape": { "type": "string", "description": "a shape of DirectOutputShapes.xml" },
+        "bitmap": {
+          "type": "object",
+          "properties": {
+            "file": { "type": "string" }, "left": { "type": "integer" }, "top": { "type": "integer" }, "width": { "type": "integer" }, "height": { "type": "integer" },
+            "frame": { "type": "integer" }, "steps": { "type": "integer" }, "step_size": { "type": "integer" }, "frame_ms": { "type": "integer" },
+            "direction": { "enum": ["frames", "right", "down"] }, "behaviour": { "enum": ["loop", "once"] }
+          },
+          "required": ["file"],
+          "additionalProperties": false
+        },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "min_duration_ms": { "type": "integer", "minimum": 0 },
+        "max_duration_ms": { "type": "integer", "minimum": 0 },
+        "extend_ms": { "type": "integer", "minimum": 0 },
+        "delay_ms": { "type": "integer", "minimum": 0 },
+        "fade_in_ms": { "type": "integer", "minimum": 0 },
+        "fade_out_ms": { "type": "integer", "minimum": 0 },
+        "blink": {
+          "type": "object",
+          "properties": {
+            "count": { "anyOf": [{ "type": "integer", "minimum": 1 }, { "const": "endless" }] },
+            "interval_ms": { "type": "integer", "minimum": 1 },
+            "pulse_width": { "type": "integer", "minimum": 1, "maximum": 99 },
+            "low": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "nested_interval_ms": { "type": "integer", "minimum": 0 },
+            "nested_pulse_width": { "type": "integer", "minimum": 1, "maximum": 99 }
+          },
+          "additionalProperties": false
+        },
+        "invert": { "type": "boolean" },
+        "analog": { "type": "boolean", "description": "follow the element's value (0-255) instead of on / off" }
+      },
+      "required": ["type", "trigger", "zones"],
       "additionalProperties": false
     }
   }

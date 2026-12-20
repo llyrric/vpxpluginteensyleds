@@ -967,22 +967,39 @@ int Runtime::ElementValue(char type, int number) const
    return it == m_values.end() ? 0 : it->second;
 }
 
+bool ResolveDofColor(const std::string& name, const IniFile* ini, Rgba8& c)
+{
+   if (name.empty())
+      return false;
+   if (ini && ini->FindColor(name, c))
+      return true;
+   if (name[0] == '#' && (name.size() == 7 || name.size() == 9))
+   {
+      auto hex = [&](size_t i) { return static_cast<uint8_t>(std::strtol(name.substr(i, 2).c_str(), nullptr, 16)); };
+      c = { hex(1), hex(3), hex(5), name.size() == 9 ? hex(7) : static_cast<uint8_t>(255) };
+      return true;
+   }
+   return false;
+}
+
+std::filesystem::path FindRomBitmap(const std::filesystem::path& dir, const std::string& romName)
+{
+   for (const char* ext : { ".png", ".gif", ".PNG", ".GIF" })
+   {
+      std::error_code ec;
+      const auto p = dir / PathFromUtf8(romName + ext);
+      if (std::filesystem::exists(p, ec))
+         return p;
+   }
+   return {};
+}
+
 void Runtime::Add(int ledWizNumber, const TableConfig& table, const IniFile& ini, const std::vector<ToyBinding>& toys, const ShapeLibrary* shapes,
    const std::filesystem::path& iniDir, BuildReport& report)
 {
-   auto resolveColor = [&](const std::string& name, Rgba8& c) {
-      if (name.empty())
-         return false;
-      if (ini.FindColor(name, c))
-         return true;
-      if (name[0] == '#' && (name.size() == 7 || name.size() == 9))
-      {
-         auto hex = [&](size_t i) { return static_cast<uint8_t>(std::strtol(name.substr(i, 2).c_str(), nullptr, 16)); };
-         c = { hex(1), hex(3), hex(5), name.size() == 9 ? hex(7) : static_cast<uint8_t>(255) };
-         return true;
-      }
-      return false;
-   };
+   const auto resolveColor = [&](const std::string& name, Rgba8& c) { return ResolveDofColor(name, &ini, c); };
+   std::filesystem::path bitmap;
+   bool bitmapLooked = false;
 
    for (const Column& col : table.columns)
    {
@@ -1002,178 +1019,186 @@ void Runtime::Add(int ledWizNumber, const TableConfig& table, const IniFile& ini
          report.skipped += static_cast<int>(col.settings.size());
          continue;
       }
-      Toy* toy = GetToy(*binding);
-
       int settingNumber = 0;
       for (const Setting& st : col.settings)
       {
          settingNumber++;
-         const int layer = st.layer != -1 ? st.layer : settingNumber;
-         const Area area = ComputeArea(*toy, static_cast<float>(st.areaLeft), static_cast<float>(st.areaTop), static_cast<float>(st.areaWidth), static_cast<float>(st.areaHeight));
-         Rgba8 color;
-         const bool hasColor = resolveColor(st.colorName, color);
-         std::unique_ptr<Node> leaf;
-         std::string why;
-
-         if (!st.shapeName.empty())
+         if (st.isBitmap && st.shapeName.empty() && !bitmapLooked)
          {
-            const Shape* def = shapes ? shapes->Find(st.shapeName) : nullptr;
-            const Image* img = shapes ? shapes->Bitmap() : nullptr;
-            if (!def || !img)
-               why = "unknown shape '" + st.shapeName + "'";
-            else if (def->animated)
-            {
-               auto frames = AnimationFrames(*img, area, def->frame, def->left, def->top, def->width, def->height, def->animDirection, def->animFrameCount, def->animStepSize);
-               if (hasColor)
-                  for (auto& f : frames)
-                     ColorScale(f, color);
-               leaf = std::make_unique<AnimationLeaf>(toy, layer, area, std::move(frames), def->animFrameMs, def->animBehaviour);
-            }
-            else
-            {
-               PixelGrid px = img->Clip(def->frame, area.W(), area.H(), def->left, def->top, def->width, def->height);
-               if (hasColor)
-                  ColorScale(px, color);
-               leaf = std::make_unique<BitmapLeaf>(toy, layer, area, std::move(px));
-            }
+            bitmap = FindRomBitmap(iniDir, table.romName);
+            bitmapLooked = true;
          }
-         else if (st.isBitmap)
-         {
-            // <rom>.png / .gif next to the ini files
-            std::filesystem::path file;
-            for (const char* ext : { ".png", ".gif", ".PNG", ".GIF" })
-            {
-               std::error_code ec;
-               const auto p = iniDir / PathFromUtf8(table.romName + ext);
-               if (std::filesystem::exists(p, ec))
-               {
-                  file = p;
-                  break;
-               }
-            }
-            if (file.empty())
-               why = "bitmap " + table.romName + ".png/.gif not found";
-            else
-            {
-               const std::string key = PathToUtf8(file);
-               auto it = m_bitmaps.find(key);
-               if (it == m_bitmaps.end())
-               {
-                  Image img;
-                  std::string err;
-                  if (!img.Load(file, err))
-                     report.warnings.push_back(err);
-                  it = m_bitmaps.emplace(key, std::move(img)).first;
-               }
-               const Image& img = it->second;
-               if (img.frames.empty())
-                  why = "bitmap " + key + " can't be read";
-               else if (st.animStepCount > 1)
-                  leaf = std::make_unique<AnimationLeaf>(toy, layer, area,
-                     AnimationFrames(img, area, st.bitmapFrame, st.bitmapLeft, st.bitmapTop, st.bitmapWidth, st.bitmapHeight, st.animDirection, st.animStepCount, st.animStepSize),
-                     st.animFrameMs, st.animBehaviour);
-               else if (st.bitmapFrame < static_cast<int>(img.frames.size()))
-                  leaf = std::make_unique<BitmapLeaf>(toy, layer, area, img.Clip(st.bitmapFrame, area.W(), area.H(), st.bitmapLeft, st.bitmapTop, st.bitmapWidth, st.bitmapHeight));
-               else
-                  why = "bitmap frame " + std::to_string(st.bitmapFrame) + " does not exist";
-            }
-         }
-         else if (st.isPlasma)
-         {
-            Rgba8 c2;
-            const bool hasColor2 = resolveColor(st.colorName2, c2);
-            Rgba8 inactive = hasColor ? Transparent(color) : hasColor2 ? Transparent(c2) : Rgba8 {};
-            leaf = std::make_unique<PlasmaLeaf>(toy, layer, area, hasColor ? color : Rgba8 { 255, 0, 0, 255 }, hasColor2 ? c2 : Rgba8 { 0, 255, 0, 255 }, inactive,
-               st.plasmaSpeed, st.plasmaDensity);
-         }
-         else if (!hasColor)
-            why = st.colorName.empty() ? "no color" : "unknown color '" + st.colorName + "'";
-         else if (st.hasAreaDirection)
-            leaf = std::make_unique<ShiftLeaf>(toy, layer, area, color, st.areaDirection, st.areaSpeed > 0 ? st.areaSpeed : 100, st.areaAcceleration);
-         else if (st.flickerDensity > 0)
-            leaf = std::make_unique<FlickerLeaf>(toy, layer, area, color, st.flickerDensity, st.flickerMinMs, st.flickerMaxMs, st.flickerFadeMs);
-         else
-            leaf = std::make_unique<ColorLeaf>(toy, layer, area, color, st.blink > 0);
-
-         if (!leaf)
-         {
-            report.skipped++;
-            report.warnings.push_back(binding->toyName + " setting " + std::to_string(settingNumber) + ": " + why);
-            continue;
-         }
-
-         // Wrap the leaf like Configurator.SetupTable
-         Node* finalNode = Own(std::move(leaf));
-         RegisterTicker(finalNode);
-         auto wrap = [&](std::unique_ptr<Node> w) {
-            w->target = finalNode;
-            finalNode = Own(std::move(w));
-         };
-         if (st.fadeUpMs > 0 || st.fadeDownMs > 0)
-            wrap(std::make_unique<FadeNode>(st.fadeUpMs, st.fadeDownMs));
-         if (st.blink != 0 && st.blinkIntervalMsNested > 0)
-            wrap(std::make_unique<BlinkNode>(static_cast<int>(st.blinkIntervalMsNested * st.blinkPulseWidthNested / 100.0),
-               static_cast<int>(st.blinkIntervalMsNested * (100 - st.blinkPulseWidthNested) / 100.0), st.blinkLow));
-         if (st.blink != 0)
-            wrap(std::make_unique<BlinkNode>(static_cast<int>(st.blinkIntervalMs * st.blinkPulseWidth / 100.0),
-               static_cast<int>(st.blinkIntervalMs * (100 - st.blinkPulseWidth) / 100.0), st.blinkIntervalMsNested == 0 ? st.blinkLow : 0));
-         if (st.durationMs > 0 || st.blink > 0)
-            wrap(std::make_unique<DurationNode>(st.durationMs > 0 ? st.durationMs : (st.blink * 2 - 1) * st.blinkIntervalMs / 2 + 1));
-         if (st.maxDurationMs > 0)
-            wrap(std::make_unique<MaxDurationNode>(st.maxDurationMs));
-         // libdof's default minimum duration for matrix toys is the non-RGB one (60 ms, GlobalConfig)
-         wrap(std::make_unique<MinDurationNode>(st.minDurationMs > 0 ? st.minDurationMs : 60));
-         if (st.extDurationMs > 0)
-            wrap(std::make_unique<ExtendNode>(st.extDurationMs));
-         if (st.waitMs > 0)
-            wrap(std::make_unique<DelayNode>(st.waitMs));
-         if (st.invert)
-            wrap(std::make_unique<InvertNode>());
-         if (!st.noBool)
-            wrap(std::make_unique<FullRangeNode>());
-
-         switch (st.control)
-         {
-         case Setting::Control::FixedOn:
-            m_static.push_back(finalNode);
-            break;
-         case Setting::Control::Controlled:
-            for (const std::string& e : Split(st.trigger, '|'))
-            {
-               const std::string el = Trim(e);
-               if (el.size() < 2)
-                  continue;
-               if (el[0] == '$')
-                  m_named.emplace_back(el.substr(1), finalNode);
-               else
-                  m_assigned[ElementKey(static_cast<char>(std::toupper(static_cast<unsigned char>(el[0]))), std::atoi(el.c_str() + 1))].push_back(finalNode);
-            }
-            break;
-         case Setting::Control::Condition:
-         {
-            Condition cond;
-            std::string err;
-            if (!cond.Compile(st.condition, err))
-            {
-               report.skipped++;
-               report.warnings.push_back(binding->toyName + " setting " + std::to_string(settingNumber) + ": condition " + st.condition + ": " + err);
-               continue;
-            }
-            auto cn = std::make_unique<ConditionNode>(cond);
-            cn->target = finalNode;
-            Node* c = Own(std::move(cn));
-            for (const auto& [t, n] : static_cast<ConditionNode*>(c)->Cond().Variables())
-               m_assigned[ElementKey(t, n)].push_back(c);
-            finalNode = c;
-            break;
-         }
-         case Setting::Control::FixedOff:
-            break;
-         }
-         m_chains++;
-         report.effects++;
+         AddSetting(*binding, st, st.layer != -1 ? st.layer : settingNumber, resolveColor, shapes, bitmap, table.romName + ".png/.gif", report,
+            binding->toyName + " setting " + std::to_string(settingNumber));
       }
    }
+}
+
+bool Runtime::AddSetting(const ToyBinding& binding, const Setting& st, int layer, const std::function<bool(const std::string&, Rgba8&)>& resolveColor,
+   const ShapeLibrary* shapes, const std::filesystem::path& bitmapFile, const std::string& bitmapName, BuildReport& report, const std::string& label)
+{
+   Toy* toy = GetToy(binding);
+   const Area area = ComputeArea(*toy, static_cast<float>(st.areaLeft), static_cast<float>(st.areaTop), static_cast<float>(st.areaWidth), static_cast<float>(st.areaHeight));
+   Rgba8 color;
+   const bool hasColor = resolveColor(st.colorName, color);
+   std::unique_ptr<Node> leaf;
+   std::string why;
+
+   if (!st.shapeName.empty())
+   {
+      const Shape* def = shapes ? shapes->Find(st.shapeName) : nullptr;
+      const Image* img = shapes ? shapes->Bitmap() : nullptr;
+      if (!def || !img)
+         why = "unknown shape '" + st.shapeName + "'";
+      else if (def->animated)
+      {
+         auto frames = AnimationFrames(*img, area, def->frame, def->left, def->top, def->width, def->height, def->animDirection, def->animFrameCount, def->animStepSize);
+         if (hasColor)
+            for (auto& f : frames)
+               ColorScale(f, color);
+         leaf = std::make_unique<AnimationLeaf>(toy, layer, area, std::move(frames), def->animFrameMs, def->animBehaviour);
+      }
+      else
+      {
+         PixelGrid px = img->Clip(def->frame, area.W(), area.H(), def->left, def->top, def->width, def->height);
+         if (hasColor)
+            ColorScale(px, color);
+         leaf = std::make_unique<BitmapLeaf>(toy, layer, area, std::move(px));
+      }
+   }
+   else if (st.isBitmap)
+   {
+      if (bitmapFile.empty())
+         why = "bitmap " + bitmapName + " not found";
+      else
+      {
+         const std::string key = PathToUtf8(bitmapFile);
+         auto it = m_bitmaps.find(key);
+         if (it == m_bitmaps.end())
+         {
+            Image img;
+            std::string err;
+            if (!img.Load(bitmapFile, err))
+               report.warnings.push_back(err);
+            it = m_bitmaps.emplace(key, std::move(img)).first;
+         }
+         const Image& img = it->second;
+         if (img.frames.empty())
+            why = "bitmap " + key + " can't be read";
+         else if (st.animStepCount > 1)
+            leaf = std::make_unique<AnimationLeaf>(toy, layer, area,
+               AnimationFrames(img, area, st.bitmapFrame, st.bitmapLeft, st.bitmapTop, st.bitmapWidth, st.bitmapHeight, st.animDirection, st.animStepCount, st.animStepSize),
+               st.animFrameMs, st.animBehaviour);
+         else if (st.bitmapFrame < static_cast<int>(img.frames.size()))
+            leaf = std::make_unique<BitmapLeaf>(toy, layer, area, img.Clip(st.bitmapFrame, area.W(), area.H(), st.bitmapLeft, st.bitmapTop, st.bitmapWidth, st.bitmapHeight));
+         else
+            why = "bitmap frame " + std::to_string(st.bitmapFrame) + " does not exist";
+      }
+   }
+   else if (st.isPlasma)
+   {
+      Rgba8 c2;
+      const bool hasColor2 = resolveColor(st.colorName2, c2);
+      Rgba8 inactive = hasColor ? Transparent(color) : hasColor2 ? Transparent(c2) : Rgba8 {};
+      leaf = std::make_unique<PlasmaLeaf>(toy, layer, area, hasColor ? color : Rgba8 { 255, 0, 0, 255 }, hasColor2 ? c2 : Rgba8 { 0, 255, 0, 255 }, inactive,
+         st.plasmaSpeed, st.plasmaDensity);
+   }
+   else if (!hasColor)
+      why = st.colorName.empty() ? "no color" : "unknown color '" + st.colorName + "'";
+   else if (st.hasAreaDirection)
+      leaf = std::make_unique<ShiftLeaf>(toy, layer, area, color, st.areaDirection, st.areaSpeed > 0 ? st.areaSpeed : 100, st.areaAcceleration);
+   else if (st.flickerDensity > 0)
+      leaf = std::make_unique<FlickerLeaf>(toy, layer, area, color, st.flickerDensity, st.flickerMinMs, st.flickerMaxMs, st.flickerFadeMs);
+   else
+      leaf = std::make_unique<ColorLeaf>(toy, layer, area, color, st.blink > 0);
+
+   if (!leaf)
+   {
+      report.skipped++;
+      report.warnings.push_back(label + ": " + why);
+      return false;
+   }
+
+   // Wrap the leaf like Configurator.SetupTable
+   Node* finalNode = Own(std::move(leaf));
+   RegisterTicker(finalNode);
+   auto wrap = [&](std::unique_ptr<Node> w) {
+      w->target = finalNode;
+      finalNode = Own(std::move(w));
+   };
+   if (st.fadeUpMs > 0 || st.fadeDownMs > 0)
+      wrap(std::make_unique<FadeNode>(st.fadeUpMs, st.fadeDownMs));
+   if (st.blink != 0 && st.blinkIntervalMsNested > 0)
+      wrap(std::make_unique<BlinkNode>(static_cast<int>(st.blinkIntervalMsNested * st.blinkPulseWidthNested / 100.0),
+         static_cast<int>(st.blinkIntervalMsNested * (100 - st.blinkPulseWidthNested) / 100.0), st.blinkLow));
+   if (st.blink != 0)
+      wrap(std::make_unique<BlinkNode>(static_cast<int>(st.blinkIntervalMs * st.blinkPulseWidth / 100.0),
+         static_cast<int>(st.blinkIntervalMs * (100 - st.blinkPulseWidth) / 100.0), st.blinkIntervalMsNested == 0 ? st.blinkLow : 0));
+   if (st.durationMs > 0 || st.blink > 0)
+      wrap(std::make_unique<DurationNode>(st.durationMs > 0 ? st.durationMs : (st.blink * 2 - 1) * st.blinkIntervalMs / 2 + 1));
+   if (st.maxDurationMs > 0)
+      wrap(std::make_unique<MaxDurationNode>(st.maxDurationMs));
+   // libdof's default minimum duration for matrix toys is the non-RGB one (60 ms, GlobalConfig)
+   wrap(std::make_unique<MinDurationNode>(st.minDurationMs > 0 ? st.minDurationMs : 60));
+   if (st.extDurationMs > 0)
+      wrap(std::make_unique<ExtendNode>(st.extDurationMs));
+   if (st.waitMs > 0)
+      wrap(std::make_unique<DelayNode>(st.waitMs));
+   if (st.invert)
+      wrap(std::make_unique<InvertNode>());
+   if (!st.noBool)
+      wrap(std::make_unique<FullRangeNode>());
+
+   switch (st.control)
+   {
+   case Setting::Control::FixedOn:
+      m_static.push_back(finalNode);
+      break;
+   case Setting::Control::Controlled:
+      for (const std::string& e : Split(st.trigger, '|'))
+      {
+         const std::string el = Trim(e);
+         if (el.size() < 2)
+            continue;
+         if (el[0] == '$')
+            m_named.emplace_back(el.substr(1), finalNode);
+         else
+            m_assigned[ElementKey(static_cast<char>(std::toupper(static_cast<unsigned char>(el[0]))), std::atoi(el.c_str() + 1))].push_back(finalNode);
+      }
+      break;
+   case Setting::Control::Condition:
+   {
+      Condition cond;
+      std::string err;
+      if (!cond.Compile(st.condition, err))
+      {
+         report.skipped++;
+         report.warnings.push_back(label + ": condition " + st.condition + ": " + err);
+         return false;
+      }
+      auto cn = std::make_unique<ConditionNode>(cond);
+      cn->target = finalNode;
+      Node* c = Own(std::move(cn));
+      for (const auto& [t, n] : static_cast<ConditionNode*>(c)->Cond().Variables())
+         m_assigned[ElementKey(t, n)].push_back(c);
+      finalNode = c;
+      break;
+   }
+   case Setting::Control::FixedOff:
+      break;
+   }
+   m_chains++;
+   report.effects++;
+   return true;
+}
+
+std::vector<uint64_t> Runtime::Elements() const
+{
+   std::vector<uint64_t> keys;
+   for (const auto& [key, nodes] : m_assigned)
+      keys.push_back(key);
+   std::sort(keys.begin(), keys.end());
+   return keys;
 }
 
 void Runtime::Start(double nowMs)

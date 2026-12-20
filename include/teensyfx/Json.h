@@ -76,4 +76,7 @@ struct JsonError
 bool ParseJson(std::string_view text, JsonValue& out, JsonError& error);
 bool ParseJsonFile(const std::string& path, JsonValue& out, JsonError& error);
 
+// Writes JSON text: containers nested less than prettyDepth deep get one item per line, deeper ones stay on one line
+std::string WriteJson(const JsonValue& v, int prettyDepth = 100);
+
 } // namespace teensyfx

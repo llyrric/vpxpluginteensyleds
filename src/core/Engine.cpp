@@ -285,13 +285,14 @@ void Engine::ApplyPack(const RenderContext& ctx)
             if (const auto c = autoPalette->Find(slot))
                m_palette.Set(slot, *c);
       m_effectsLayer->Load(pack->effects, m_layout, warnings);
-      LogInfo("Pack '" + pack->name + "' active: " + std::to_string(m_effectsLayer->EffectCount()) + " effects" + (pack->sourcePath.empty() ? "" : " (" + pack->sourcePath + ")"));
+      LogInfo("Pack '" + pack->name + "' active: " + std::to_string(m_effectsLayer->EffectCount()) + " effects" + (pack->areaEffects.empty() ? std::string() : " + " + std::to_string(pack->areaEffects.size()) + " area effects (layer 0)") + (pack->sourcePath.empty() ? "" : " (" + pack->sourcePath + ")"));
    }
    else
       m_effectsLayer->Load({}, m_layout, warnings);
    for (const std::string& w : warnings)
       LogWarn("Pack: " + w);
-   m_legacyLayer->enabled = !pack || pack->legacy.enabled;
+   // layer 0 runs what the plugin built for the table: its DOF config line and / or its file's "area" effects
+   m_legacyLayer->enabled = true;
    // slots the live display colors may change: not the ones a pack sets itself (unless it asks for "auto")
    m_basePalette = m_palette;
    m_liveApplied = false;

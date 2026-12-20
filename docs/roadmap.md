@@ -41,8 +41,12 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
   `Use DOF for LED strips.cmd` (they swap the DOF `Cabinet.xml`).
 - Firmware 1.2: wait for each command's ack, one `R` command spanning all outputs, so 60 fps is the maximum.
 - Keep the DOF brightness cap of the strips (`Linear0To16`, 0.063).
-- "Generic effects" is chosen per table in F12 (Always is saved in the table's own .ini). The global
-  default stays "tables without a pack or DOF effects".
+- "Generic effects": the default stays "tables without a pack or DOF effects". F12 saves plugin settings
+  globally in VPinballX.ini, not per table (checked 2026-12-19).
+- Each table runs either its old DOF effects or its TeensyFX file, no mixing (2026-12-19). F12 "Effects"
+  chooses for all tables (default "TeensyFX files", which keeps DOF for tables without a file); "Effects for
+  this table" overrides it, saved in `table-settings.json` next to the plugin. Files start from the DOF config
+  with `teensyfx-cli convert` (CLI only, one table at a time), as DOF style "area" effects to improve on.
 - Packs live in github.com/llyrric/vpxpluginteensyleds under `packs/` with `packs/manifest.json`.
 - No DMD mirroring: the back matrix (PF Back) is only for effects (2026-12-19). The DMD gives colors, and
   `dmd_scene` / `dmd_flash` triggers for packs.
@@ -63,6 +67,7 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
 | 4b | Live colors from colorized DMD frames (Serum / VNI / any color display), `dmd_scene` / `dmd_flash` triggers, `teensyfx-cli dmd`; backglass found in folder-per-table layouts | Done, checked on Fish Tales (VNI) |
 | 5 | Community pack downloads (manifest, daily, F12 switch) | Done, cfbbc35, live download tested |
 | 6 | Hardware: test patterns (outputs with pins, blocks of 64 LEDs, one zone at a time), layout `corrections`, `test --sweep`, recovery of a Teensy stuck in a frame, no resend of unchanged frames (stopped the matrix flicker) | Done, checked on the cabinet |
+| 7 | Old DOF effects or TeensyFX files: F12 "Effects" + per-table choice, `teensyfx-cli convert` (area effects, frame-by-frame check against DOF: all 1375 convertible tables of the config identical), area effects in the format and schema | Done, checked on the cabinet with Fish Tales |
 
 ## Still to do
 

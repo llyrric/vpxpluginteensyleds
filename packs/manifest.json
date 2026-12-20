@@ -7,9 +7,18 @@
       "id": "afm",
       "name": "Attack from Mars",
       "file": "afm.ledfx.json",
-      "version": "1",
+      "version": "2",
       "roms": ["afm"],
       "tables": ["Attack from Mars", "Attack from Mars 3.04", "Attack from Mars LE 3.04", "Attack from Mars VPX", "Attack from Mars 2.0.1"],
+      "vps_ids": []
+    },
+    {
+      "id": "galaxyquest",
+      "name": "Galaxy Quest",
+      "file": "galaxyquest.ledfx.json",
+      "version": "1",
+      "roms": [],
+      "tables": ["GalaxyQuest-v1.0", "GalaxyQuest"],
       "vps_ids": []
     }
   ]

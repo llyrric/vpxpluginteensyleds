@@ -4,7 +4,7 @@
   "format_version": 1,
   "name": "Attack from Mars",
   "author": "TeensyFX",
-  "version": "1",
+  "version": "2",
   "description": "Rails: the DOF config effects (directoutputconfig30.ini version 5573) as area effects. Back matrix: TeensyFX effects in place of DOF's plain shapes: martian green arcs from the poppers, a lightning storm on the saucer drop target, shockwave and sparks when the saucer is hit, comets for the loops and ramps, flasher glows where the flashers are, fireworks for a replay.",
   "match": {
     "roms": ["afm"],

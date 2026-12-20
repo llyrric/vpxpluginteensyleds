@@ -65,7 +65,8 @@ int Usage()
       "                                          show a test pattern\n"
       "  play <layout.json> <pack.ledfx.json> [--events \"S1@0.5 L45=1@1 L45=0@3\"] [--seconds N] [--dry] [--port P]\n"
       "                                          run a pack with simulated events (KEY@t pulses 100 ms,\n"
-      "                                          KEY=v@t sets a value). --dry renders without hardware.\n"
+      "                                          KEY=v@t sets a value). --dry renders without hardware\n"
+      "                                          (--every S: preview interval, 0.25).\n"
       "  fill <layout.json> <output 1-8|all> [--level 0-255] [--per-output] [--outputs n1,n2,..] [--seconds N] [--port P]\n"
       "                                          light a whole Teensy output in white, bypassing zones\n"
       "                                          (--per-output: one pixel command per output, like DOF)\n"
@@ -991,7 +992,7 @@ int main(int argc, char** argv)
          if (dry && t >= nextPreview)
          {
             PrintPreview(layout, engine.SnapshotCanvas(), t, opts.count("rgb") > 0);
-            nextPreview += 0.25;
+            nextPreview += opts.count("every") ? std::max(0.01, std::atof(opts["every"].c_str())) : 0.25;
          }
          std::this_thread::sleep_for(std::chrono::milliseconds(5));
       }

@@ -273,6 +273,13 @@ void EffectLayer::Render(const RenderContext& ctx, Canvas& canvas)
       const Color* eventColor = it->hasEventColor ? &it->eventColor : nullptr;
       f.color = s.color.Resolve(*ctx.palette, eventColor);
       f.color2 = s.color2.Resolve(*ctx.palette, eventColor);
+      if (!s.colors.Empty())
+         f.color = s.colors.At(elapsedMs, *ctx.palette, eventColor);
+      if (!s.colors2.Empty())
+         f.color2 = s.colors2.At(elapsedMs, *ctx.palette, eventColor);
+      f.colors = s.colors.Empty() ? nullptr : &s.colors;
+      f.palette = ctx.palette;
+      f.eventColor = eventColor;
       f.seed = it->seed;
       f.spotX = it->spotX;
       f.spotY = it->spotY;

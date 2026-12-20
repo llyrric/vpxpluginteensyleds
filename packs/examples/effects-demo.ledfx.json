@@ -10,7 +10,7 @@
     { "id": "fire rails", "type": "fire", "trigger": "E901", "zones": ["rails"], "color": "#ff6a00", "duration_ms": 3000, "fade_out_ms": 600, "params": { "height": 0.5 } },
     { "id": "fire matrix", "type": "fire", "trigger": "E902", "zones": ["matrix"], "color": "#ff6a00", "duration_ms": 3000, "fade_out_ms": 600 },
     { "id": "meter", "type": "meter", "trigger": "E903", "zones": ["rails"], "color": "#00ff40", "color2": "#ff0000", "duration_ms": 3000, "params": { "level": 0.7, "fill_ms": 800, "track": 0.05 } },
-    { "id": "meter count", "type": "meter", "trigger": { "events": "L41|L42|L43|L44", "mode": "while" }, "zones": ["matrix"], "color": "#2080ff", "fade_out_ms": 300, "params": { "level": "count", "events": "L41|L42|L43|L44" } },
+    { "id": "meter count", "type": "meter", "trigger": { "events": "L41|L42|L43|L44", "mode": "while" }, "zones": ["rails"], "color": "#2080ff", "color2": "#ff00ff", "fade_out_ms": 300, "params": { "level": "count", "events": "L41|L42|L43|L44", "track": 0.04 } },
     { "id": "sweep", "type": "scanner", "trigger": "E904", "zones": ["rails"], "color": "#ff0000", "duration_ms": 3000, "params": { "mode": "sweep", "period_ms": 1200 } },
     { "id": "converge", "type": "scanner", "trigger": "E905", "zones": ["all"], "color": "#ffffff", "color2": "#0040ff", "duration_ms": 1000, "params": { "mode": "converge" } },
     { "id": "bounce", "type": "scanner", "trigger": "E906", "zones": ["rails"], "color": "#ffd000", "duration_ms": 4000, "params": { "mode": "bounce", "period_ms": 500 } },
@@ -19,6 +19,10 @@
     { "id": "text", "type": "text", "trigger": "E909", "zones": ["matrix"], "color": "#ffd000", "duration_ms": 4500, "params": { "text": "JACKPOT!", "speed": 24 } },
     { "id": "text still", "type": "text", "trigger": "E910", "zones": ["matrix"], "color": "#ff2060", "duration_ms": 2000, "params": { "text": "MULTIBALL", "mode": "center", "blink_hz": 3 } },
     { "id": "fireworks", "type": "fireworks", "trigger": "E911", "zones": ["all"], "duration_ms": 3500, "params": { "rockets": 4 } },
-    { "id": "rain", "type": "rain", "trigger": "E912", "zones": ["all"], "color": "#40a0ff", "duration_ms": 4000, "fade_out_ms": 500 }
+    { "id": "rain", "type": "rain", "trigger": "E912", "zones": ["all"], "color": "#40a0ff", "duration_ms": 4000, "fade_out_ms": 500 },
+    { "id": "fade colors", "type": "solid", "trigger": "E913", "zones": ["all"], "colors": ["red", "#ffd000", "#00ff40", "#0060ff", "#c000ff"], "duration_ms": 4000, "fade_in_ms": 200, "fade_out_ms": 400, "opacity": 0.6 },
+    { "id": "scanner colors", "type": "scanner", "trigger": "E914", "zones": ["all"], "colors": ["red", "#ffd000", "#00ffff"], "color_ms": 600, "color_loop": true, "duration_ms": 4000, "params": { "mode": "sweep", "period_ms": 1000 } },
+    { "id": "fire colors", "type": "fire", "trigger": "E915", "zones": ["all"], "colors": ["#ff6a00", "#0080ff", "#00ff60"], "color_hold_ms": 800, "duration_ms": 4500, "fade_out_ms": 500 },
+    { "id": "fireworks colors", "type": "fireworks", "trigger": "E916", "zones": ["matrix"], "colors": ["red", "white", "#0050ff"], "duration_ms": 3500, "params": { "rockets": 6, "interval_ms": 300 } }
   ]
 }

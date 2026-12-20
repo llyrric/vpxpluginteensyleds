@@ -49,6 +49,8 @@ struct EffectSpec
    std::vector<std::string> zones; // zone ids / tags, default "all"
    ColorRef color;
    ColorRef color2;                // secondary color (gradients, plasma), default black
+   ColorSequence colors;           // "colors": fade through these instead of the fixed color (empty = color)
+   ColorSequence colors2;          // "colors2": the same for color2
    BlendMode blend = BlendMode::Add;
    float opacity = 1.f;
    int durationMs = 500;           // 0 = until released (While/Follow/Always)

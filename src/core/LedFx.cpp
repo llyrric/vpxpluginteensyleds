@@ -122,7 +122,7 @@ bool ParseEffect(const JsonValue& v, EffectSpec& e, const std::string& where, Pa
       report.error = where + ": an effect must be an object";
       return false;
    }
-   CheckKeys(v, { "id", "type", "trigger", "zones", "color", "color2", "blend", "opacity", "duration_ms", "fade_in_ms", "fade_out_ms", "speed", "max_instances", "retrigger", "cooldown_ms", "params" },
+   CheckKeys(v, { "id", "type", "trigger", "zones", "color", "color2", "blend", "opacity", "duration_ms", "fade_in_ms", "fade_out_ms", "speed", "max_instances", "retrigger", "cooldown_ms", "params", "colors", "colors2", "color_ms", "color_hold_ms", "color_loop" },
       where, report);
    e.id = v["id"].AsString("");
    const std::string label = e.id.empty() ? where : where + " (" + e.id + ")";
@@ -160,6 +160,37 @@ bool ParseEffect(const JsonValue& v, EffectSpec& e, const std::string& where, Pa
    e.speed = std::clamp(v["speed"].AsFloat(1.f), 0.01f, 100.f);
    e.maxInstances = std::clamp(v["max_instances"].AsInt(8), 1, 64);
    e.cooldownMs = std::max(0, v["cooldown_ms"].AsInt(0));
+   // Color lists: fade through several colors
+   const auto parseSequence = [&](const char* key, ColorSequence& seq) {
+      const JsonValue& list = v[key];
+      if (list.IsNull())
+         return true;
+      if (!list.IsArray() || list.Size() == 0)
+      {
+         report.error = label + "." + key + ": must be a list of colors, e.g. [\"red\", \"#ffd000\", \"$palette.accent\"]";
+         return false;
+      }
+      for (size_t i = 0; i < list.Size(); i++)
+      {
+         ColorRef c;
+         if (!ParseColorField(list[i], c, label + "." + key + "[" + std::to_string(i) + "]", report))
+            return false;
+         seq.colors.push_back(c);
+      }
+      const size_t n = seq.colors.size();
+      seq.loop = v["color_loop"].AsBool(e.durationMs == 0);
+      seq.holdMs = std::max(0.f, v["color_hold_ms"].AsFloat(0.f));
+      // default: timed effects go through the list once over their duration, endless ones take 1 s per color
+      float step = 1000.f;
+      if (e.durationMs > 0 && n > 1)
+         step = static_cast<float>(e.durationMs) / static_cast<float>(seq.loop ? n : n - 1);
+      seq.fadeMs = std::max(0.f, v["color_ms"].AsFloat(std::max(1.f, step - seq.holdMs)));
+      return true;
+   };
+   if (!parseSequence("colors", e.colors) || !parseSequence("colors2", e.colors2))
+      return false;
+   if (!e.colors.Empty() && v.Has("color"))
+      report.warnings.push_back(label + ": \"colors\" replaces \"color\"");
    const std::string rt = ToLower(v["retrigger"].AsString("stack"));
    if (rt == "stack") e.retrigger = Retrigger::Stack;
    else if (rt == "restart") e.retrigger = Retrigger::Restart;

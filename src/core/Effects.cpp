@@ -445,6 +445,8 @@ public:
       m_fillMs = std::max(0.f, Param(p, "fill_ms", 300.f));
       m_track = std::clamp(Param(p, "track", 0.f), 0.f, 1.f);
       m_soft = std::max(0.001f, Param(p, "softness", 0.02f));
+      m_tip = p["tip"].AsBool(true);
+      m_fullFlash = p["full_flash"].AsBool(true);
    }
    [[nodiscard]] bool UsesLevel() const override { return m_source == Source::Value; }
    float Shade(const RenderContext& ctx, const EffectFrame& f, const PixelInfo& p, Color& out) const override
@@ -465,13 +467,26 @@ public:
       const float a = Pos(ctx, p);
       const float lit = Smoothstep(-m_soft, m_soft, level - a);
       out = f.color2.Max() > 0.f ? Lerp(f.color, f.color2, a) : f.color;
-      return std::max(lit, m_track);
+      if (lit <= 0.f)
+         return m_track;
+      // a bright tip at the level (2 LEDs), and the whole bar flashes while it is full
+      const Zone& z = ctx.layout->zones[p.zone];
+      const bool alongV = m_axis == Axis::V || m_axis == Axis::Y || (m_axis == Axis::Auto && !z.IsMatrix() && z.height > 1);
+      const float leds = static_cast<float>(alongV ? Rows(z) : z.width);
+      const float tipLen = 2.f / std::max(2.f, leds);
+      float bright = 0.75f;
+      if (m_tip && level < 0.999f && a > level - tipLen)
+         bright = 1.f, out = Lerp(out, Color(1.f, 1.f, 1.f), 0.45f);
+      if (m_fullFlash && level >= 0.999f)
+         bright = Fract(f.t * 4.f) < 0.5f ? 1.f : 0.45f;
+      return std::max(lit * bright, m_track);
    }
 
 private:
    enum class Source { Value, Fixed, Count };
    Source m_source = Source::Value;
    float m_level = 1.f, m_fillMs = 300.f, m_track = 0.f, m_soft = 0.02f;
+   bool m_tip = true, m_fullFlash = true;
    std::vector<EventKey> m_events;
 };
 
@@ -577,7 +592,9 @@ private:
    float m_period = 1.5f, m_length = 0.15f, m_head = 0.02f, m_bounce = 0.6f;
 };
 
-// A jagged bolt with a few re-strikes and an afterglow: along part of a strip, or top to bottom across a matrix
+// Lightning. On a strip: a random stretch flickering with re-strikes. On a matrix: a leader steps down from the
+// top, the sky flashes, a thick jagged bolt with branches strikes, goes dark and strikes again in the same
+// channel, and the last strike leaves an afterglow.
 class LightningEffect : public Effect
 {
 public:
@@ -586,12 +603,21 @@ public:
       m_strikes = std::clamp(p["strikes"].AsInt(3), 1, 8);
       m_glowMs = std::max(10.f, Param(p, "glow_ms", 250.f));
       m_length = std::clamp(Param(p, "length", 0.6f), 0.05f, 1.f);
-      m_flash = std::clamp(Param(p, "flash", 0.15f), 0.f, 1.f);
+      m_flash = p.Has("flash") ? std::clamp(Param(p, "flash", 0.15f), 0.f, 1.f) : -1.f;
+      m_bolts = std::clamp(p["bolts"].AsInt(1), 1, 4);
+      m_branches = std::clamp(p["branches"].AsInt(2), 0, 4);
    }
    float Shade(const RenderContext& ctx, const EffectFrame& f, const PixelInfo& p, Color& out) const override
    {
       const Zone& z = ctx.layout->zones[p.zone];
+      return z.IsMatrix() ? ShadeMatrix(z, f, p, out) : ShadeStrip(z, f, p, out);
+   }
+
+private:
+   float ShadeStrip(const Zone& z, const EffectFrame& f, const PixelInfo& p, Color& out) const
+   {
       const float tMs = f.t * 1000.f;
+      const float flashLevel = m_flash >= 0.f ? m_flash : 0.15f;
       float best = 0.f, flash = 0.f;
       for (int k = 0; k < m_strikes; k++)
       {
@@ -603,39 +629,141 @@ public:
          if (bright < 0.01f)
             continue;
          flash = std::max(flash, bright * (k == 0 ? 1.f : 0.6f));
+         // a segment of the strip; re-strikes reuse the first one's place, with a different shape
+         const float a = Height(p);
+         const float startPos = Hash01(f.seed, 91u, 0u) * (1.f - m_length);
          float v = 0.f;
-         if (z.IsMatrix())
+         if (a >= startPos && a <= startPos + m_length)
          {
-            // walk down from a random top column, one row at a time
-            int x = static_cast<int>(Hash01(f.seed, 77u, k / 2) * static_cast<float>(z.width - 1) + 0.5f);
-            for (int row = 0; row < static_cast<int>(p.py); row++)
-               x += static_cast<int>(std::floor(Hash01(f.seed + static_cast<uint32_t>(k), row, 3u) * 3.f)) - 1;
-            const int dx = std::abs(static_cast<int>(p.px) - x);
-            v = dx == 0 ? 1.f : dx == 1 ? 0.3f : 0.f;
-         }
-         else
-         {
-            // a segment of the strip; re-strikes reuse the first one's place, with a different shape
-            const float a = Height(p);
-            const float startPos = Hash01(f.seed, 91u, 0u) * (1.f - m_length);
-            if (a >= startPos && a <= startPos + m_length)
-            {
-               const uint32_t led = static_cast<uint32_t>(a * static_cast<float>(Rows(z)));
-               v = 0.35f + 0.65f * Hash01(f.seed + static_cast<uint32_t>(k) * 13u, led / 2u, 5u);
-            }
+            const uint32_t led = static_cast<uint32_t>(a * static_cast<float>(Rows(z)));
+            v = 0.35f + 0.65f * Hash01(f.seed + static_cast<uint32_t>(k) * 13u, led / 2u, 5u);
          }
          best = std::max(best, v * bright);
       }
-      const float ambient = m_flash * flash;
+      const float ambient = flashLevel * flash;
       if (best <= 0.f && ambient <= 0.f)
          return 0.f;
       out = Lerp(f.color, Color(1.f, 1.f, 1.f), std::clamp(best - 0.6f, 0.f, 0.4f) * 2.f);
       return std::max(best, ambient);
    }
 
-private:
-   int m_strikes = 3;
-   float m_glowMs = 250.f, m_length = 0.6f, m_flash = 0.15f;
+   // Start time (ms) of strike k: the leader takes the first 60 ms, then strikes come with dark gaps between
+   [[nodiscard]] float StrikeStart(const EffectFrame& f, int k) const
+   {
+      float t = kLeaderMs;
+      for (int i = 1; i <= k; i++)
+         t += 90.f + Hash01(f.seed, static_cast<uint32_t>(i), 41u) * 110.f;
+      return t;
+   }
+
+   // Brightness of the channel at tMs: strikes flash for ~50 ms and drop fast; the last one glows out
+   [[nodiscard]] float ChannelLevel(const EffectFrame& f, float tMs, int& strike) const
+   {
+      float level = 0.f;
+      strike = -1;
+      for (int k = 0; k < m_strikes; k++)
+      {
+         const float start = StrikeStart(f, k);
+         if (tMs < start)
+            break;
+         const float age = tMs - start;
+         const float on = 35.f + Hash01(f.seed, static_cast<uint32_t>(k), 43u) * 30.f;
+         const float decay = k == m_strikes - 1 ? m_glowMs : 35.f;
+         const float b = (age < on ? 1.f : std::exp(-(age - on) / decay)) * (k == 0 ? 1.f : 0.75f + 0.25f * Hash01(f.seed, static_cast<uint32_t>(k), 44u));
+         if (b > level)
+         {
+            level = b;
+            strike = k;
+         }
+      }
+      return level;
+   }
+
+   // Column of bolt `b` at `row`, walking down from the top with jagged steps of up to 2 columns
+   [[nodiscard]] int BoltColumn(const Zone& z, const EffectFrame& f, int b, int row) const
+   {
+      const float slot = (static_cast<float>(b) + 0.2f + 0.6f * Hash01(f.seed, static_cast<uint32_t>(b), 77u)) / static_cast<float>(m_bolts);
+      int x = static_cast<int>(slot * static_cast<float>(z.width - 1) + 0.5f);
+      for (int r = 1; r <= row; r++)
+      {
+         const float h = Hash01(f.seed + static_cast<uint32_t>(b) * 31u, static_cast<uint32_t>(r), 3u);
+         x += h < 0.2f ? -2 : h < 0.5f ? -1 : h < 0.8f ? 1 : 2;
+      }
+      return std::clamp(x, 0, z.width - 1);
+   }
+
+   // How much of pixel (px, py) the bolt covers: 1 on the channel, less on its edges and branches
+   [[nodiscard]] float BoltCover(const Zone& z, const EffectFrame& f, int b, int px, int py, bool withBranches) const
+   {
+      const int x = BoltColumn(z, f, b, py);
+      const int prev = py > 0 ? BoltColumn(z, f, b, py - 1) : x;
+      const int lo = std::min(x, prev), hi = std::max(x, prev);
+      float v = 0.f;
+      if (px >= lo && px <= hi)
+         v = 1.f;
+      else if (px == lo - 1 || px == hi + 1)
+         v = 0.4f;
+      if (!withBranches)
+         return v;
+      for (int br = 0; br < m_branches; br++)
+      {
+         const uint32_t bs = f.seed + static_cast<uint32_t>(b) * 101u + static_cast<uint32_t>(br) * 7u;
+         const int fromRow = 1 + static_cast<int>(Hash01(bs, 1u, 50u) * static_cast<float>(std::max(1, z.height - 3)));
+         const int len = 3 + static_cast<int>(Hash01(bs, 2u, 50u) * 3.f);
+         if (py <= fromRow || py > fromRow + len)
+            continue;
+         const int dir = Hash01(bs, 3u, 50u) < 0.5f ? -1 : 1;
+         const int steps = py - fromRow;
+         const int bx = BoltColumn(z, f, b, fromRow) + dir * (steps + static_cast<int>(Hash01(bs, static_cast<uint32_t>(steps), 51u) * 1.99f));
+         const int bxPrev = BoltColumn(z, f, b, fromRow) + dir * (steps - 1 + (steps > 1 ? static_cast<int>(Hash01(bs, static_cast<uint32_t>(steps - 1), 51u) * 1.99f) : 0));
+         if (px >= std::min(bx, bxPrev) && px <= std::max(bx, bxPrev))
+            v = std::max(v, 0.75f * (1.f - 0.12f * static_cast<float>(steps)));
+      }
+      return v;
+   }
+
+   float ShadeMatrix(const Zone& z, const EffectFrame& f, const PixelInfo& p, Color& out) const
+   {
+      const float tMs = f.t * 1000.f;
+      const Color white(1.f, 1.f, 1.f);
+      const int px = p.px, py = p.py;
+      if (tMs < kLeaderMs)
+      {
+         // the leader: a dim channel stepping down from the top
+         const int reached = static_cast<int>(tMs / kLeaderMs * static_cast<float>(z.height));
+         float v = 0.f;
+         for (int b = 0; b < m_bolts; b++)
+            if (py <= reached)
+               v = std::max(v, BoltCover(z, f, b, px, py, false) * 0.3f);
+         out = f.color;
+         return v;
+      }
+      int strike = 0;
+      const float level = ChannelLevel(f, tMs, strike);
+      if (level < 0.005f)
+         return 0.f;
+      float bolt = 0.f;
+      for (int b = 0; b < m_bolts; b++)
+         bolt = std::max(bolt, BoltCover(z, f, b, px, py, strike == 0));
+      // the sky lights up with each strike, brightest near the bolt
+      const float flashLevel = m_flash >= 0.f ? m_flash : 0.45f;
+      float near = 1e9f;
+      for (int b = 0; b < m_bolts; b++)
+         near = std::min(near, static_cast<float>(std::abs(px - BoltColumn(z, f, b, py))));
+      const float sky = flashLevel * level * (0.35f + 0.65f * std::exp(-near / 10.f)) * (strike == m_strikes - 1 && tMs > StrikeStart(f, strike) + 80.f ? 0.4f : 1.f);
+      const float b = bolt * level;
+      if (b >= sky)
+      {
+         out = Lerp(f.color, white, 0.75f * bolt);
+         return b;
+      }
+      out = f.color;
+      return sky;
+   }
+
+   static constexpr float kLeaderMs = 60.f;
+   int m_strikes = 3, m_bolts = 1, m_branches = 2;
+   float m_glowMs = 250.f, m_length = 0.6f, m_flash = -1.f;
 };
 
 // Text on a matrix, in a 5x7 pixel font: scrolling right to left, or still and centered
@@ -691,33 +819,143 @@ private:
    int m_gap = 8, m_row = -1;
 };
 
-// Rockets launched from the bottom that burst into falling sparks (on a strip: up the strip, sparks along it)
+// Rockets launched from the bottom that burst into falling sparks. On a matrix: a rocket with a trail rises,
+// bursts with a flash that lights the sky around it, sparks fly out wide, slow down, fall and glitter out.
+// On a strip: up the strip, sparks along it.
 class FireworksEffect : public Effect
 {
 public:
-   void Configure(const JsonValue& p, std::vector<std::string>&) override
+   void Configure(const JsonValue& p, std::vector<std::string>& w) override
    {
-      m_rockets = std::clamp(p["rockets"].AsInt(3), 1, 12);
-      m_interval = std::max(0.05f, Param(p, "interval_ms", 450.f) / 1000.f);
-      m_sparks = std::clamp(p["sparks"].AsInt(14), 3, 40);
-      m_rise = std::max(0.05f, Param(p, "rise_ms", 550.f) / 1000.f);
-      m_life = std::max(0.1f, Param(p, "burst_ms", 1200.f) / 1000.f);
+      m_rockets = std::clamp(p["rockets"].AsInt(4), 1, 12);
+      m_interval = std::max(0.05f, Param(p, "interval_ms", 400.f) / 1000.f);
+      m_sparks = std::clamp(p["sparks"].AsInt(22), 3, 40);
+      m_rise = std::max(0.05f, Param(p, "rise_ms", 450.f) / 1000.f);
+      m_life = std::max(0.1f, Param(p, "burst_ms", 1400.f) / 1000.f);
       m_size = std::max(0.1f, Param(p, "size", 1.f));
-      m_paletteColors = IEquals(p["colors"].AsString("random"), "palette");
+      const std::string colors = ToLower(p["rocket_colors"].AsString("random"));
+      m_effectColors = colors == "effect";
+      if (!m_effectColors && colors != "random")
+         w.push_back("fireworks: rocket_colors must be random or effect");
    }
    float Shade(const RenderContext& ctx, const EffectFrame& f, const PixelInfo& p, Color& out) const override
    {
       const Zone& z = ctx.layout->zones[p.zone];
-      const bool matrix = z.IsMatrix();
-      // positions in LEDs: x across, y up from the bottom / front end
-      const float H = static_cast<float>(Rows(z) - 1);
-      const float W = matrix ? static_cast<float>(z.width - 1) : 0.f;
-      const float px = matrix ? static_cast<float>(p.px) : 0.f;
-      const float py = Height(p) * H;
       const float cycle = static_cast<float>(m_rockets) * m_interval + m_rise + m_life;
       const float t = f.progress > 0.f ? f.t : std::fmod(f.t, cycle);
       const uint32_t round = f.progress > 0.f ? 0u : static_cast<uint32_t>(f.t / cycle);
-      const float radius = (matrix ? H * 0.55f : H * 0.12f) * m_size;
+      return z.IsMatrix() ? ShadeMatrix(z, f, p, t, round, out) : ShadeStrip(z, f, p, t, round, out);
+   }
+
+private:
+   [[nodiscard]] Color RocketColor(const EffectFrame& f, uint32_t rs, int i, uint32_t round) const
+   {
+      if (f.colors && f.palette && !f.colors->Empty())
+      {
+         const size_t n = f.colors->colors.size();
+         return f.colors->colors[(static_cast<size_t>(round) * static_cast<size_t>(m_rockets) + static_cast<size_t>(i)) % n].Resolve(*f.palette, f.eventColor);
+      }
+      if (m_effectColors)
+         return i % 2 && f.color2.Max() > 0.f ? f.color2 : f.color;
+      return Color::FromHSV(Hash01(rs, 4u, 0u), 0.9f, 1.f);
+   }
+
+   float ShadeMatrix(const Zone& z, const EffectFrame& f, const PixelInfo& p, float t, uint32_t round, Color& out) const
+   {
+      const float H = static_cast<float>(z.height - 1);
+      const float W = static_cast<float>(z.width - 1);
+      const float px = static_cast<float>(p.px);
+      const float py = Height(p) * H;
+      // reach of a burst: wide, since the matrix is much wider than tall
+      const float reachX = std::min(W * 0.5f, std::max(4.f, H * 1.6f)) * m_size;
+      const float reachY = H * 0.55f * m_size;
+      const float gravity = H * 0.45f; // rows / s^2
+      const float drag = 4.f / m_life;
+      const Color white(1.f, 1.f, 1.f);
+      float best = 0.f;
+      Color bestColor;
+      const auto take = [&](float v, const Color& c) {
+         if (v > best)
+         {
+            best = v;
+            bestColor = c;
+         }
+      };
+      for (int i = 0; i < m_rockets; i++)
+      {
+         const uint32_t rs = f.seed + round * 977u + static_cast<uint32_t>(i) * 131u;
+         const float t0 = static_cast<float>(i) * m_interval + Hash01(rs, 1u, 0u) * m_interval * 0.4f;
+         const float tau = t - t0;
+         if (tau < 0.f)
+            continue;
+         // spread the rockets over the width: each one gets its own slot, in a shuffled order
+         const int slot = static_cast<int>((static_cast<uint32_t>(i) * 7u + round * 3u) % static_cast<uint32_t>(m_rockets));
+         const float x0 = (static_cast<float>(slot) + 0.25f + 0.5f * Hash01(rs, 2u, 0u)) / static_cast<float>(m_rockets) * W;
+         const float apex = (0.55f + 0.3f * Hash01(rs, 3u, 0u)) * H;
+         const Color c = RocketColor(f, rs, i, round);
+         const bool twoTone = Hash01(rs, 9u, 0u) < 0.35f;
+         const Color c2 = twoTone ? Color(1.f, 0.75f, 0.2f) : c;
+         if (tau < m_rise)
+         {
+            // the rocket and its trail
+            const float k = tau / m_rise;
+            const float y = apex * k * (2.f - k);
+            const float dx = px - x0;
+            if (std::abs(dx) < 1.5f && py <= y + 1.f)
+            {
+               const float d = y - py; // below the head: trail
+               const float v = d < -0.5f ? 0.f : d < 0.5f ? 1.f : std::max(0.f, 1.f - d / 3.f) * 0.5f;
+               take(v * std::exp(-dx * dx / 0.3f), Color(1.f, 0.75f, 0.4f));
+            }
+            continue;
+         }
+         const float s = tau - m_rise;
+         if (s > m_life)
+            continue;
+         // the flash at the burst point and the glow of the sky around it
+         if (s < 0.25f)
+         {
+            const float dx = (px - x0) / reachX, dy = (py - apex) / std::max(1.f, reachY);
+            const float r2 = dx * dx + dy * dy;
+            const float flash = (1.f - s / 0.25f);
+            take(flash * flash * std::exp(-r2 * 30.f), white);
+            take(0.35f * flash * std::exp(-r2 * 1.5f), c);
+         }
+         const float fade = std::pow(1.f - s / m_life, 1.2f);
+         const bool glitter = s > m_life * 0.55f;
+         for (int j = 0; j < m_sparks; j++)
+         {
+            const float ang = 2.f * kPi * (static_cast<float>(j) + Hash01(rs, 10u + j, 2u) * 0.6f) / static_cast<float>(m_sparks);
+            const float speed = 0.6f + 0.4f * Hash01(rs, 10u + j, 1u);
+            const Color sc = (j % 2 && twoTone) ? c2 : c;
+            // the spark now and a little earlier (its trail)
+            for (int tr = 0; tr < 3; tr++)
+            {
+               const float st = s - static_cast<float>(tr) * 0.05f;
+               if (st < 0.f)
+                  break;
+               const float out01 = (1.f - std::exp(-drag * st)); // slows down
+               const float sx = x0 + std::cos(ang) * speed * reachX * out01;
+               const float sy = apex + std::sin(ang) * speed * reachY * out01 - 0.5f * gravity * st * st;
+               const float dx = px - sx, dy = py - sy;
+               if (std::abs(dx) > 2.f || std::abs(dy) > 2.f)
+                  continue;
+               float v = std::exp(-(dx * dx + dy * dy) / 0.5f) * fade * (tr == 0 ? 1.f : tr == 1 ? 0.5f : 0.22f);
+               if (glitter)
+                  v *= Hash01(rs + static_cast<uint32_t>(j), static_cast<uint32_t>(f.t * 25.f), 61u) > 0.45f ? 1.f : 0.1f;
+               take(v, s < 0.12f ? Lerp(white, sc, s / 0.12f) : sc);
+            }
+         }
+      }
+      out = bestColor;
+      return best;
+   }
+
+   float ShadeStrip(const Zone& z, const EffectFrame& f, const PixelInfo& p, float t, uint32_t round, Color& out) const
+   {
+      const float H = static_cast<float>(Rows(z) - 1);
+      const float py = Height(p) * H;
+      const float radius = H * 0.12f * m_size;
       float best = 0.f;
       Color bestColor;
       for (int i = 0; i < m_rockets; i++)
@@ -727,17 +965,15 @@ public:
          const float tau = t - t0;
          if (tau < 0.f)
             continue;
-         const float x0 = Hash01(rs, 2u, 0u) * W;
-         const float apex = (matrix ? 0.45f + 0.35f * Hash01(rs, 3u, 0u) : 0.4f + 0.45f * Hash01(rs, 3u, 0u)) * H;
-         const Color c = m_paletteColors ? (i % 2 ? (f.color2.Max() > 0.f ? f.color2 : f.color) : f.color) : Color::FromHSV(Hash01(rs, 4u, 0u), 0.9f, 1.f);
+         const float apex = (0.4f + 0.45f * Hash01(rs, 3u, 0u)) * H;
+         const Color c = RocketColor(f, rs, i, round);
          float v = 0.f;
          Color vc = c;
          if (tau < m_rise)
          {
             const float k = tau / m_rise;
             const float y = apex * k * (2.f - k);
-            const float d2 = (px - x0) * (px - x0) + (py - y) * (py - y);
-            v = 0.8f * std::exp(-d2 / 0.5f);
+            v = 0.8f * std::exp(-(py - y) * (py - y) / 0.5f);
             vc = Color(1.f, 0.8f, 0.5f);
          }
          else
@@ -746,24 +982,12 @@ public:
             if (s > m_life)
                continue;
             const float fade = std::pow(1.f - s / m_life, 1.5f);
-            const float g = radius * 1.2f; // gravity, LEDs / s^2
+            const float g = radius * 1.2f;
             for (int j = 0; j < m_sparks; j++)
             {
                const float speed = radius / 0.6f * (0.55f + 0.45f * Hash01(rs, 10u + j, 1u));
-               float sx, sy;
-               if (matrix)
-               {
-                  const float ang = 2.f * kPi * (static_cast<float>(j) + Hash01(rs, 10u + j, 2u) * 0.5f) / static_cast<float>(m_sparks);
-                  sx = x0 + std::cos(ang) * speed * s;
-                  sy = apex + std::sin(ang) * speed * s - 0.5f * g * s * s;
-               }
-               else
-               {
-                  sx = 0.f;
-                  sy = apex + (j % 2 ? 1.f : -1.f) * speed * s * (0.3f + 0.7f * Hash01(rs, 10u + j, 3u)) - 0.3f * g * s * s;
-               }
-               const float d2 = (px - sx) * (px - sx) + (py - sy) * (py - sy);
-               v = std::max(v, std::exp(-d2 / 0.45f) * fade);
+               const float sy = apex + (j % 2 ? 1.f : -1.f) * speed * s * (0.3f + 0.7f * Hash01(rs, 10u + j, 3u)) - 0.3f * g * s * s;
+               v = std::max(v, std::exp(-(py - sy) * (py - sy) / 0.45f) * fade);
             }
             if (s < 0.06f)
                vc = Lerp(c, Color(1.f, 1.f, 1.f), 1.f - s / 0.06f);
@@ -778,10 +1002,9 @@ public:
       return best;
    }
 
-private:
-   int m_rockets = 3, m_sparks = 14;
-   float m_interval = 0.45f, m_rise = 0.55f, m_life = 1.2f, m_size = 1.f;
-   bool m_paletteColors = false;
+   int m_rockets = 4, m_sparks = 22;
+   float m_interval = 0.4f, m_rise = 0.45f, m_life = 1.4f, m_size = 1.f;
+   bool m_effectColors = false;
 };
 
 // Falling drops (or rising ones: "direction": "up"), each column on its own

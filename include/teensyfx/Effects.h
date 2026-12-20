@@ -76,6 +76,9 @@ struct EffectFrame
                                      // (placed), else a fixed pixel per event number, else random; used by "burst"
    bool placed = false;
    float acrossMin = 0.f;            // placed: distance from the spot to the nearest LED line of the effect
+   const ColorSequence* colors = nullptr; // the effect's color list ("colors"), nullptr = none
+   const Palette* palette = nullptr;
+   const Color* eventColor = nullptr;
 };
 
 // Placed spots: LEDs run in lines along the cabinet sides (x = 0 / 1) and across the back / front (y = 1 / 0).

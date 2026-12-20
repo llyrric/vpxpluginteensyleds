@@ -195,7 +195,7 @@ Packs should target these tags so they work on any cabinet (the cabinet layout a
 
 ## Attract mode in the VPX front end
 
-While the VPX 10.9 front end shows a table, TeensyFX plays the attract mode of that table's file: its effects with an `"idle"` trigger, starting right away instead of after the quiet time. VPX has no plugin event for the front end selection, so TeensyFX reads `[Frontend] LastTable` from VPinballX.ini, which VPX saves a few seconds after you stop on a table. Tables without a file, or whose file has no idle effects, stay dark. F12 "Front end attract mode" turns it off.
+While the VPX 10.9 front end shows a table, TeensyFX plays the attract mode of that table's file: its effects with an `"idle"` trigger, starting right away instead of after the quiet time. VPX has no plugin event for the front end selection, so TeensyFX reads `[Frontend] LastTable` from VPinballX.ini, which VPX saves a few seconds after you stop on a table. Tables without a file, or whose file has no idle effects, stay dark. F12 "Front end attract mode" turns it on or off, right away (also "TeensyFX front end lights on-off.cmd" with VPX closed).
 
 ## Layers
 

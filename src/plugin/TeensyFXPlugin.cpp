@@ -88,7 +88,28 @@ static void SetAutoColors(int v) { Live().autoColors = v != 0; }
 static int GetDownloadPacks() { return downloadPacks ? 1 : 0; }
 static void SetDownloadPacks(int v) { downloadPacks = v != 0; }
 static int GetFrontendAttract() { return frontendAttract ? 1 : 0; }
-static void SetFrontendAttract(int v) { frontendAttract = v != 0; }
+static bool frontendSession = false;    // VPX runs its front end (no table)
+static void StartFrontendWatcher();
+static void StopFrontendWatcher();
+static void SetFrontendAttract(int v)
+{
+   const bool on = v != 0;
+   if (on == frontendAttract)
+      return;
+   frontendAttract = on;
+   // takes effect right away in the front end
+   if (frontendSession && engine)
+   {
+      if (on)
+         StartFrontendWatcher();
+      else
+      {
+         StopFrontendWatcher();
+         engine->SetPack(nullptr);
+         LOGI("Front end attract mode: off");
+      }
+   }
+}
 static float GetEffectsMix() { return Live().effectsMix; }
 static void SetEffectsMix(float v) { Live().effectsMix = v; }
 static int GetFps() { return Live().fps; }
@@ -143,7 +164,7 @@ MSGPI_ENUM_SETTING(effectsSystemProp, "EffectsSystem", "Effects", "All tables: t
 MSGPI_ENUM_SETTING(tableChoiceProp, "ThisTable", "Effects for this table", "Overrides the Effects setting for the running table (saved in table-settings.json next to the plugin)", true, 0, 3, tableChoiceNames, 0, GetTableChoice, SetTableChoice);
 MSGPI_ENUM_SETTING(fallbackModeProp, "GenericEffects", "Generic effects", "When the generic effects (layer 1: solenoid bursts, switch sparks, attract mode) run", true, 0, 4, fallbackModeNames, 1, GetFallbackMode, SetFallbackMode);
 MSGPI_BOOL_SETTING(autoColorsProp, "AutoColors", "Colors from the table art", "Effect colors picked from the backglass and playfield art, with live accent colors from a colorized DMD (packs can keep their own)", true, true, GetAutoColors, SetAutoColors);
-MSGPI_BOOL_SETTING(frontendAttractProp, "FrontendAttract", "Front end attract mode", "While the VPX front end shows a table, play the attract mode of its TeensyFX file (starts when VPX saves the selection, a few seconds after you stop on a table)", true, true, GetFrontendAttract, SetFrontendAttract);
+MSGPI_BOOL_SETTING(frontendAttractProp, "FrontendAttract", "Front end attract mode", "On: while the VPX front end shows a table, the LEDs play the attract mode of its TeensyFX file (a few seconds after you stop on a table). Off: the LEDs stay dark in the front end", true, true, GetFrontendAttract, SetFrontendAttract);
 MSGPI_BOOL_SETTING(downloadPacksProp, "DownloadPacks", "Download community packs", "Once a day when VPX starts, download new and updated effect packs from the TeensyFX repository", true, true, GetDownloadPacks, SetDownloadPacks);
 MSGPI_FLOAT_SETTING(fallbackMixProp, "FallbackMix", "Generic effects strength", "Strength of the generic effects (layer 1)", true, 0.f, 1.f, 0.05f, 1.f, GetFallbackMix, SetFallbackMix);
 MSGPI_FLOAT_SETTING(effectsMixProp, "EffectsMix", "Pack effects", "Strength of the table's .ledfx pack effects (layer 2)", true, 0.f, 2.f, 0.05f, 1.f, GetEffectsMix, SetEffectsMix);
@@ -650,13 +671,15 @@ static void MSGPIAPI OnGameStart(const unsigned int, void*, void*)
    LoadTableMap();
    SelectPack();
    SetupEvents();
-   if (GetTable().path.empty() && frontendAttract)
+   frontendSession = GetTable().path.empty();
+   if (frontendSession && frontendAttract)
       StartFrontendWatcher(); // no table: the VPX front end
 }
 
 static void MSGPIAPI OnGameEnd(const unsigned int, void*, void*)
 {
    gameRunning = false;
+   frontendSession = false;
    StopFrontendWatcher();
    eventStream = nullptr;
    ++legacyGeneration;

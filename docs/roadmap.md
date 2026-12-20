@@ -73,6 +73,7 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
 | 8 | Back matrix 56 wide (all 448 LEDs), shared `packs_folder` for both VPX installs, new effects: fire, meter, scanner, lightning, text (5x7 font), fireworks, rain; `effects-demo` pack | Done, checked on the cabinet |
 | 9 | `colors` lists (fade through several colors) for every effect; matrix fireworks and lightning reworked; meter tip and full flash; `play --every` | Done, checked on the cabinet |
 | 10 | Lightning `arc` mode: a jagged bolt crackling side to side across the matrix (default on a matrix; the top-down bolt is `mode: strike`) | Done, checked on the cabinet |
+| 11 | First table file: Attack from Mars (DOF rail effects + 24 back-matrix effects from the table script); placed bursts are round glows on a matrix (column from left/right, row from how far back) | Done, played on the cabinet |
 
 ## Still to do
 
@@ -82,5 +83,5 @@ easier Teensy LED effects for strips and matrices, works with the legacy DOF dat
   the generic effects have no steady light).
 - **Layer 0 smoothing / decay**: packs can set `legacy.smoothing_ms`; it is read but not applied yet.
 - **VPS ID matching**: packs and the manifest accept `vps_ids`, but the plugin does not know the table's VPS ID yet.
-- **More packs** in the repository beyond AFM.
+- **More packs** in the repository beyond AFM (AFM done 2026-12-19: DOF rails + new matrix effects, the pattern for the next tables).
 - **Cross-platform**: the code has a POSIX serial port, but only the Windows build has been built and tested.

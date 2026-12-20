@@ -319,11 +319,22 @@ public:
       m_core = std::clamp(Param(p, "core", 0.25f), 0.f, 0.95f);
       m_reach = std::max(0.01f, Param(p, "reach", 0.5f));
    }
-   float Shade(const RenderContext&, const EffectFrame& f, const PixelInfo& p, Color& out) const override
+   float Shade(const RenderContext& ctx, const EffectFrame& f, const PixelInfo& p, Color& out) const override
    {
       const float r = m_radius * (1.f + m_grow * f.progress);
       float d, side = 1.f;
-      if (f.placed)
+      const Zone& z = ctx.layout->zones[p.zone];
+      if (z.IsMatrix())
+      {
+         // a round glow on the matrix as a small map of the table: the column from the element's left / right
+         // position, the row from how far back it is (back of the table = top row)
+         const float cols = static_cast<float>(std::max(1, z.width - 1));
+         const float spotCol = std::clamp((f.spotX - z.placement.x0) / (z.placement.x1 - z.placement.x0 != 0.f ? z.placement.x1 - z.placement.x0 : 1.f), 0.f, 1.f) * cols;
+         // unplaced events: a row picked from the spot, so the same event always glows in the same place
+         const float spotRow = (f.placed ? 1.f - std::clamp(f.spotY, 0.f, 1.f) : 0.15f + 0.7f * Hash01(static_cast<uint32_t>(f.spotX * 4096.f), 7u, 3u)) * static_cast<float>(z.height - 1);
+         d = std::hypot(static_cast<float>(p.px) - spotCol, static_cast<float>(p.py) - spotRow) / cols;
+      }
+      else if (f.placed)
       {
          // at the event's place on the table: along each LED line at the spot, full on the nearest line,
          // fading on lines farther away (an element in the middle lights both side rails)

@@ -7,9 +7,9 @@
       "id": "afm",
       "name": "Attack from Mars",
       "file": "afm.ledfx.json",
-      "version": "0.1",
+      "version": "1",
       "roms": ["afm"],
-      "tables": ["Attack from Mars"],
+      "tables": ["Attack from Mars", "Attack from Mars 3.04", "Attack from Mars LE 3.04", "Attack from Mars VPX", "Attack from Mars 2.0.1"],
       "vps_ids": []
     }
   ]

@@ -308,8 +308,25 @@ PackUpdateResult UpdatePacks(const PackUpdateOptions& o)
       byId[c.id] = c;
    std::vector<CachedPack> kept;
    std::set<std::string> listed;
+   bool cancelled = false;
    for (const JsonValue& entry : manifest["packs"].Items())
    {
+      if (!cancelled && o.cancel && o.cancel->load())
+      {
+         cancelled = true;
+         r.messages.push_back("stopped early (closing), the remaining packs are checked at the next start");
+      }
+      if (cancelled)
+      {
+         // keep what is cached, download nothing more
+         const auto prev = byId.find(entry["id"].AsString(""));
+         if (prev != byId.end() && !listed.count(prev->first))
+         {
+            listed.insert(prev->first);
+            kept.push_back(prev->second);
+         }
+         continue;
+      }
       const std::string id = entry["id"].AsString("");
       const std::string version = entry["version"].AsString("");
       const std::string file = entry["file"].AsString("");
@@ -359,6 +376,12 @@ PackUpdateResult UpdatePacks(const PackUpdateOptions& o)
       (it == byId.end() ? r.downloaded : r.updated)++;
       r.messages.push_back(id + ": " + (it == byId.end() ? "downloaded" : "updated to") + " version " + version + " (" + pack.name + ")");
       kept.push_back({ id, version, localName });
+   }
+   if (cancelled)
+   {
+      WriteIndex(o.cacheDir, kept, lastCheck); // not a full check: try again at the next start
+      r.ok = true;
+      return r;
    }
    // packs no longer listed
    for (const CachedPack& c : cached)

@@ -4,6 +4,7 @@
 // are removed. Packs are only saved when they parse as valid .ledfx packs.
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <filesystem>
 #include <string>
@@ -19,6 +20,7 @@ struct PackUpdateOptions
    std::filesystem::path cacheDir;
    bool force = false;   // check even if the last check is recent
    int minHours = 24;    // time between checks
+   const std::atomic<bool>* cancel = nullptr; // set to stop between two downloads (VPX closing); the rest is fetched next time
 };
 
 struct PackUpdateResult

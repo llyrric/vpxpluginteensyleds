@@ -59,6 +59,7 @@ static std::atomic<int> legacyGeneration { 0 };
 static std::thread tableMapLoader;
 static std::atomic<int> tableMapGeneration { 0 };
 static std::thread packUpdater;
+static std::atomic<bool> packUpdaterStop { false };
 static bool downloadPacks = true;
 static bool frontendAttract = true;     // front end: attract mode of the selected table
 
@@ -768,11 +769,13 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginLoad(const uint32_t sessionId, const Ms
    msgApi->SubscribeMsg(endpointId, onGameStartId = msgApi->GetMsgID(VPXPI_NAMESPACE, VPXPI_EVT_ON_GAME_START), OnGameStart, nullptr);
    msgApi->SubscribeMsg(endpointId, onGameEndId = msgApi->GetMsgID(VPXPI_NAMESPACE, VPXPI_EVT_ON_GAME_END), OnGameEnd, nullptr);
    // Community packs: checked in the background, used from the next table on
+   packUpdaterStop = false;
    if (downloadPacks)
       packUpdater = std::thread([]()
          {
             teensyfx::PackUpdateOptions o;
             o.cacheDir = PluginFolder() / "cache";
+            o.cancel = &packUpdaterStop;
             const teensyfx::PackUpdateResult r = teensyfx::UpdatePacks(o);
             if (r.skipped)
                return;
@@ -789,6 +792,7 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginLoad(const uint32_t sessionId, const Ms
 MSGPI_EXPORT void MSGPIAPI TeensyFXPluginUnload()
 {
    StopFrontendWatcher();
+   packUpdaterStop = true; // do not keep VPX waiting for the community pack downloads
    if (packUpdater.joinable())
       packUpdater.join();
    msgApi->UnsubscribeMsg(onGameStartId, OnGameStart, nullptr);

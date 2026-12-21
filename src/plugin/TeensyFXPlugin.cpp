@@ -519,7 +519,7 @@ static void FeedDisplay(teensyfx::DmdAnalyzer& analyzer, double now)
 // writes every switch and coil change to its log as it happens:
 //   "19:50:30 sw 1074 -> id 74 = 1"   -> W1074 = 1 (the table's 1000+ switch numbers)
 //   "19:50:29 sol 46 -> 0"            -> S46 = 0
-// so while a game runs without a plugin controller, a thread reads the new lines of that log.
+// so while a table runs, a thread reads the new lines of that log.
 
 static std::thread spike2Reader;
 static std::atomic<bool> spike2Stop { false };
@@ -532,7 +532,13 @@ static void StopSpike2Reader()
       spike2Reader.join();
    const int n = spike2Events.exchange(0);
    if (n > 0)
-      LOGI("SPIKE 2: "s + std::to_string(n) + " switch / coil events read from the SPIKE 2 controller log");
+   {
+      const std::string text = "SPIKE 2: "s + std::to_string(n) + " switch / coil events read from the SPIKE 2 controller log";
+      LOGI(text);
+      // Also in a file: the VPX that plays SPIKE 2 games starts while the front end VPX still holds vpinball.log
+      std::ofstream status(PluginFolder() / "spike2-last-game.txt", std::ios::trunc);
+      status << text << " (table: " << GetTable().name << ")\n";
+   }
 }
 
 // One log line -> event; false if it is not a switch or coil change
@@ -647,8 +653,11 @@ static void SetupEvents()
             if (engine)
                engine->Events().Push(type, index, value);
          });
-   else if (!GetTable().path.empty())
-      StartSpike2Reader(); // no plugin controller: maybe a SPIKE 2 table (its events are in the SPIKE 2 log)
+   // Maybe a SPIKE 2 table: its events are only in the SPIKE 2 log. Started even when there is a plugin
+   // controller (SPIKE 2 games still load controller.vbs, so the PinMAME plugin registers one that stays silent);
+   // the log only grows during a SPIKE 2 game, so other tables get nothing from it.
+   if (!GetTable().path.empty())
+      StartSpike2Reader();
 }
 
 ///////////////////////////////////////////////////////////////////////////////

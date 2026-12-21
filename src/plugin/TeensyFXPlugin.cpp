@@ -33,6 +33,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -512,6 +513,122 @@ static void FeedDisplay(teensyfx::DmdAnalyzer& analyzer, double now)
       });
 }
 
+///////////////////////////////////////////////////////////////////////////////
+// SPIKE 2 tables: the SPIKE 2 VPX app plays them in VPX with its own COM controller (Spike2Vpx.Controller),
+// which is not a VPX plugin controller, so no switch or coil events reach the plugin bus. The controller
+// writes every switch and coil change to its log as it happens:
+//   "19:50:30 sw 1074 -> id 74 = 1"   -> W1074 = 1 (the table's 1000+ switch numbers)
+//   "19:50:29 sol 46 -> 0"            -> S46 = 0
+// so while a game runs without a plugin controller, a thread reads the new lines of that log.
+
+static std::thread spike2Reader;
+static std::atomic<bool> spike2Stop { false };
+static std::atomic<int> spike2Events { 0 };
+
+static void StopSpike2Reader()
+{
+   spike2Stop = true;
+   if (spike2Reader.joinable())
+      spike2Reader.join();
+   const int n = spike2Events.exchange(0);
+   if (n > 0)
+      LOGI("SPIKE 2: "s + std::to_string(n) + " switch / coil events read from the SPIKE 2 controller log");
+}
+
+// One log line -> event; false if it is not a switch or coil change
+static bool ParseSpike2Line(const std::string& line, char& type, int& index, int& value)
+{
+   // "HH:MM:SS " then "sw N -> id I = V" or "sol N -> V"
+   if (line.size() < 12 || line[2] != ':' || line[5] != ':' || line[8] != ' ')
+      return false;
+   const char* p = line.c_str() + 9;
+   int n = 0, v = 0, id = 0;
+   if (std::sscanf(p, "sw %d -> id %d = %d", &n, &id, &v) == 3)
+      type = 'W';
+   else if (std::sscanf(p, "sol %d -> %d", &n, &v) == 2 && std::strncmp(p, "sol ", 4) == 0)
+      type = 'S';
+   else
+      return false;
+   index = n;
+   value = v;
+   return true;
+}
+
+static void StartSpike2Reader()
+{
+#ifdef _WIN32
+   if (spike2Reader.joinable())
+      return;
+   PWSTR localAppData = nullptr;
+   std::filesystem::path log;
+   if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &localAppData)))
+      log = std::filesystem::path(localAppData) / "Spike2Vpx" / "logs" / "play" / "controller.log";
+   CoTaskMemFree(localAppData);
+   std::error_code ec;
+   if (log.empty() || !std::filesystem::exists(log, ec))
+      return;
+   spike2Stop = false;
+   spike2Events = 0;
+   spike2Reader = std::thread([log]()
+      {
+         // Start at the end: only lines written during this game count
+         std::error_code ec;
+         uint64_t offset = std::filesystem::file_size(log, ec);
+         std::string pending;
+         bool announced = false;
+         std::vector<char> buffer(64 * 1024);
+         while (!spike2Stop)
+         {
+            // Opened for each read, sharing everything, so SPIKE 2 can still write, rename or delete its log
+            HANDLE file = CreateFileW(log.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+            if (file != INVALID_HANDLE_VALUE)
+            {
+               LARGE_INTEGER size {};
+               GetFileSizeEx(file, &size);
+               if (static_cast<uint64_t>(size.QuadPart) < offset)
+               {
+                  offset = 0; // a new log (SPIKE 2 started over)
+                  pending.clear();
+               }
+               LARGE_INTEGER pos {};
+               pos.QuadPart = static_cast<LONGLONG>(offset);
+               SetFilePointerEx(file, pos, nullptr, FILE_BEGIN);
+               DWORD read = 0;
+               while (!spike2Stop && ReadFile(file, buffer.data(), static_cast<DWORD>(buffer.size()), &read, nullptr) && read > 0)
+               {
+                  offset += read;
+                  pending.append(buffer.data(), read);
+               }
+               CloseHandle(file);
+               size_t start = 0, end;
+               while ((end = pending.find('\n', start)) != std::string::npos)
+               {
+                  std::string line = pending.substr(start, end - start);
+                  start = end + 1;
+                  if (!line.empty() && line.back() == '\r')
+                     line.pop_back();
+                  char type;
+                  int index, value;
+                  if (ParseSpike2Line(line, type, index, value))
+                  {
+                     if (!announced)
+                     {
+                        announced = true;
+                        LOGI("SPIKE 2: switch and coil events from the SPIKE 2 controller log ("s + teensyfx::PathToUtf8(log) + ")");
+                     }
+                     ++spike2Events;
+                     if (engine)
+                        engine->Events().Push(type, index, value);
+                  }
+               }
+               pending.erase(0, start);
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+         }
+      });
+#endif
+}
+
 static void SetupEvents()
 {
    eventStream = nullptr;
@@ -530,6 +647,8 @@ static void SetupEvents()
             if (engine)
                engine->Events().Push(type, index, value);
          });
+   else if (!GetTable().path.empty())
+      StartSpike2Reader(); // no plugin controller: maybe a SPIKE 2 table (its events are in the SPIKE 2 log)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -682,6 +801,7 @@ static void MSGPIAPI OnGameEnd(const unsigned int, void*, void*)
    gameRunning = false;
    frontendSession = false;
    StopFrontendWatcher();
+   StopSpike2Reader();
    eventStream = nullptr;
    ++legacyGeneration;
    ++tableMapGeneration;
@@ -799,6 +919,7 @@ MSGPI_EXPORT void MSGPIAPI TeensyFXPluginUnload()
    msgApi->UnsubscribeMsg(onGameEndId, OnGameEnd, nullptr);
    msgApi->ReleaseMsgID(onGameStartId);
    msgApi->ReleaseMsgID(onGameEndId);
+   StopSpike2Reader();
    eventStream = nullptr;
    ++legacyGeneration;
    ++tableMapGeneration;

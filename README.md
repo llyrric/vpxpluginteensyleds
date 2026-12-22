@@ -20,7 +20,7 @@ cabinets, driven by a Teensy with the DirectOutput
   firmware 1.2 and 736 LEDs on 3 outputs.
 - For the old DOF effects: your config files from the [DOF Config Tool](https://configtool.vpuniverse.com/).
 
-## Install (Windows)
+## Install
 
 ### 1. Download
 

@@ -19,36 +19,23 @@ cabinets, driven by a Teensy with the DirectOutput
 - A Teensy running TeensyStripController, with WS2812-type LEDs. If your strips already work with DOF, you have this. Tested with
   firmware 1.2 and 736 LEDs on 3 outputs.
 - For the old DOF effects: your config files from the [DOF Config Tool](https://configtool.vpuniverse.com/).
-- To build it: [Visual Studio 2022](https://visualstudio.microsoft.com/) with "Desktop development with C++",
-  [CMake](https://cmake.org/) 3.20 or newer, and [Git](https://git-scm.com/).
-
-There is no ready-made download yet: you build the plugin once, then copy three files.
 
 ## Install (Windows)
 
-### 1. Build
+### 1. Download
 
-In PowerShell:
-
-```powershell
-git clone https://github.com/llyrric/vpxpluginteensyleds.git
-cd vpxpluginteensyleds
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release
-```
-
-You get `plugin-teensyfx64.dll` and `teensyfx-cli.exe` in `build\Release`. The VPX plugin headers are included.
+Get `TeensyFX.zip` from the [latest release](https://github.com/llyrric/vpxpluginteensyleds/releases/latest). Before you extract it, right-click the zip,
+choose Properties, tick **Unblock** if it is there, and press OK. (Or [build it yourself](#build-it-yourself).)
 
 ### 2. Copy to VPX
 
-Close VPX. Change the first line to your VPX 10.9 folder, and keep this PowerShell window open for the next steps:
+Close VPX. Extract the zip and copy the `teensyfx` folder in it to the `plugins` folder of your VPX 10.9 folder (the one with `VPinballX.exe` or `VPinballX_BGFX64.exe`).
+You then have, for example, `C:\vPinball\VPX 10.9\plugins\teensyfx\plugin.cfg`.
+
+The next steps use PowerShell. Open it in that folder, with your own path:
 
 ```powershell
-$vpx = "C:\vPinball\VPX 10.9"
-$to = "$vpx\plugins\teensyfx"
-New-Item -ItemType Directory -Force $to
-Copy-Item build\Release\plugin-teensyfx64.dll, build\Release\teensyfx-cli.exe, package\plugin.cfg $to
-cd $to
+cd "C:\vPinball\VPX 10.9\plugins\teensyfx"
 ```
 
 ### 3. Describe your LEDs
@@ -205,9 +192,34 @@ Look for `TeensyFX` in `%APPDATA%\VPinballX\10.9\vpinball.log`.
 | A table has no effects | Check it has a TeensyFX file or a DOF line. "Generic effects" set to "Always" shows that the LEDs work |
 | Dark in the front end | Normal for a table without a TeensyFX file, or whose file has no attract mode |
 
+## Build it yourself
+
+You need [Visual Studio 2022](https://visualstudio.microsoft.com/) with "Desktop development with C++",
+[CMake](https://cmake.org/) 3.20 or newer, and [Git](https://git-scm.com/).
+
+In PowerShell:
+
+```powershell
+git clone https://github.com/llyrric/vpxpluginteensyleds.git
+cd vpxpluginteensyleds
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
+```
+
+You get `plugin-teensyfx64.dll` and `teensyfx-cli.exe` in `build\Release`. The VPX plugin headers are included.
+
+Then close VPX and copy the files, in the same PowerShell window. Change the first line to your VPX 10.9 folder:
+
+```powershell
+$vpx = "C:\vPinball\VPX 10.9"
+$to = "$vpx\plugins\teensyfx"
+New-Item -ItemType Directory -Force $to
+Copy-Item build\Release\plugin-teensyfx64.dll, build\Release\teensyfx-cli.exe, package\plugin.cfg $to
+```
+
 ## Update or remove
 
-- **Update:** close VPX, run `git pull`, build again and copy the new dll and `teensyfx-cli.exe`. Keep your `cabinet_layout.json` and
+- **Update:** close VPX, download the latest release (or run `git pull` and build again) and copy the new dll and `teensyfx-cli.exe`. Keep your `cabinet_layout.json` and
   `packs`. Community files update by themselves.
 - **Go back to DOF:** restore your `Cabinet.xml` and set `Enable = 0`. **Remove:** also delete the `plugins\teensyfx` folder.
 
